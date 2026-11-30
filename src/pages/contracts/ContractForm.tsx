@@ -1072,7 +1072,10 @@ export default function ContractForm({ mode }: { mode: "create" | "edit" }) {
       return;
     }
 
-    await pdfActions.sendSignatureRequest();
+    if (!(await pdfActions.sendSignatureRequest())) {
+      return;
+    }
+
     const now = new Date().toISOString();
     try {
       await updateContract(editing.idContracts, {

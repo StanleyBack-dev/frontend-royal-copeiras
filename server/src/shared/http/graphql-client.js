@@ -126,7 +126,7 @@ async function postGraphqlWithRetry(
       lastError = error;
 
       const canRetry = shouldRetry(error);
-      const isLastAttempt = attempt >= config.graphqlMaxRetries;
+      const isLastAttempt = attempt >= maxRetries;
 
       if (!canRetry || isLastAttempt) {
         logEvent("error", "graphql.request.failed", {
@@ -172,6 +172,7 @@ export async function executeGraphql({
   authorization,
   cookieHeader,
   requestId,
+  idempotencyKey,
   timeoutMs,
   maxRetries,
   isPublic = false,
@@ -204,6 +205,7 @@ export async function executeGraphql({
     const forwardHeaders = {
       ...(userId ? { "x-user-id": userId } : {}),
       ...resolvedAuthHeaders,
+      ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
     };
 
     const response = await postGraphqlWithRetry(

@@ -1,4 +1,5 @@
 import { httpClient } from "../../shared/httpClient";
+import { withIdempotencyKey } from "../../shared/idempotency";
 import { extractMutationData } from "../../shared/normalizers";
 import type {
   CreateSignatureRequestPayload,
@@ -8,7 +9,14 @@ import type {
 export async function createSignatureRequest(
   payload: CreateSignatureRequestPayload,
 ): Promise<SignatureRequest> {
-  const response = await httpClient.post<unknown>("/api/signature", payload);
+  const response = await withIdempotencyKey(
+    `signature.create:${payload.externalReference ?? payload.documentName}`,
+    (headers) =>
+      httpClient.post<unknown>("/api/signature", payload, {
+        timeout: 45000,
+        headers,
+      }),
+  );
 
   return extractMutationData<SignatureRequest>(response.data);
 }
