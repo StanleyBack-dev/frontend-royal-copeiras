@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.52.0](https://github.com/StanleyBack-dev/frontend-royal-copeiras/compare/v1.51.0...v1.52.0) (2026-11-30)
+
+
+### Features
+
+* **operations:** deploy only from GitHub Actions and prove it ([3cd6b65](https://github.com/StanleyBack-dev/frontend-royal-copeiras/commit/3cd6b65cbce7fd6a61a850da8f21a291b00d4f09))
+* **operations:** deploy only from GitHub Actions and prove it ([d5c9d3c](https://github.com/StanleyBack-dev/frontend-royal-copeiras/commit/d5c9d3c6e45d447e8ffca01138573eaac54671ed))
+
 ## [1.51.0](https://github.com/StanleyBack-dev/frontend-royal-copeiras/compare/v1.50.0...v1.51.0) (2026-11-30)
 
 ### Features
