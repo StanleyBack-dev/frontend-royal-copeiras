@@ -1,7 +1,7 @@
 {
-  "name": "vite-react-typescript-starter",
+  "name": "frontend-royal-copeiras",
   "private": true,
-  "version": "1.0.0-beta.1",
+  "version": "1.51.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -35,11 +35,6 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.9.1",
-    "@semantic-release/changelog": "^6.0.3",
-    "@semantic-release/commit-analyzer": "^13.0.1",
-    "@semantic-release/git": "^10.0.1",
-    "@semantic-release/github": "^12.0.6",
-    "@semantic-release/release-notes-generator": "^14.1.0",
     "@types/react": "^18.3.28",
     "@types/react-dom": "^18.3.7",
     "@types/react-router-dom": "^5.3.3",
@@ -54,7 +49,6 @@
     "npm-run-all": "^4.1.5",
     "postcss": "^8.4.35",
     "prettier": "^3.8.2",
-    "semantic-release": "^25.0.3",
     "tailwindcss": "^3.4.1",
     "typescript": "^5.5.3",
     "typescript-eslint": "^8.3.0",
