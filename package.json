@@ -16,6 +16,7 @@
     "prepush:check": "prettier --check . && npm run lint:check",
     "prepare": "husky",
     "preview": "vite preview",
+    "ruleset:check": "node scripts/check-ruleset.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json",
     "prepr": "prettier --check . && npm run lint:check && npm run typecheck && npm run build && npm run bff:check"
   },
