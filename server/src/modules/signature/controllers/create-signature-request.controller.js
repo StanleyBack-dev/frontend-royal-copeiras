@@ -1,5 +1,6 @@
 import { CreateSignatureRequestService } from "../services/create-signature-request.service.js";
 import { getAuthContext } from "../../../shared/auth/get-user-id.js";
+import { getIdempotencyKey } from "../../../shared/http/get-idempotency-key.js";
 import { HttpError } from "../../../shared/http/http-error.js";
 
 export function createSignatureRequestController() {
@@ -12,6 +13,7 @@ export function createSignatureRequestController() {
         authorization: auth.authorization,
         cookieHeader: auth.cookieHeader,
         requestId: req.requestId,
+        idempotencyKey: getIdempotencyKey(req),
       });
       res.json(data);
     } catch (error) {

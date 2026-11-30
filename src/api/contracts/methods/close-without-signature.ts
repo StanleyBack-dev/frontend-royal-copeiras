@@ -1,4 +1,5 @@
 import { httpClient } from "../../shared/httpClient";
+import { withIdempotencyKey } from "../../shared/idempotency";
 import { extractMutationData } from "../../shared/normalizers";
 
 interface CloseContractWithoutSignatureResult {
@@ -10,9 +11,14 @@ interface CloseContractWithoutSignatureResult {
 export async function closeContractWithoutSignature(
   idContracts: string,
 ): Promise<CloseContractWithoutSignatureResult> {
-  const response = await httpClient.post<unknown>(
-    `/api/contracts/${idContracts}/close-without-signature`,
-    {},
+  const response = await withIdempotencyKey(
+    `contracts.close-without-signature:${idContracts}`,
+    (headers) =>
+      httpClient.post<unknown>(
+        `/api/contracts/${idContracts}/close-without-signature`,
+        {},
+        { headers },
+      ),
   );
 
   return extractMutationData<CloseContractWithoutSignatureResult>(

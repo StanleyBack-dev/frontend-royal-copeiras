@@ -1,5 +1,6 @@
 import { getAuthContext } from "../../../../shared/auth/get-user-id.js";
 import { invalidateCacheByPrefix } from "../../../../shared/cache/in-memory-cache.js";
+import { getIdempotencyKey } from "../../../../shared/http/get-idempotency-key.js";
 import { HttpError } from "../../../../shared/http/http-error.js";
 import { CloseContractWithoutSignatureService } from "../../services/pdf/close-contract-without-signature.service.js";
 
@@ -17,6 +18,7 @@ export function closeContractWithoutSignatureController() {
           authorization: auth.authorization,
           cookieHeader: auth.cookieHeader,
           requestId: req.requestId,
+          idempotencyKey: getIdempotencyKey(req),
         },
       );
 

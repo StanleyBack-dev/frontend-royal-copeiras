@@ -19,6 +19,10 @@ export class CloseContractWithoutSignatureService {
       authorization: context.authorization,
       cookieHeader: context.cookieHeader,
       requestId: context.requestId,
+      idempotencyKey: context.idempotencyKey,
+      // A timed-out attempt may still be running, so it is never repeated here;
+      // the caller repeats it with the same Idempotency-Key.
+      maxRetries: 0,
     });
 
     return data.closeContractWithoutSignature;
