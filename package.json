@@ -8,12 +8,16 @@
     "dev:server": "cd server && npx nodemon src/index.js",
     "dev:all": "npx npm-run-all --parallel dev dev:server",
     "build": "vite build",
-    "lint": "eslint .",
+    "lint": "eslint . --fix",
+    "lint:check": "eslint . --max-warnings 0",
+    "bff:check": "node scripts/check-bff.mjs",
+    "format": "prettier --write .",
     "format-and-lint": "prettier --write . && npm run lint",
-    "prepush:check": "npx prettier --write . && npm run lint -- --max-warnings 0",
+    "prepush:check": "prettier --check . && npm run lint:check",
     "prepare": "husky",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit -p tsconfig.app.json"
+    "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json",
+    "prepr": "prettier --check . && npm run lint:check && npm run typecheck && npm run build && npm run bff:check"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",

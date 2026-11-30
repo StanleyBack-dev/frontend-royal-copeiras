@@ -25,4 +25,17 @@ export default tseslint.config(
       ],
     },
   },
+  // The BFF and the scripts: plain JavaScript on Node.
+  {
+    extends: [js.configs.recommended],
+    files: ["server/**/*.js", "api/**/*.js", "**/*.mjs"],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: "module",
+      globals: globals.node,
+    },
+    rules: {
+      "no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
+    },
+  },
 );
