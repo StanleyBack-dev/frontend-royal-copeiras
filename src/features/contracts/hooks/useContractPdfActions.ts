@@ -113,13 +113,13 @@ export function useContractPdfActions({
     }
   }
 
-  async function sendSignatureRequest() {
+  async function sendSignatureRequest(): Promise<boolean> {
     if (!contractId) {
       showError(
         "Salve o contrato antes",
         "E necessario salvar o contrato antes de enviar para assinatura.",
       );
-      return;
+      return false;
     }
 
     setSendingSignatureRequest(true);
@@ -127,12 +127,14 @@ export function useContractPdfActions({
       await sendContractSignatureRequest(contractId);
       showSuccess("Contrato enviado para assinatura com sucesso");
       onSignatureRequested?.();
+      return true;
     } catch (error) {
       const message = getHttpErrorMessage(
         error,
         "Erro ao enviar o contrato para assinatura",
       );
       showError("Erro ao enviar para assinatura", message);
+      return false;
     } finally {
       setSendingSignatureRequest(false);
     }

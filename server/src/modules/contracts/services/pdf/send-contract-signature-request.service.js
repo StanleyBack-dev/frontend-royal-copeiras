@@ -19,6 +19,7 @@ export class SendContractSignatureRequestService {
       authorization: context.authorization,
       cookieHeader: context.cookieHeader,
       requestId: context.requestId,
+      idempotencyKey: context.idempotencyKey,
       // Creating the envelope with the external signature provider can take
       // longer than the default GraphQL timeout. Retrying on timeout is not
       // safe here even with the backend's idempotency guard against
