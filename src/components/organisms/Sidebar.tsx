@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { colors, typography } from "../../config";
+import { appVersionLabel } from "../../config/build";
 import CrownIcon from "../atoms/icons/CrownIcon";
 import ConfirmDialog from "../molecules/ConfirmDialog";
 import { ChevronDown, ChevronRight, LogOut } from "lucide-react";
@@ -259,6 +260,9 @@ export default function Sidebar({
             loading={isLoggingOut}
             onClick={() => setConfirmLogoutOpen(true)}
           />
+          <p className="px-3 pt-2 text-xs" style={{ color: "#7a6050" }}>
+            {appVersionLabel}
+          </p>
         </div>
       </aside>
 
