@@ -35,10 +35,10 @@ function ServiceRow({ service }: { service: ServiceLine }) {
   return (
     <div className="flex items-center justify-between gap-3 py-2 text-sm">
       <div className="min-w-0">
-        <p className="truncate font-medium text-fg">
+        <p className="break-words font-medium text-fg">
           {getServiceLabel(service.serviceDescription ?? "", service.quantity)}
         </p>
-        <p className="text-xs text-soft">
+        <p className="text-xs text-muted">
           {service.quantity} × {formatCurrencyBRL(service.unitPrice)}
         </p>
       </div>
@@ -89,7 +89,7 @@ export default function EventServicesStatement({
         ))}
       </div>
 
-      <div className="mt-2 space-y-1.5 rounded-xl bg-surface-muted px-4 py-3 text-sm">
+      <div className="mt-2 space-y-1.5 rounded-lg bg-surface-muted px-4 py-3 text-sm">
         <div className="flex items-center justify-between text-muted">
           <span>{copy.displacement}</span>
           <span className="tabular-nums">
@@ -97,7 +97,7 @@ export default function EventServicesStatement({
           </span>
         </div>
         {discountTotal > 0 ? (
-          <div className="flex items-center justify-between text-red-700">
+          <div className="flex items-center justify-between text-danger">
             <span>{copy.discount}</span>
             <span className="tabular-nums">
               - {formatCurrencyBRL(discountTotal)}

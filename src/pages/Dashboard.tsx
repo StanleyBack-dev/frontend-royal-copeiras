@@ -1,5 +1,4 @@
 import { useMemo } from "react";
-import { Link } from "react-router-dom";
 import {
   CalendarDays,
   Calculator,
@@ -12,12 +11,14 @@ import {
 } from "lucide-react";
 import StatCard from "../components/molecules/StatCard";
 import SectionCard from "../components/organisms/SectionCard";
-import { PageHeader } from "../design-system";
+import { PageHeader, Spinner } from "../design-system";
 import {
+  AttentionList,
+  chartColors,
   PeriodFilter,
   PipelineBarChart,
   RevenueTrendChart,
-  StatusPieChart,
+  StatusBars,
   TrendBadge,
   useDashboardData,
   type StatusSlice,
@@ -27,14 +28,7 @@ import {
   contractRoutePaths,
   eventRoutePaths,
 } from "../router";
-import { formatDateDisplay } from "../utils/format";
-
-function formatCurrency(value: number) {
-  return new Intl.NumberFormat("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-  }).format(value);
-}
+import { formatCurrency, formatDateDisplay } from "../utils/format";
 
 function addDays(date: Date, days: number) {
   const next = new Date(date);
@@ -46,20 +40,17 @@ function toIsoDate(date: Date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
-function Spinner() {
+function ChartLoading() {
   return (
-    <div className="flex h-64 items-center justify-center">
-      <div
-        className="h-8 w-8 animate-spin rounded-full border-2"
-        style={{ borderColor: "#C9A227", borderTopColor: "transparent" }}
-      />
+    <div className="grid h-64 place-items-center text-brand">
+      <Spinner />
     </div>
   );
 }
 
-function EmptyChartMessage({ message }: { message: string }) {
+function ChartEmpty({ message }: { message: string }) {
   return (
-    <div className="flex h-64 items-center justify-center text-center text-sm text-soft">
+    <div className="grid h-40 place-items-center text-center text-sm text-muted">
       {message}
     </div>
   );
@@ -90,11 +81,15 @@ export default function Dashboard() {
 
   const revenueComposition: StatusSlice[] = useMemo(
     () => [
-      { label: "Líquido", value: financials.netRevenue, color: "#059669" },
+      {
+        label: "Líquido",
+        value: financials.netRevenue,
+        color: chartColors.net,
+      },
       {
         label: "Custos dos eventos",
         value: financials.staffCost,
-        color: "#e11d48",
+        color: chartColors.cost,
       },
     ],
     [financials.netRevenue, financials.staffCost],
@@ -155,13 +150,13 @@ export default function Dashboard() {
           onCustomEndDateChange={setCustomEndDate}
         />
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
           <StatCard
             label="Faturamento bruto"
             value={loading ? "…" : formatCurrency(financials.grossRevenue)}
             sub="Receita total dos eventos do período"
             icon={<TrendingUp size={18} />}
-            color="#C9A227"
+            tone="brand"
           >
             {!loading ? <TrendBadge trend={trends.grossRevenue} /> : null}
           </StatCard>
@@ -170,16 +165,16 @@ export default function Dashboard() {
             value={loading ? "…" : formatCurrency(financials.staffCost)}
             sub="Equipe, horas extras e gastos extras"
             icon={<Users size={18} />}
-            color="#e11d48"
+            tone="danger"
           >
             {!loading ? <TrendBadge trend={trends.staffCost} invert /> : null}
           </StatCard>
           <StatCard
             label="Faturamento líquido"
             value={loading ? "…" : formatCurrency(financials.netRevenue)}
-            sub="Bruto menos custo com equipe"
+            sub="Bruto menos os custos dos eventos"
             icon={<Wallet size={18} />}
-            color="#059669"
+            tone="success"
           >
             {!loading ? <TrendBadge trend={trends.netRevenue} /> : null}
           </StatCard>
@@ -188,17 +183,17 @@ export default function Dashboard() {
             value={loading ? "…" : formatCurrency(averageTicket)}
             sub="Faturamento bruto ÷ eventos do período"
             icon={<Calculator size={18} />}
-            color="#7a4430"
+            tone="accent"
           />
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
           <StatCard
             label="Orçamentos criados"
             value={loading ? "…" : String(budgetsCount)}
             sub="Emitidos no período"
             icon={<FileText size={18} />}
-            color="#C9A227"
+            tone="brand"
           >
             {!loading ? <TrendBadge trend={trends.budgetsCount} /> : null}
           </StatCard>
@@ -207,7 +202,7 @@ export default function Dashboard() {
             value={loading ? "…" : String(contractsCount)}
             sub="Gerados no período"
             icon={<FileSignature size={18} />}
-            color="#7a4430"
+            tone="accent"
           >
             {!loading ? <TrendBadge trend={trends.contractsCount} /> : null}
           </StatCard>
@@ -216,7 +211,7 @@ export default function Dashboard() {
             value={loading ? "…" : `${conversionRate.toFixed(1)}%`}
             sub="Contratos ÷ orçamentos no período"
             icon={<Percent size={18} />}
-            color="#a8811a"
+            tone="brand"
           >
             {!loading ? <TrendBadge trend={trends.conversionRate} /> : null}
           </StatCard>
@@ -225,11 +220,65 @@ export default function Dashboard() {
             value={loading ? "…" : String(financials.eventsCount)}
             sub={`De ${formatDateDisplay(range.startDate)} até ${formatDateDisplay(range.endDate)}`}
             icon={<CalendarDays size={18} />}
-            color="#C9A227"
+            tone="brand"
           >
             {!loading ? <TrendBadge trend={trends.eventsCount} /> : null}
           </StatCard>
         </div>
+
+        <SectionCard
+          title="Precisa da minha atenção"
+          description="Orçamentos aguardando retorno, contratos para assinar e eventos chegando."
+        >
+          {loading ? (
+            <ChartLoading />
+          ) : (
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+              <AttentionList
+                title="Orçamentos aguardando"
+                emptyMessage="Nada aguardando retorno agora."
+                items={attention.awaitingBudgets.map((budget) => ({
+                  id: budget.idBudgets,
+                  title: budget.budgetNumber,
+                  detail: formatCurrency(budget.totalAmount),
+                  to: budgetRoutePaths.edit(budget.idBudgets),
+                }))}
+                total={attention.awaitingBudgetsTotal}
+                listPath={budgetRoutePaths.list}
+              />
+              <AttentionList
+                title="Contratos para assinar"
+                emptyMessage="Nenhum contrato pendente agora."
+                items={attention.pendingContracts.map((contract) => ({
+                  id: contract.idContracts,
+                  title: contract.contractNumber,
+                  detail: contract.budgetNumber,
+                  to: contractRoutePaths.edit(contract.idContracts),
+                }))}
+                total={attention.pendingContractsTotal}
+                listPath={contractRoutePaths.list}
+              />
+              <AttentionList
+                title="Eventos nos próximos 7 dias"
+                emptyMessage="Nenhum evento nos próximos 7 dias."
+                items={attention.upcomingEvents.map((event) => ({
+                  id: event.idEvents,
+                  title:
+                    event.leadName ||
+                    event.customerName ||
+                    event.eventNumber ||
+                    "-",
+                  detail: event.eventDates?.[0]
+                    ? formatDateDisplay(event.eventDates[0])
+                    : "-",
+                  to: eventRoutePaths.detail(event.idEvents),
+                }))}
+                total={attention.upcomingEventsTotal}
+                listPath={eventRoutePaths.list}
+              />
+            </div>
+          )}
+        </SectionCard>
 
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
           <SectionCard
@@ -238,27 +287,28 @@ export default function Dashboard() {
             className="xl:col-span-2"
           >
             {loading ? (
-              <Spinner />
+              <ChartLoading />
             ) : hasRevenueData ? (
               <RevenueTrendChart data={revenueTrend} />
             ) : (
-              <EmptyChartMessage message="Nenhum evento com faturamento no período selecionado." />
+              <ChartEmpty message="Nenhum evento com faturamento no período selecionado." />
             )}
           </SectionCard>
 
           <SectionCard
             title="Composição do faturamento"
-            description="Quanto do valor bruto vira lucro líquido após pagar a equipe."
+            description="Quanto do valor bruto sobra depois dos custos dos eventos."
           >
             {loading ? (
-              <Spinner />
+              <ChartLoading />
             ) : financials.grossRevenue > 0 ? (
-              <StatusPieChart
+              <StatusBars
                 data={revenueComposition}
+                total={financials.grossRevenue}
                 formatValue={formatCurrency}
               />
             ) : (
-              <EmptyChartMessage message="Sem faturamento no período selecionado." />
+              <ChartEmpty message="Sem faturamento no período selecionado." />
             )}
           </SectionCard>
         </div>
@@ -268,161 +318,35 @@ export default function Dashboard() {
           description="Volume de orçamentos criados e contratos gerados por período."
         >
           {loading ? (
-            <Spinner />
+            <ChartLoading />
           ) : hasPipelineData ? (
             <PipelineBarChart data={pipelineTrend} />
           ) : (
-            <EmptyChartMessage message="Nenhum orçamento ou contrato no período selecionado." />
+            <ChartEmpty message="Nenhum orçamento ou contrato no período selecionado." />
           )}
         </SectionCard>
 
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
           <SectionCard title="Orçamentos por status">
             {loading ? (
-              <Spinner />
+              <ChartLoading />
             ) : budgetStatusBreakdown.length > 0 ? (
-              <StatusPieChart data={budgetStatusBreakdown} />
+              <StatusBars data={budgetStatusBreakdown} />
             ) : (
-              <EmptyChartMessage message="Nenhum orçamento no período selecionado." />
+              <ChartEmpty message="Nenhum orçamento no período selecionado." />
             )}
           </SectionCard>
 
           <SectionCard title="Contratos por status">
             {loading ? (
-              <Spinner />
+              <ChartLoading />
             ) : contractStatusBreakdown.length > 0 ? (
-              <StatusPieChart data={contractStatusBreakdown} />
+              <StatusBars data={contractStatusBreakdown} />
             ) : (
-              <EmptyChartMessage message="Nenhum contrato no período selecionado." />
+              <ChartEmpty message="Nenhum contrato no período selecionado." />
             )}
           </SectionCard>
         </div>
-
-        <SectionCard
-          title="Precisa da minha atenção"
-          description="Orçamentos aguardando retorno, contratos para assinar e eventos chegando — para não deixar nada parado."
-        >
-          {loading ? (
-            <Spinner />
-          ) : (
-            <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-              <div>
-                <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted">
-                  Orçamentos aguardando
-                </p>
-                {attention.awaitingBudgets.length === 0 ? (
-                  <p className="text-sm text-soft">
-                    Nada aguardando retorno agora.
-                  </p>
-                ) : (
-                  <div className="space-y-2">
-                    {attention.awaitingBudgets.map((budget) => (
-                      <Link
-                        key={budget.idBudgets}
-                        to={budgetRoutePaths.edit(budget.idBudgets)}
-                        className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface-muted px-4 py-3 text-sm transition-colors hover:border-brand"
-                      >
-                        <span className="font-semibold text-fg">
-                          {budget.budgetNumber}
-                        </span>
-                        <span className="text-muted">
-                          {formatCurrency(budget.totalAmount)}
-                        </span>
-                      </Link>
-                    ))}
-                    {attention.awaitingBudgetsTotal >
-                    attention.awaitingBudgets.length ? (
-                      <Link
-                        to={budgetRoutePaths.list}
-                        className="block text-xs font-semibold text-muted hover:underline"
-                      >
-                        Ver todos ({attention.awaitingBudgetsTotal})
-                      </Link>
-                    ) : null}
-                  </div>
-                )}
-              </div>
-
-              <div>
-                <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted">
-                  Contratos para assinar
-                </p>
-                {attention.pendingContracts.length === 0 ? (
-                  <p className="text-sm text-soft">
-                    Nenhum contrato pendente agora.
-                  </p>
-                ) : (
-                  <div className="space-y-2">
-                    {attention.pendingContracts.map((contract) => (
-                      <Link
-                        key={contract.idContracts}
-                        to={contractRoutePaths.edit(contract.idContracts)}
-                        className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface-muted px-4 py-3 text-sm transition-colors hover:border-brand"
-                      >
-                        <span className="font-semibold text-fg">
-                          {contract.contractNumber}
-                        </span>
-                        <span className="text-muted">
-                          {contract.budgetNumber}
-                        </span>
-                      </Link>
-                    ))}
-                    {attention.pendingContractsTotal >
-                    attention.pendingContracts.length ? (
-                      <Link
-                        to={contractRoutePaths.list}
-                        className="block text-xs font-semibold text-muted hover:underline"
-                      >
-                        Ver todos ({attention.pendingContractsTotal})
-                      </Link>
-                    ) : null}
-                  </div>
-                )}
-              </div>
-
-              <div>
-                <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted">
-                  Eventos nos próximos 7 dias
-                </p>
-                {attention.upcomingEvents.length === 0 ? (
-                  <p className="text-sm text-soft">
-                    Nenhum evento nos próximos 7 dias.
-                  </p>
-                ) : (
-                  <div className="space-y-2">
-                    {attention.upcomingEvents.map((event) => (
-                      <Link
-                        key={event.idEvents}
-                        to={eventRoutePaths.detail(event.idEvents)}
-                        className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface-muted px-4 py-3 text-sm transition-colors hover:border-brand"
-                      >
-                        <span className="font-semibold text-fg">
-                          {event.leadName ||
-                            event.customerName ||
-                            event.eventNumber}
-                        </span>
-                        <span className="text-muted">
-                          {event.eventDates?.[0]
-                            ? formatDateDisplay(event.eventDates[0])
-                            : "-"}
-                        </span>
-                      </Link>
-                    ))}
-                    {attention.upcomingEventsTotal >
-                    attention.upcomingEvents.length ? (
-                      <Link
-                        to={eventRoutePaths.list}
-                        className="block text-xs font-semibold text-muted hover:underline"
-                      >
-                        Ver todos ({attention.upcomingEventsTotal})
-                      </Link>
-                    ) : null}
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-        </SectionCard>
       </div>
     </>
   );

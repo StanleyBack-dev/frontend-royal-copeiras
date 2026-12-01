@@ -1,67 +1,56 @@
-import React from "react";
-import { colors, typography, radii } from "../../config";
+import type { ReactNode } from "react";
+import { Card, cn, type Tone } from "@/design-system";
+
+type StatCardTone = Extract<Tone, "brand" | "accent" | "success" | "danger">;
 
 interface StatCardProps {
-  icon?: React.ReactNode;
+  icon?: ReactNode;
   label: string;
-  value: React.ReactNode;
-  sub?: React.ReactNode;
-  color?: string;
-  children?: React.ReactNode;
+  value: ReactNode;
+  sub?: ReactNode;
+  tone?: StatCardTone;
+  children?: ReactNode;
   className?: string;
 }
 
+const tones: Record<StatCardTone, string> = {
+  brand: "bg-brand-soft text-brand-ink",
+  accent: "bg-accent-soft text-accent",
+  success: "bg-success-soft text-success",
+  danger: "bg-danger-soft text-danger",
+};
+
+/** A number of the business, with its context. */
 export default function StatCard({
   icon,
   label,
   value,
   sub,
-  color = colors.gold[500],
+  tone = "brand",
   children,
-  className = "",
+  className,
 }: StatCardProps) {
   return (
-    <div
-      className={`rounded-xl border bg-white p-4 shadow-sm sm:p-5 lg:p-6 ${className}`}
-      style={{ borderColor: colors.brown[100], borderRadius: radii.lg }}
-    >
-      <div className="mb-4 flex items-start justify-between gap-3">
-        <p
-          className="pr-2 text-sm font-medium sm:text-[15px]"
-          style={{
-            color: colors.brown[500],
-            fontFamily: typography.fontFamily,
-          }}
-        >
-          {label}
-        </p>
-        {icon && (
-          <div
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg sm:h-11 sm:w-11"
-            style={{ background: color + "20", color }}
+    <Card className={cn("flex flex-col p-4 sm:p-5", className)}>
+      <div className="mb-2 flex items-start justify-between gap-2">
+        <p className="text-[13px] font-medium leading-5 text-muted">{label}</p>
+        {icon ? (
+          <span
+            aria-hidden
+            className={cn(
+              "hidden size-9 shrink-0 place-items-center rounded-md sm:grid",
+              tones[tone],
+            )}
           >
             {icon}
-          </div>
-        )}
+          </span>
+        ) : null}
       </div>
-      <p
-        className="mb-1 text-xl font-bold sm:text-2xl"
-        style={{ color: colors.brown[800], fontFamily: typography.fontFamily }}
-      >
+      <p className="break-words text-lg font-bold tabular-nums tracking-tight text-fg sm:text-2xl">
         {value}
       </p>
-      {sub && (
-        <p
-          className="text-xs"
-          style={{
-            color: colors.brown[300],
-            fontFamily: typography.fontFamily,
-          }}
-        >
-          {sub}
-        </p>
-      )}
-      {children}
-    </div>
+      {sub ? <p className="mt-1 text-xs leading-4 text-muted">{sub}</p> : null}
+      {children ? <div className="mt-auto pt-2">{children}</div> : null}
+    </Card>
   );
 }
