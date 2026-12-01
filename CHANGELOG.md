@@ -1,5 +1,35 @@
 # Changelog
 
+## [2.0.0](https://github.com/StanleyBack-dev/frontend-royal-copeiras/compare/v1.52.0...v2.0.0) (2026-12-01)
+
+
+### ⚠ BREAKING CHANGES
+
+* **layout:** the whole interface was redesigned; menus, lists, filters and forms changed place and look.
+
+### Features
+
+* **access:** redesign the login, passwords and public form ([af498bf](https://github.com/StanleyBack-dev/frontend-royal-copeiras/commit/af498bf987a75074b981c3e6dd403671dba4252a))
+* **access:** redesign the login, passwords and public form ([28316b9](https://github.com/StanleyBack-dev/frontend-royal-copeiras/commit/28316b9e122064cac8105448d6eb1b17bdf857de))
+* **dashboard:** redesign the dashboard and the event details ([8f4dbea](https://github.com/StanleyBack-dev/frontend-royal-copeiras/commit/8f4dbea26947d51179f4dd464f431bccbbedd51c))
+* **dashboard:** redesign the dashboard and the event details ([47557f8](https://github.com/StanleyBack-dev/frontend-royal-copeiras/commit/47557f8f35b5274ebba9b77aeb8fabe8e67eb9a7))
+* **forms:** redesign the forms and keep what was typed when saving fails ([d7fac9d](https://github.com/StanleyBack-dev/frontend-royal-copeiras/commit/d7fac9dd4a00832661c1b7c1f518d0ec6366c1b2))
+* **forms:** redesign the forms and keep what was typed when saving fails ([2a14616](https://github.com/StanleyBack-dev/frontend-royal-copeiras/commit/2a14616c1d96e772781b9d2ea5d52ef91302ec46))
+* **layout:** finish the redesign of the interface ([59f0096](https://github.com/StanleyBack-dev/frontend-royal-copeiras/commit/59f00964e621320a72430d91153188dca74d9d3f))
+* **layout:** redesign the app shell on a token-based design system ([b48daf3](https://github.com/StanleyBack-dev/frontend-royal-copeiras/commit/b48daf38bb926a6e2a96075f7943a0b485dde8d8))
+* **layout:** redesign the app shell on a token-based design system ([a117d9b](https://github.com/StanleyBack-dev/frontend-royal-copeiras/commit/a117d9b649e94bd1ad539cb48aec161c86c36dbb))
+* **lists:** redesign the lists, their cards and their filters ([49fa8a0](https://github.com/StanleyBack-dev/frontend-royal-copeiras/commit/49fa8a0ba45850f7c4749ec7229584cbd150a1ea))
+* **lists:** redesign the lists, their cards and their filters ([dedcf32](https://github.com/StanleyBack-dev/frontend-royal-copeiras/commit/dedcf32e119629cf9fe047e4aaa00d92be68f7be))
+* **signatures:** show and filter the signatures by client ([02db4e0](https://github.com/StanleyBack-dev/frontend-royal-copeiras/commit/02db4e06ec67a274ab3a0c14410bbb46d8930bdf))
+* **signatures:** show and filter the signatures by client ([4f062dd](https://github.com/StanleyBack-dev/frontend-royal-copeiras/commit/4f062dd31db319bacca9cc70a161123cab8774ba))
+
+
+### Bug Fixes
+
+* **routes:** resolve the legacy edit links and correct the texts ([1537513](https://github.com/StanleyBack-dev/frontend-royal-copeiras/commit/1537513d97712facba5d266d39513881db1044d3))
+* **signatures:** count the signers of the envelope that stands ([8a0f440](https://github.com/StanleyBack-dev/frontend-royal-copeiras/commit/8a0f44042b3ed53e653235314ac2e0cf20a5743d))
+* **signatures:** wrap the long titles on phones ([97c485c](https://github.com/StanleyBack-dev/frontend-royal-copeiras/commit/97c485c6884173a88d46a1ae3f7864d7ab7d88ae))
+
 ## [1.52.0](https://github.com/StanleyBack-dev/frontend-royal-copeiras/compare/v1.51.0...v1.52.0) (2026-11-30)
 
 
