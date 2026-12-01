@@ -1,67 +1,54 @@
-import { Link } from "react-router-dom";
-import type { DataTableColumn } from "../../../components/organisms/DataTable";
-import EditIcon from "../../../components/atoms/icons/EditIcon";
-import { colors } from "../../../config";
+import { Pencil } from "lucide-react";
+import ActiveBadge from "../../../components/molecules/ActiveBadge";
+import {
+  RowAction,
+  type DataTableColumn,
+  type RowActionsVariant,
+} from "../../../design-system";
 import type { Supply } from "../../../api/supplies/schema";
-import { supplyRoutePaths } from "../../../router";
+import { supplyRoutePaths } from "../../../router/navigation/paths";
 import { formatDateTimeDisplay } from "../../../utils/format";
 import { supplyUiCopy } from "./messages";
 
-export function filterSuppliesBySearch(supplies: Supply[], search: string) {
-  const normalizedSearch = search.trim().toLowerCase();
+const { columns } = supplyUiCopy.listing;
 
-  if (!normalizedSearch) {
-    return supplies;
-  }
-
-  return supplies.filter((supply) =>
-    supply.name.toLowerCase().includes(normalizedSearch),
+export function renderSupplyActions(
+  supply: Supply,
+  variant: RowActionsVariant,
+) {
+  return (
+    <RowAction
+      variant={variant}
+      label={supplyUiCopy.listing.actions.edit}
+      icon={<Pencil aria-hidden />}
+      to={supplyRoutePaths.edit(supply.idSupplies)}
+    />
   );
 }
 
 export function getSupplyTableColumns(): DataTableColumn<Supply>[] {
   return [
     {
-      key: "actions",
-      label: supplyUiCopy.listing.columns.actions,
-      render: (supply) => (
-        <div className="flex gap-2">
-          <Link
-            to={supplyRoutePaths.edit(supply.idSupplies)}
-            title={supplyUiCopy.listing.actions.edit}
-            className="hover:text-yellow-700"
-            style={{ display: "flex", alignItems: "center" }}
-          >
-            <EditIcon size={18} />
-          </Link>
-        </div>
-      ),
-    },
-    {
       key: "name",
-      label: supplyUiCopy.listing.columns.name,
-      render: (supply) => (
-        <span style={{ color: colors.brown[800], fontWeight: 600 }}>
-          {supply.name}
-        </span>
-      ),
+      label: columns.name,
+      mobile: "title",
+      render: (supply) => <span className="font-semibold">{supply.name}</span>,
     },
     {
       key: "defaultUnit",
-      label: supplyUiCopy.listing.columns.defaultUnit,
-      render: (supply) => supply.defaultUnit || "—",
+      label: columns.defaultUnit,
+      mobile: "subtitle",
+      render: (supply) => supply.defaultUnit || "-",
     },
     {
       key: "isActive",
-      label: supplyUiCopy.listing.columns.isActive,
-      render: (supply) =>
-        supply.isActive
-          ? supplyUiCopy.listing.values.active
-          : supplyUiCopy.listing.values.inactive,
+      label: columns.isActive,
+      mobile: "control",
+      render: (supply) => <ActiveBadge active={supply.isActive} />,
     },
     {
       key: "createdAt",
-      label: supplyUiCopy.listing.columns.createdAt,
+      label: columns.createdAt,
       render: (supply) => formatDateTimeDisplay(supply.createdAt),
     },
   ];

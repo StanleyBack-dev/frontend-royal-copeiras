@@ -1,43 +1,23 @@
-import { useCallback, useMemo } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useMemo } from "react";
 import type { User } from "../../../api/users/schema";
-import { filterUsersBySearch, getUserTableColumns } from "../model/listing";
+import type { ComboboxOption } from "../../../design-system";
+import { useRecordFilter } from "../../../hooks/list/useRecordFilter";
+import { useRecordOptions } from "../../../hooks/list/useRecordOptions";
+import { getUserTableColumns } from "../model/listing";
+import { fetchUsers } from "../services/user.service";
 
-interface UseUsersListParams {
-  users: User[];
+function toOption(user: User): ComboboxOption {
+  return {
+    value: user.idUsers,
+    label: user.name,
+    description: user.email || undefined,
+  };
 }
 
-export function useUsersList({ users }: UseUsersListParams) {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const search = searchParams.get("search") ?? "";
-
-  const setSearch = useCallback(
-    (value: string) => {
-      setSearchParams((previous) => {
-        const next = new URLSearchParams(previous);
-        if (value.trim()) {
-          next.set("search", value);
-        } else {
-          next.delete("search");
-        }
-
-        return next;
-      });
-    },
-    [setSearchParams],
-  );
-
-  const filteredUsers = useMemo(
-    () => filterUsersBySearch(users, search),
-    [users, search],
-  );
-
+export function useUsersList() {
+  const { recordId, setRecordId } = useRecordFilter();
+  const options = useRecordOptions(fetchUsers, toOption);
   const columns = useMemo(() => getUserTableColumns(), []);
 
-  return {
-    search,
-    setSearch,
-    filteredUsers,
-    columns,
-  };
+  return { recordId, setRecordId, options, columns };
 }

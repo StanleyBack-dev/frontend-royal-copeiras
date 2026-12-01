@@ -1,10 +1,8 @@
+import type { SupplyListQueryParams } from "../../../api/supplies/methods/get";
 import { createSupply } from "../../../api/supplies/methods/create";
 import { getSupplies, getSupplyById } from "../../../api/supplies/methods/get";
 import { updateSupply } from "../../../api/supplies/methods/update";
-import type {
-  ListQueryParams,
-  PaginationMeta,
-} from "../../../api/shared/contracts";
+import type { PaginationMeta } from "../../../api/shared/contracts";
 import {
   CreateSupplyPayloadSchema,
   SupplySchema,
@@ -25,7 +23,7 @@ export interface SuppliesCollectionResult {
 }
 
 export async function fetchSupplies(
-  params: ListQueryParams & { search?: string; isActive?: boolean } = {},
+  params: SupplyListQueryParams & { search?: string; isActive?: boolean } = {},
 ): Promise<SuppliesCollectionResult> {
   const response = await getSupplies(params);
   const parsed = SupplySchema.array().safeParse(response.items);

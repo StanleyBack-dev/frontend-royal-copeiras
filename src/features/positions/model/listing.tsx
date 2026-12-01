@@ -1,62 +1,50 @@
-import { Link } from "react-router-dom";
-import type { DataTableColumn } from "../../../components/organisms/DataTable";
-import EditIcon from "../../../components/atoms/icons/EditIcon";
-import { colors } from "../../../config";
+import { Pencil } from "lucide-react";
+import ActiveBadge from "../../../components/molecules/ActiveBadge";
+import {
+  RowAction,
+  type DataTableColumn,
+  type RowActionsVariant,
+} from "../../../design-system";
 import type { Position } from "../../../api/positions/schema";
-import { positionRoutePaths } from "../../../router";
+import { positionRoutePaths } from "../../../router/navigation/paths";
 import { formatDateTimeDisplay } from "../../../utils/format";
 import { positionUiCopy } from "./messages";
 
-export function filterPositionsBySearch(positions: Position[], search: string) {
-  const normalizedSearch = search.trim().toLowerCase();
+const { columns } = positionUiCopy.listing;
 
-  if (!normalizedSearch) {
-    return positions;
-  }
-
-  return positions.filter((position) =>
-    position.name.toLowerCase().includes(normalizedSearch),
+export function renderPositionActions(
+  position: Position,
+  variant: RowActionsVariant,
+) {
+  return (
+    <RowAction
+      variant={variant}
+      label={positionUiCopy.listing.actions.edit}
+      icon={<Pencil aria-hidden />}
+      to={positionRoutePaths.edit(position.idPositions)}
+    />
   );
 }
 
 export function getPositionTableColumns(): DataTableColumn<Position>[] {
   return [
     {
-      key: "actions",
-      label: positionUiCopy.listing.columns.actions,
-      render: (position) => (
-        <div className="flex gap-2">
-          <Link
-            to={positionRoutePaths.edit(position.idPositions)}
-            title={positionUiCopy.listing.actions.edit}
-            className="hover:text-yellow-700"
-            style={{ display: "flex", alignItems: "center" }}
-          >
-            <EditIcon size={18} />
-          </Link>
-        </div>
-      ),
-    },
-    {
       key: "name",
-      label: positionUiCopy.listing.columns.name,
+      label: columns.name,
+      mobile: "title",
       render: (position) => (
-        <span style={{ color: colors.brown[800], fontWeight: 600 }}>
-          {position.name}
-        </span>
+        <span className="font-semibold">{position.name}</span>
       ),
     },
     {
       key: "isActive",
-      label: positionUiCopy.listing.columns.isActive,
-      render: (position) =>
-        position.isActive
-          ? positionUiCopy.listing.values.active
-          : positionUiCopy.listing.values.inactive,
+      label: columns.isActive,
+      mobile: "control",
+      render: (position) => <ActiveBadge active={position.isActive} />,
     },
     {
       key: "createdAt",
-      label: positionUiCopy.listing.columns.createdAt,
+      label: columns.createdAt,
       render: (position) => formatDateTimeDisplay(position.createdAt),
     },
   ];

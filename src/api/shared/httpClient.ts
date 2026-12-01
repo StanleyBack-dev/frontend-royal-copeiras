@@ -114,7 +114,7 @@ async function refreshSessionOrFail(): Promise<void> {
         const parsed = AuthSessionResponseSchema.safeParse(response.data);
 
         if (!parsed.success || !parsed.data.authenticated) {
-          throw new Error("Resposta de refresh de sessao invalida.");
+          throw new Error("Resposta de refresh de sessão inválida.");
         }
 
         emitAuthSessionRefreshed(parsed.data);

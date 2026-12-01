@@ -12,6 +12,7 @@ export function getBudgetsController() {
       const input = buildListInput(req.query, [
         "idBudgets",
         "idLeads",
+        "idContracts",
         "status",
         "startDate",
         "endDate",

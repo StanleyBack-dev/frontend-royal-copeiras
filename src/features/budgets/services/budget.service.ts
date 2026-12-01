@@ -1,3 +1,4 @@
+import { fetchAllPages } from "@/api/shared/fetch-all-pages";
 import { createBudget } from "../../../api/budgets/methods/create";
 import {
   getBudgets,
@@ -63,8 +64,7 @@ export async function fetchBudgetById(idBudgets: string): Promise<Budget> {
 }
 
 export async function fetchBudgetLeadOptions(): Promise<Lead[]> {
-  const response = await fetchLeads({ page: 1, limit: 100 });
-  return response.items;
+  return fetchAllPages(fetchLeads);
 }
 
 export async function saveBudget({

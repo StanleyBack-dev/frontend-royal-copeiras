@@ -38,16 +38,16 @@ export const userUiCopy = {
     },
   },
   listing: {
+    description: "Quem acessa o sistema e o que cada um pode abrir.",
     title: "Usuários",
     newAction: "Novo Usuário",
-    searchPlaceholder: "Buscar usuários...",
     emptyMessage: "Nenhum usuário encontrado",
     columns: {
       name: "Nome",
       email: "Email",
       username: "Username",
       group: "Grupo",
-      status: "Ativo",
+      status: "Situação",
       mustChangePassword: "Troca no 1º acesso",
       lastLoginAt: "Último login",
       failedLoginAttempts: "Tentativas falhas",

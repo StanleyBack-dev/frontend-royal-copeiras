@@ -16,7 +16,7 @@ export {
   type LeadFormValues,
 } from "./model/form";
 export { normalizeLeadFormValues } from "./model/formatters";
-export { filterLeadsBySearch, getLeadTableColumns } from "./model/listing";
+export { getLeadTableColumns, renderLeadActions } from "./model/listing";
 export {
   inferLeadContactType,
   inferLeadDocumentType,

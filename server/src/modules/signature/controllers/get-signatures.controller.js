@@ -17,7 +17,8 @@ export function getSignaturesController() {
           page,
           limit,
           idContracts: req.query.idContracts || undefined,
-          status: req.query.status || undefined,
+          // The API's enum is uppercase.
+          status: req.query.status?.toUpperCase() || undefined,
         },
         {
           authorization: auth.authorization,

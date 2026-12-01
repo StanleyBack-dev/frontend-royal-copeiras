@@ -12,3 +12,4 @@ export {
   fetchContracts,
   saveContract,
 } from "./services/contract.service";
+export { renderContractActions } from "./model/listing";

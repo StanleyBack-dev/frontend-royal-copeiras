@@ -1,3 +1,4 @@
+import { fetchAllPages } from "@/api/shared/fetch-all-pages";
 import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import EmployeeFormTemplate from "@/components/templates/employees/EmployeeFormTemplate";
@@ -29,13 +30,13 @@ export default function EmployeeForm({ mode }: { mode: "create" | "edit" }) {
   useEffect(() => {
     let isMounted = true;
 
-    void fetchPositions({ page: 1, limit: 100 })
-      .then((result) => {
+    void fetchAllPages(fetchPositions)
+      .then((items) => {
         if (!isMounted) {
           return;
         }
 
-        setPositions(result.items);
+        setPositions(items);
       })
       .catch(() => {
         if (!isMounted) {

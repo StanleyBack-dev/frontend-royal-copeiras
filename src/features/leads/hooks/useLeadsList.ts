@@ -1,21 +1,11 @@
-import { useMemo, useState } from "react";
-import type { Lead } from "../../../api/leads/schema";
-import { filterLeadsBySearch, getLeadTableColumns } from "../model/listing";
+import { useMemo } from "react";
+import { useRecordOptions } from "../../../hooks/list/useRecordOptions";
+import { getLeadTableColumns, toLeadOption } from "../model/listing";
+import { fetchLeads } from "../services/lead.service";
 
-export function useLeadsList({ leads }: { leads: Lead[] }) {
-  const [search, setSearch] = useState("");
-
-  const filteredLeads = useMemo(
-    () => filterLeadsBySearch(leads, search),
-    [leads, search],
-  );
-
+export function useLeadsList() {
+  const leadOptions = useRecordOptions(fetchLeads, toLeadOption);
   const columns = useMemo(() => getLeadTableColumns(), []);
 
-  return {
-    search,
-    setSearch,
-    filteredLeads,
-    columns,
-  };
+  return { leadOptions, columns };
 }

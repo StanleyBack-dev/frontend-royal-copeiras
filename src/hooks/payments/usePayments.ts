@@ -1,3 +1,4 @@
+import { fetchAllPages } from "@/api/shared/fetch-all-pages";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { paymentRoutePaths } from "@/router/navigation/paths";
@@ -24,8 +25,7 @@ import { useToast } from "@/shared/toast/useToast";
 
 interface PaymentFilters {
   status: string;
-  startDate: string;
-  endDate: string;
+  idLeads: string;
   idBudgets: string;
   idContracts: string;
 }
@@ -76,8 +76,7 @@ function toPositiveInt(value: string | null, fallback: number) {
 function readFilters(searchParams: URLSearchParams): PaymentFilters {
   return {
     status: searchParams.get("status") || "",
-    startDate: searchParams.get("startDate") || "",
-    endDate: searchParams.get("endDate") || "",
+    idLeads: searchParams.get("idLeads") || "",
     idBudgets: searchParams.get("idBudgets") || "",
     idContracts: searchParams.get("idContracts") || "",
   };
@@ -118,6 +117,7 @@ export function usePayments(): UsePaymentsResult {
   const [pagination, setPagination] =
     useState<PaginationMeta>(EMPTY_PAGINATION);
   const paginationRef = useRef<PaginationMeta>(EMPTY_PAGINATION);
+  const latestRequestRef = useRef(0);
   const prefetchInFlightRef = useRef<Set<string>>(new Set());
   const { showError, showSuccess } = useToast();
 
@@ -128,23 +128,21 @@ export function usePayments(): UsePaymentsResult {
   const loadFilterOptions = useCallback(async () => {
     const [budgetResult, contractResult, eventResult] =
       await Promise.allSettled([
-        fetchBudgets({ page: 1, limit: 100 }),
-        fetchContracts({ page: 1, limit: 100 }),
-        getEvents({ page: 1, limit: 100 }),
+        fetchAllPages(fetchBudgets),
+        fetchAllPages(fetchContracts),
+        fetchAllPages(getEvents),
       ]);
 
     if (budgetResult.status === "fulfilled") {
-      setBudgets(budgetResult.value.items);
+      setBudgets(budgetResult.value);
     }
 
     if (contractResult.status === "fulfilled") {
-      setContracts(contractResult.value.items);
+      setContracts(contractResult.value);
     }
 
     if (eventResult.status === "fulfilled") {
-      const parsedEvents = EventSchema.array().safeParse(
-        eventResult.value.items,
-      );
+      const parsedEvents = EventSchema.array().safeParse(eventResult.value);
 
       if (parsedEvents.success) {
         setEvents(parsedEvents.data);
@@ -168,6 +166,7 @@ export function usePayments(): UsePaymentsResult {
 
   const load = useCallback(
     async (params: PaymentListQueryParams = {}) => {
+      const request = ++latestRequestRef.current;
       setLoading(true);
       setError(null);
 
@@ -179,14 +178,15 @@ export function usePayments(): UsePaymentsResult {
           page: requestedPage,
           limit: requestedLimit,
           status: params.status,
-          startDate: params.startDate,
-          endDate: params.endDate,
+          idLeads: params.idLeads,
           idBudgets: params.idBudgets,
           idContracts: params.idContracts,
         });
+        if (request !== latestRequestRef.current) return;
         setPayments(data.items);
         setPagination(data.pagination);
       } catch (err) {
+        if (request !== latestRequestRef.current) return;
         const message = getHttpErrorMessage(
           err,
           paymentUiCopy.errors.loadPaymentsFallback,
@@ -194,7 +194,7 @@ export function usePayments(): UsePaymentsResult {
         setError(message);
         showError(paymentUiCopy.errors.loadPaymentsFallback, message);
       } finally {
-        setLoading(false);
+        if (request === latestRequestRef.current) setLoading(false);
       }
     },
     [showError],
@@ -307,8 +307,7 @@ export function usePayments(): UsePaymentsResult {
         next.set("page", "1");
         next.set("limit", String(currentLimit));
         applyOptionalSearchParam(next, "status", merged.status);
-        applyOptionalSearchParam(next, "startDate", merged.startDate);
-        applyOptionalSearchParam(next, "endDate", merged.endDate);
+        applyOptionalSearchParam(next, "idLeads", merged.idLeads);
         applyOptionalSearchParam(next, "idBudgets", merged.idBudgets);
         applyOptionalSearchParam(next, "idContracts", merged.idContracts);
         next.delete("idEvents");
@@ -321,8 +320,7 @@ export function usePayments(): UsePaymentsResult {
   const clearFilters = useCallback(async () => {
     await setFilters({
       status: "",
-      startDate: "",
-      endDate: "",
+      idLeads: "",
       idBudgets: "",
       idContracts: "",
     });

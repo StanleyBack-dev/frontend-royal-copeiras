@@ -1,95 +1,91 @@
-import { Link } from "react-router-dom";
-import type { DataTableColumn } from "@/components/organisms/DataTable";
-import EditIcon from "@/components/atoms/icons/EditIcon";
-import { colors } from "@/config";
+import { Pencil } from "lucide-react";
 import type { Contract } from "@/api/contracts/schema";
-import { contractRoutePaths, budgetRoutePaths } from "@/router";
+import {
+  Badge,
+  RowAction,
+  TextLink,
+  type DataTableColumn,
+  type RowActionsVariant,
+} from "@/design-system";
+import {
+  budgetRoutePaths,
+  contractRoutePaths,
+} from "@/router/navigation/paths";
 import { formatDateTimeDisplay } from "@/utils/format";
 import { contractUiCopy } from "./messages";
-import { getContractStatusLabel } from "./status";
+import { getContractStatusLabel, getContractStatusTone } from "./status";
 
-export function filterContractsBySearch(contracts: Contract[], search: string) {
-  const normalizedSearch = search.trim().toLowerCase();
+const { columns } = contractUiCopy.list;
 
-  if (!normalizedSearch) {
-    return contracts;
-  }
-
-  return contracts.filter((contract) => {
-    return (
-      contract.contractNumber.toLowerCase().includes(normalizedSearch) ||
-      contract.budgetNumber.toLowerCase().includes(normalizedSearch)
-    );
-  });
+export function renderContractActions(
+  contract: Contract,
+  variant: RowActionsVariant,
+) {
+  return (
+    <RowAction
+      variant={variant}
+      label="Abrir contrato"
+      icon={<Pencil aria-hidden />}
+      to={contractRoutePaths.edit(contract.idContracts)}
+    />
+  );
 }
 
 export function getContractTableColumns(
-  resolveLeadName?: (contract: Contract) => string,
+  resolveLeadName: (contract: Contract) => string,
 ): DataTableColumn<Contract>[] {
   return [
     {
-      key: "actions",
-      label: contractUiCopy.list.columns.actions,
-      render: (contract) => (
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <Link
-            to={contractRoutePaths.edit(contract.idContracts)}
-            title="Editar contrato"
-            className="hover:text-yellow-700"
-            style={{ display: "flex", alignItems: "center" }}
-          >
-            <EditIcon size={18} />
-          </Link>
-        </div>
-      ),
-    },
-    {
       key: "contractNumber",
-      label: contractUiCopy.list.columns.contractNumber,
+      label: columns.contractNumber,
+      className: "whitespace-nowrap",
+      mobile: "subtitle",
       render: (contract) => (
-        <span style={{ color: colors.brown[800], fontWeight: 600 }}>
-          {contract.contractNumber}
-        </span>
+        <span className="md:font-semibold">{contract.contractNumber}</span>
       ),
     },
     {
       key: "lead",
-      label: contractUiCopy.list.columns.lead,
-      render: (contract) => resolveLeadName?.(contract) || "-",
+      label: columns.lead,
+      mobile: "title",
+      render: (contract) => resolveLeadName(contract) || "-",
+      renderMobile: (contract) =>
+        resolveLeadName(contract) || contract.contractNumber,
     },
     {
       key: "budgetNumber",
-      label: contractUiCopy.list.columns.budgetNumber,
+      label: columns.budgetNumber,
       render: (contract) => (
-        <Link
-          to={budgetRoutePaths.edit(contract.idBudgets)}
-          title="Ver orçamento vinculado"
-          className="text-blue-400 hover:text-blue-600 underline"
-          style={{ display: "flex", alignItems: "center" }}
-        >
+        <TextLink to={budgetRoutePaths.edit(contract.idBudgets)}>
           {contract.budgetNumber}
-        </Link>
+        </TextLink>
       ),
     },
     {
       key: "status",
-      label: contractUiCopy.list.columns.status,
-      render: (contract) => getContractStatusLabel(contract.status),
+      label: columns.status,
+      mobile: "control",
+      render: (contract) => (
+        <Badge tone={getContractStatusTone(contract.status)}>
+          {getContractStatusLabel(contract.status)}
+        </Badge>
+      ),
     },
     {
       key: "issueDate",
-      label: contractUiCopy.list.columns.issueDate,
+      label: columns.issueDate,
       render: (contract) => formatDateTimeDisplay(contract.issueDate),
     },
     {
       key: "validUntil",
-      label: contractUiCopy.list.columns.validUntil,
+      label: columns.validUntil,
       render: (contract) =>
         contract.validUntil ? formatDateTimeDisplay(contract.validUntil) : "-",
     },
     {
       key: "createdAt",
-      label: contractUiCopy.list.columns.createdAt,
+      label: columns.createdAt,
+      desktop: "detail",
       render: (contract) => formatDateTimeDisplay(contract.createdAt),
     },
   ];

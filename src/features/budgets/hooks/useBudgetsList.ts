@@ -1,22 +1,15 @@
-import { useCallback, useMemo, useState } from "react";
-import type { Budget } from "../../../api/budgets/schema";
+import { useCallback, useMemo } from "react";
 import type { Lead } from "../../../api/leads/schema";
 import type { Contract } from "../../../api/contracts/schema";
-import { filterBudgetsBySearch, getBudgetTableColumns } from "../model/listing";
+import { getBudgetTableColumns } from "../model/listing";
 
 export function useBudgetsList({
-  budgets,
   leads,
   contracts,
-  onDuplicateBudget,
 }: {
-  budgets: Budget[];
   leads: Lead[];
   contracts?: Contract[];
-  onDuplicateBudget?: (budget: Budget) => void;
 }) {
-  const [search, setSearch] = useState("");
-
   const leadsMap = useMemo(
     () => new Map(leads.map((lead) => [lead.idLeads, lead.name])),
     [leads],
@@ -31,11 +24,6 @@ export function useBudgetsList({
       return leadsMap.get(idLeads) || "Lead não encontrado";
     },
     [leadsMap],
-  );
-
-  const filteredBudgets = useMemo(
-    () => filterBudgetsBySearch(budgets, search, resolveLeadName),
-    [budgets, search, resolveLeadName],
   );
 
   const contractsMap = useMemo(() => {
@@ -55,27 +43,18 @@ export function useBudgetsList({
   }, [contracts]);
 
   const resolveContract = useCallback(
-    (idBudgets?: string) => {
-      if (!idBudgets) return undefined;
+    (idBudgets: string) => {
       return contractsMap.get(idBudgets);
     },
     [contractsMap],
   );
 
   const columns = useMemo(
-    () =>
-      getBudgetTableColumns(
-        resolveLeadName,
-        resolveContract,
-        onDuplicateBudget,
-      ),
-    [resolveLeadName, resolveContract, onDuplicateBudget],
+    () => getBudgetTableColumns(resolveLeadName, resolveContract),
+    [resolveLeadName, resolveContract],
   );
 
   return {
-    search,
-    setSearch,
-    filteredBudgets,
     columns,
     resolveLeadName,
   };

@@ -1,3 +1,4 @@
+import { fetchAllPages } from "@/api/shared/fetch-all-pages";
 import {
   createContract,
   getContractById,
@@ -68,12 +69,10 @@ export async function fetchContractById(id: string): Promise<Contract | null> {
 }
 
 export async function fetchApprovedBudgets(): Promise<Budget[]> {
-  const response = await getBudgets({
-    page: 1,
-    limit: 100,
-    status: "approved",
-  });
-  const parsed = BudgetSchema.array().safeParse(response.items);
+  const budgets = await fetchAllPages((page) =>
+    getBudgets({ ...page, status: "approved" }),
+  );
+  const parsed = BudgetSchema.array().safeParse(budgets);
 
   if (!parsed.success) {
     throw new Error(contractUiCopy.errors.loadBudgetsFallback);

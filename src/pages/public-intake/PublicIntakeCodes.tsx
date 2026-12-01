@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
-import DataTable from "@/components/organisms/DataTable";
-import Button from "@/components/atoms/Button";
 import ListPager from "@/components/molecules/ListPager";
-import ManagementPanelTemplate from "@/components/templates/management/ManagementPanelTemplate";
+import ListPageTemplate from "@/components/templates/list/ListPageTemplate";
+import { Button, DataTable } from "@/design-system";
 import {
   GeneratedCodeDialog,
   publicIntakeUiCopy,
+  renderPublicIntakeActions,
   usePublicIntakeContext,
 } from "@/features/public-intake";
 import type { GeneratedPublicIntakeCode } from "@/api/public-intake/schema";
@@ -33,36 +33,24 @@ export default function PublicIntakeCodes() {
   }
 
   return (
-    <ManagementPanelTemplate
-      title={publicIntakeUiCopy.list.title}
-      description={publicIntakeUiCopy.list.description}
-      actions={
-        <Button
-          type="button"
-          variant="primary"
-          leftIcon={<Plus size={16} />}
-          disabled={generating}
-          onClick={() => void handleGenerate()}
-        >
-          {generating ? "Gerando..." : publicIntakeUiCopy.list.generateAction}
-        </Button>
-      }
-    >
-      {loading ? (
-        <div className="flex h-64 items-center justify-center">
-          <div
-            className="h-8 w-8 animate-spin rounded-full border-2"
-            style={{ borderColor: "#C9A227", borderTopColor: "transparent" }}
-          />
-        </div>
-      ) : (
-        <>
-          <DataTable
-            data={items}
-            columns={columns}
-            emptyMessage={publicIntakeUiCopy.list.emptyMessage}
-            getId={(item) => item.idPublicIntakeCodes}
-          />
+    <>
+      <ListPageTemplate
+        title={publicIntakeUiCopy.list.title}
+        description={publicIntakeUiCopy.list.description}
+        actions={
+          <Button
+            className="w-full sm:w-auto"
+            icon={<Plus aria-hidden className="size-4" />}
+            loading={generating}
+            onClick={() => void handleGenerate()}
+          >
+            {publicIntakeUiCopy.list.generateAction}
+          </Button>
+        }
+        loading={loading}
+        isEmpty={items.length === 0}
+        emptyMessage={publicIntakeUiCopy.list.emptyMessage}
+        pager={
           <ListPager
             pagination={pagination}
             loading={loading}
@@ -70,12 +58,19 @@ export default function PublicIntakeCodes() {
             onPrev={() => void prevPage()}
             onNext={() => void nextPage()}
           />
-        </>
-      )}
+        }
+      >
+        <DataTable
+          rows={items}
+          columns={columns}
+          getId={(item) => item.idPublicIntakeCodes}
+          renderActions={renderPublicIntakeActions}
+        />
+      </ListPageTemplate>
 
       {issued ? (
         <GeneratedCodeDialog issued={issued} onClose={() => setIssued(null)} />
       ) : null}
-    </ManagementPanelTemplate>
+    </>
   );
 }

@@ -22,8 +22,8 @@ export {
   normalizeEmployeeFormValues,
 } from "./model/formatters";
 export {
-  filterEmployeesBySearch,
   getEmployeeTableColumns,
+  renderEmployeeActions,
 } from "./model/listing";
 export {
   inferEmployeeContactType,

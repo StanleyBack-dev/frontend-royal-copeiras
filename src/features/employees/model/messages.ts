@@ -47,9 +47,9 @@ export const employeeUiCopy = {
     },
   },
   listing: {
+    description: "A equipe que pode ser escalada nos eventos.",
     title: "Funcionários",
     newAction: "Novo Funcionário",
-    searchPlaceholder: "Buscar funcionários...",
     emptyMessage: "Nenhum funcionário encontrado",
     columns: {
       name: "Nome",
@@ -58,7 +58,7 @@ export const employeeUiCopy = {
       position: "Cargo",
       email: "Email",
       phone: "Telefone",
-      isActive: "Ativo",
+      isActive: "Situação",
       createdAt: "Criação",
       actions: "Editar",
     },

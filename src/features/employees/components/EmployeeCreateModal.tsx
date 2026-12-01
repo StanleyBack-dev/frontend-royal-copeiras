@@ -1,3 +1,4 @@
+import { fetchAllPages } from "@/api/shared/fetch-all-pages";
 import { useEffect, useState, type FormEvent } from "react";
 import { X } from "lucide-react";
 import GenericForm from "@/components/organisms/GenericForm";
@@ -54,9 +55,9 @@ export default function EmployeeCreateModal({
   useEffect(() => {
     let isMounted = true;
 
-    void fetchPositions({ page: 1, limit: 100 })
-      .then((result) => {
-        if (isMounted) setPositions(result.items);
+    void fetchAllPages(fetchPositions)
+      .then((items) => {
+        if (isMounted) setPositions(items);
       })
       .catch(() => {
         if (isMounted) setPositions([]);

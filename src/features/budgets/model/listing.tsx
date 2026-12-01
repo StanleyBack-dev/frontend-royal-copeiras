@@ -1,179 +1,131 @@
-import { Link } from "react-router-dom";
-import type { DataTableColumn } from "../../../components/organisms/DataTable";
-import CopyIcon from "../../../components/atoms/icons/CopyIcon";
-import EditIcon from "../../../components/atoms/icons/EditIcon";
-import FileTextIcon from "../../../components/atoms/icons/FileTextIcon";
-import { colors } from "../../../config";
+import { Copy, Pencil } from "lucide-react";
+import {
+  Badge,
+  RowAction,
+  TextLink,
+  type DataTableColumn,
+  type RowActionsVariant,
+} from "../../../design-system";
 import type { Budget } from "../../../api/budgets/schema";
-import { budgetRoutePaths } from "../../../router";
-import { contractRoutePaths } from "../../../router";
-import { formatDateTimeDisplay } from "../../../utils/format";
+import {
+  budgetRoutePaths,
+  contractRoutePaths,
+} from "../../../router/navigation/paths";
+import { formatCurrency, formatDateTimeDisplay } from "../../../utils/format";
+import BudgetPreviewAction from "../components/BudgetPreviewAction";
 import { budgetUiCopy } from "./messages";
-import { getBudgetStatusLabel } from "./status";
-import { useAuthSession } from "../../../features/auth";
-import { useBudgetPdfActions } from "../hooks/useBudgetPdfActions";
+import { getBudgetStatusLabel, getBudgetStatusTone } from "./status";
 
-function formatCurrency(value: number) {
-  return new Intl.NumberFormat("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-  }).format(value);
+const { columns } = budgetUiCopy.list;
+
+interface BudgetContract {
+  idContracts: string;
+  contractNumber: string;
 }
 
-export function filterBudgetsBySearch(
-  budgets: Budget[],
-  search: string,
-  resolveLeadName: (idLeads?: string) => string,
+export function renderBudgetActions(
+  budget: Budget,
+  variant: RowActionsVariant,
+  onDuplicate: (budget: Budget) => void,
 ) {
-  const normalizedSearch = search.trim().toLowerCase();
-
-  if (!normalizedSearch) {
-    return budgets;
-  }
-
-  return budgets.filter((budget) => {
-    const leadName = resolveLeadName(budget.idLeads).toLowerCase();
-    return (
-      budget.budgetNumber.toLowerCase().includes(normalizedSearch) ||
-      (budget.eventLocation || [])
-        .join(" ")
-        .toLowerCase()
-        .includes(normalizedSearch) ||
-      leadName.includes(normalizedSearch)
-    );
-  });
+  return (
+    <>
+      <RowAction
+        variant={variant}
+        label="Editar orçamento"
+        shortLabel="Editar"
+        icon={<Pencil aria-hidden />}
+        to={budgetRoutePaths.edit(budget.idBudgets)}
+      />
+      <RowAction
+        variant={variant}
+        label="Duplicar orçamento"
+        shortLabel="Duplicar"
+        icon={<Copy aria-hidden />}
+        onClick={() => onDuplicate(budget)}
+      />
+      <BudgetPreviewAction budget={budget} variant={variant} />
+    </>
+  );
 }
 
 export function getBudgetTableColumns(
   resolveLeadName: (idLeads?: string) => string,
-  resolveContract?:
-    | ((
-        idBudgets?: string,
-      ) => { idContracts?: string; contractNumber?: string } | undefined)
-    | undefined,
-  onDuplicateBudget?: (budget: Budget) => void,
+  resolveContract: (idBudgets: string) => BudgetContract | undefined,
 ): DataTableColumn<Budget>[] {
   return [
     {
-      key: "actions",
-      label: budgetUiCopy.list.columns.actions,
-      render: (budget) => (
-        <div className="flex gap-2">
-          <Link
-            to={budgetRoutePaths.edit(budget.idBudgets)}
-            title="Editar orçamento"
-            className="hover:text-yellow-700"
-            style={{ display: "flex", alignItems: "center" }}
-          >
-            <EditIcon size={18} />
-          </Link>
-          <button
-            type="button"
-            onClick={() => onDuplicateBudget?.(budget)}
-            title="Duplicar orçamento"
-            className="hover:text-yellow-700"
-            style={{ display: "flex", alignItems: "center" }}
-          >
-            <CopyIcon size={18} />
-          </button>
-        </div>
-      ),
-    },
-    {
       key: "budgetNumber",
-      label: budgetUiCopy.list.columns.budgetNumber,
+      label: columns.budgetNumber,
+      className: "whitespace-nowrap",
+      mobile: "hidden",
       render: (budget) => (
-        <span style={{ color: colors.brown[800], fontWeight: 600 }}>
-          {budget.budgetNumber}
-        </span>
+        <span className="font-semibold">{budget.budgetNumber}</span>
       ),
     },
     {
       key: "lead",
-      label: budgetUiCopy.list.columns.lead,
+      label: columns.lead,
+      mobile: "title",
       render: (budget) => resolveLeadName(budget.idLeads),
     },
     {
+      key: "summary",
+      label: columns.totalAmount,
+      desktop: "hidden",
+      mobile: "subtitle",
+      render: (budget) =>
+        `${budget.budgetNumber} · ${formatCurrency(budget.totalAmount)}`,
+    },
+    {
       key: "contract",
-      label: budgetUiCopy.list.columns.contract,
+      label: columns.contract,
       render: (budget) => {
-        if (!resolveContract) return "-";
-
-        const resolved = resolveContract(budget.idBudgets);
-
-        if (!resolved || !resolved.contractNumber || !resolved.idContracts)
-          return "-";
+        const contract = resolveContract(budget.idBudgets);
+        if (!contract) return "-";
 
         return (
-          <Link
-            to={contractRoutePaths.edit(resolved.idContracts)}
-            title="Ver contrato vinculado"
-            className="text-blue-400 hover:text-blue-600 underline"
-            style={{ display: "flex", alignItems: "center" }}
-          >
-            {resolved.contractNumber}
-          </Link>
+          <TextLink to={contractRoutePaths.edit(contract.idContracts)}>
+            {contract.contractNumber}
+          </TextLink>
         );
       },
     },
     {
       key: "status",
-      label: budgetUiCopy.list.columns.status,
-      render: (budget) => getBudgetStatusLabel(budget.status),
+      label: columns.status,
+      mobile: "control",
+      render: (budget) => (
+        <Badge tone={getBudgetStatusTone(budget.status)}>
+          {getBudgetStatusLabel(budget.status)}
+        </Badge>
+      ),
+    },
+    {
+      key: "totalAmount",
+      label: columns.totalAmount,
+      className: "whitespace-nowrap tabular-nums",
+      render: (budget) => formatCurrency(budget.totalAmount),
+    },
+    {
+      key: "validUntil",
+      label: columns.validUntil,
+      render: (budget) => formatDateTimeDisplay(budget.validUntil),
     },
     {
       key: "eventLocation",
-      label: budgetUiCopy.list.columns.eventLocation,
+      label: columns.eventLocation,
+      desktop: "detail",
       render: (budget) =>
         Array.from(new Set((budget.eventLocation || []).filter(Boolean))).join(
           " / ",
         ) || "-",
     },
     {
-      key: "totalAmount",
-      label: budgetUiCopy.list.columns.totalAmount,
-      render: (budget) => formatCurrency(budget.totalAmount),
-    },
-    {
-      key: "validUntil",
-      label: budgetUiCopy.list.columns.validUntil,
-      render: (budget) => formatDateTimeDisplay(budget.validUntil),
-    },
-    {
       key: "createdAt",
-      label: budgetUiCopy.list.columns.createdAt,
+      label: columns.createdAt,
+      desktop: "detail",
       render: (budget) => formatDateTimeDisplay(budget.createdAt),
-    },
-    {
-      key: "preview",
-      label: budgetUiCopy.list.columns.preview,
-      render: (budget) => {
-        function PreviewAction() {
-          const { session } = useAuthSession();
-          const { preview, previewing } = useBudgetPdfActions({
-            userId: session?.user.idUsers || "",
-            budgetId: budget.idBudgets,
-            budgetNumber: budget.budgetNumber,
-          });
-
-          return (
-            <button
-              type="button"
-              title="Visualizar preview"
-              onClick={async () => {
-                void preview();
-              }}
-              disabled={previewing}
-              className="hover:text-yellow-700"
-              style={{ display: "flex", alignItems: "center" }}
-            >
-              <FileTextIcon size={18} />
-            </button>
-          );
-        }
-
-        return <PreviewAction />;
-      },
     },
   ];
 }

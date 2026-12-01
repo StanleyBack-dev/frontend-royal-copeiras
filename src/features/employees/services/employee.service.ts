@@ -1,13 +1,11 @@
+import type { EmployeeListQueryParams } from "../../../api/employees/methods/get";
 import { createEmployee } from "../../../api/employees/methods/create";
 import {
   getEmployeeById,
   getEmployees,
 } from "../../../api/employees/methods/get";
 import { updateEmployee } from "../../../api/employees/methods/update";
-import type {
-  ListQueryParams,
-  PaginationMeta,
-} from "../../../api/shared/contracts";
+import type { PaginationMeta } from "../../../api/shared/contracts";
 import {
   CreateEmployeePayloadSchema,
   EmployeeSchema,
@@ -28,7 +26,7 @@ export interface EmployeesCollectionResult {
 }
 
 export async function fetchEmployees(
-  params: ListQueryParams = {},
+  params: EmployeeListQueryParams = {},
 ): Promise<EmployeesCollectionResult> {
   const response = await getEmployees(params);
   const parsed = EmployeeSchema.array().safeParse(response.items);

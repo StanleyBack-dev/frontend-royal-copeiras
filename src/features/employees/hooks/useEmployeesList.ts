@@ -1,46 +1,23 @@
-import { useCallback, useMemo } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useMemo } from "react";
 import type { Employee } from "../../../api/employees/schema";
-import {
-  filterEmployeesBySearch,
-  getEmployeeTableColumns,
-} from "../model/listing";
+import type { ComboboxOption } from "../../../design-system";
+import { useRecordFilter } from "../../../hooks/list/useRecordFilter";
+import { useRecordOptions } from "../../../hooks/list/useRecordOptions";
+import { getEmployeeTableColumns } from "../model/listing";
+import { fetchEmployees } from "../services/employee.service";
 
-interface UseEmployeesListParams {
-  employees: Employee[];
+function toOption(employee: Employee): ComboboxOption {
+  return {
+    value: employee.idEmployees,
+    label: employee.name,
+    description: employee.position || undefined,
+  };
 }
 
-export function useEmployeesList({ employees }: UseEmployeesListParams) {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const search = searchParams.get("search") ?? "";
-
-  const setSearch = useCallback(
-    (value: string) => {
-      setSearchParams((previous) => {
-        const next = new URLSearchParams(previous);
-        if (value.trim()) {
-          next.set("search", value);
-        } else {
-          next.delete("search");
-        }
-
-        return next;
-      });
-    },
-    [setSearchParams],
-  );
-
-  const filteredEmployees = useMemo(
-    () => filterEmployeesBySearch(employees, search),
-    [employees, search],
-  );
-
+export function useEmployeesList() {
+  const { recordId, setRecordId } = useRecordFilter();
+  const options = useRecordOptions(fetchEmployees, toOption);
   const columns = useMemo(() => getEmployeeTableColumns(), []);
 
-  return {
-    search,
-    setSearch,
-    filteredEmployees,
-    columns,
-  };
+  return { recordId, setRecordId, options, columns };
 }
