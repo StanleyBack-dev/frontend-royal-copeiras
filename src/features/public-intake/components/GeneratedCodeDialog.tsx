@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { MessageCircle, Copy, X } from "lucide-react";
+import { Copy, Link2, MessageCircle } from "lucide-react";
+import { Button, Modal } from "@/design-system";
 import type { GeneratedPublicIntakeCode } from "@/api/public-intake/schema";
 import { publicFormRoutePaths } from "@/router";
 import { formatDateTimeDisplay } from "@/utils/format";
@@ -73,82 +74,61 @@ export default function GeneratedCodeDialog({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div
-        className="absolute inset-0 bg-black/40 backdrop-blur-sm"
-        onClick={onClose}
-      />
-
-      <div className="relative z-10 w-full max-w-lg rounded-2xl bg-white shadow-2xl border border-border">
-        <div className="flex items-start justify-between gap-4 p-6 pb-4">
-          <div>
-            <h2 className="text-base font-bold text-fg">
-              {publicIntakeUiCopy.generateDialog.title}
-            </h2>
-            <p className="mt-1 text-sm text-muted">
-              {publicIntakeUiCopy.generateDialog.description}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="shrink-0 text-soft hover:text-muted"
-            aria-label="Fechar"
-          >
-            <X size={18} />
-          </button>
-        </div>
-
-        <div className="space-y-3 px-6 pb-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted">
-              {publicIntakeUiCopy.generateDialog.linkLabel}
-            </p>
-            <p className="mt-1 break-all rounded-lg border border-border bg-surface-muted px-3 py-2 text-sm text-fg">
-              {formUrl}
-            </p>
-          </div>
-          <div className="flex gap-4">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted">
-                {publicIntakeUiCopy.generateDialog.codeLabel}
-              </p>
-              <p className="mt-1 font-mono text-2xl font-bold tracking-widest text-fg">
-                {issued.code}
-              </p>
-            </div>
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted">
-                {publicIntakeUiCopy.generateDialog.expiresAtLabel}
-              </p>
-              <p className="mt-1 text-sm text-fg">
-                {formatDateTimeDisplay(issued.expiresAt)}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-2 px-6 pb-6 sm:flex-row">
-          <button
-            type="button"
-            onClick={handleShareWhatsApp}
-            className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-[#25D366] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#1ebe5a]"
-          >
-            <MessageCircle size={16} />
-            {publicIntakeUiCopy.generateDialog.shareWhatsApp}
-          </button>
-          <button
-            type="button"
+    <Modal
+      open
+      onClose={onClose}
+      size="lg"
+      title={publicIntakeUiCopy.generateDialog.title}
+      icon={<Link2 aria-hidden className="size-[18px]" />}
+      footer={
+        <>
+          <Button
+            variant="secondary"
+            icon={<Copy aria-hidden className="size-4" />}
             onClick={() => void handleCopy()}
-            className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-semibold text-muted transition-colors hover:bg-surface-muted"
           >
-            <Copy size={16} />
             {copied
               ? publicIntakeUiCopy.success.copied
               : publicIntakeUiCopy.generateDialog.copyMessage}
-          </button>
+          </Button>
+          <Button
+            icon={<MessageCircle aria-hidden className="size-4" />}
+            onClick={handleShareWhatsApp}
+          >
+            {publicIntakeUiCopy.generateDialog.shareWhatsApp}
+          </Button>
+        </>
+      }
+    >
+      <p>{publicIntakeUiCopy.generateDialog.description}</p>
+      <dl className="mt-4 flex flex-col gap-4">
+        <div>
+          <dt className="text-[13px] font-semibold text-fg">
+            {publicIntakeUiCopy.generateDialog.linkLabel}
+          </dt>
+          <dd className="mt-1 break-all rounded-md border border-border bg-surface-muted px-3 py-2 text-sm text-fg">
+            {formUrl}
+          </dd>
         </div>
-      </div>
-    </div>
+        <div className="flex flex-wrap gap-x-8 gap-y-4">
+          <div>
+            <dt className="text-[13px] font-semibold text-fg">
+              {publicIntakeUiCopy.generateDialog.codeLabel}
+            </dt>
+            <dd className="mt-1 font-mono text-2xl font-bold tracking-widest text-fg">
+              {issued.code}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-[13px] font-semibold text-fg">
+              {publicIntakeUiCopy.generateDialog.expiresAtLabel}
+            </dt>
+            <dd className="mt-1 text-sm text-fg">
+              {formatDateTimeDisplay(issued.expiresAt)}
+            </dd>
+          </div>
+        </div>
+      </dl>
+    </Modal>
   );
 }

@@ -24,9 +24,6 @@ export function useChangePasswordForm({
   );
   const [errors, setErrors] = useState<ChangePasswordFormErrors>({});
   const [submitting, setSubmitting] = useState(false);
-  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
-  const [showNewPassword, setShowNewPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   function updateField<K extends keyof ChangePasswordFormValues>(
     key: K,
@@ -71,11 +68,5 @@ export function useChangePasswordForm({
     submitting,
     updateField,
     submit,
-    showCurrentPassword,
-    setShowCurrentPassword,
-    showNewPassword,
-    setShowNewPassword,
-    showConfirmPassword,
-    setShowConfirmPassword,
   };
 }

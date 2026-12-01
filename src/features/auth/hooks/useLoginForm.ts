@@ -53,7 +53,6 @@ export function useLoginForm({ onSuccess }: UseLoginFormProps = {}) {
   });
 
   const [errors, setErrors] = useState<LoginFormErrors>({});
-  const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   function updateField<K extends keyof LoginFormValues>(
@@ -100,8 +99,6 @@ export function useLoginForm({ onSuccess }: UseLoginFormProps = {}) {
     form,
     updateField,
     errors,
-    showPassword,
-    toggleShowPassword: () => setShowPassword((v) => !v),
     submit,
     submitting,
   };
