@@ -1,20 +1,28 @@
-import DataTable from "@/components/organisms/DataTable";
+import { fetchAllPages } from "@/api/shared/fetch-all-pages";
 import ConfirmDialog from "@/components/molecules/ConfirmDialog";
-import FilterBar from "@/components/molecules/FilterBar";
+import {
+  budgetStatusFilterOptions,
+  OPEN_BUDGET_STATUSES,
+} from "@/features/budgets/model/status";
+import { ALL_STATUSES, getStatusFilter } from "@/shared/lists/status-filter";
 import ListFiltersPanel from "@/components/molecules/ListFiltersPanel";
 import ListPager from "@/components/molecules/ListPager";
-import Button from "@/components/atoms/Button";
-import Select from "@/components/atoms/Select";
-import ManagementPanelTemplate from "@/components/templates/management/ManagementPanelTemplate";
-import { Plus } from "lucide-react";
+import ListPageTemplate from "@/components/templates/list/ListPageTemplate";
+import { Combobox, DataTable } from "@/design-system";
+import NewRecordLink from "@/components/molecules/NewRecordLink";
+import { toContractOption } from "@/features/contracts/model/options";
+import { toLeadOption } from "@/features/leads/model/listing";
 import { useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { budgetRoutePaths } from "@/router";
-import { budgetUiCopy, useBudgetsList } from "@/features/budgets";
+import {
+  budgetUiCopy,
+  renderBudgetActions,
+  useBudgetsList,
+} from "@/features/budgets";
 import { fetchContracts } from "@/features/contracts/services/contract.service";
 import type { Contract } from "@/api/contracts/schema";
 import type { Budget } from "@/api/budgets/schema";
-import { useAuthSession } from "@/features/auth";
 import { useBudgetsContext } from "@/features/budgets/context/useBudgetsContext";
 
 export default function Budgets() {
@@ -32,7 +40,6 @@ export default function Budgets() {
   } = useBudgetsContext();
   const navigate = useNavigate();
 
-  useAuthSession();
   const [contracts, setContracts] = useState<Contract[] | undefined>(undefined);
 
   useEffect(() => {
@@ -40,8 +47,8 @@ export default function Budgets() {
 
     async function loadContracts() {
       try {
-        const result = await fetchContracts({ page: 1, limit: 100 });
-        if (!cancelled) setContracts(result.items);
+        const result = await fetchAllPages(fetchContracts);
+        if (!cancelled) setContracts(result);
       } catch {
         // best-effort; keep contracts undefined
       }
@@ -58,114 +65,77 @@ export default function Budgets() {
     null,
   );
 
-  const { search, setSearch, filteredBudgets, columns } = useBudgetsList({
-    budgets,
+  const { columns } = useBudgetsList({
     leads,
     contracts,
-    onDuplicateBudget: setBudgetToDuplicate,
   });
 
   const statusOptions = [
-    { value: "", label: "Todos os status" },
-    { value: "draft", label: budgetUiCopy.form.options.draft },
-    { value: "sent", label: budgetUiCopy.form.options.sent },
-    { value: "approved", label: budgetUiCopy.form.options.approved },
-    { value: "rejected", label: budgetUiCopy.form.options.rejected },
-    { value: "expired", label: budgetUiCopy.form.options.expired },
-    { value: "canceled", label: budgetUiCopy.form.options.canceled },
+    { value: OPEN_BUDGET_STATUSES, label: "Em aberto" },
+    { value: ALL_STATUSES, label: "Todos os status" },
+    ...budgetStatusFilterOptions,
   ];
 
   return (
-    <ManagementPanelTemplate
+    <ListPageTemplate
       title={budgetUiCopy.list.title}
       description={budgetUiCopy.list.description}
-    >
-      <FilterBar
-        actions={
-          <div className="flex w-full gap-2 sm:w-auto">
-            {/* Botão Voltar removido */}
-            <Button
-              type="button"
-              variant="primary"
-              leftIcon={<Plus size={16} />}
-              className="flex-1 sm:flex-none"
-              onClick={() => navigate(budgetRoutePaths.create)}
-            >
-              {budgetUiCopy.list.newAction}
-            </Button>
-          </div>
-        }
-      />
-      <ListFiltersPanel
-        searchValue={search}
-        searchPlaceholder={budgetUiCopy.list.searchPlaceholder}
-        onSearchChange={setSearch}
-        statusValue={filters.status}
-        statusOptions={statusOptions}
-        onStatusChange={(value) => {
-          void setFilters({ status: value });
-        }}
-        startDateValue={filters.startDate}
-        endDateValue={filters.endDate}
-        onStartDateChange={(value) => {
-          void setFilters({ startDate: value });
-        }}
-        onEndDateChange={(value) => {
-          void setFilters({ endDate: value });
-        }}
-        onClear={() => {
-          setSearch("");
-          void clearFilters();
-        }}
-        hasActiveFilters={Boolean(
-          search ||
-          filters.status ||
-          filters.startDate ||
-          filters.endDate ||
-          filters.idLeads,
-        )}
-        extraFilters={
-          <Select
+      actions={
+        <NewRecordLink
+          label={budgetUiCopy.list.newAction}
+          to={budgetRoutePaths.create}
+        />
+      }
+      filters={
+        <ListFiltersPanel
+          hasActiveFilters={Object.values(filters).some(Boolean)}
+          onClear={() => void clearFilters()}
+        >
+          <Combobox
             label="Lead"
-            value={filters.idLeads}
-            onChange={(event) => {
-              void setFilters({ idLeads: event.target.value });
-            }}
-            wrapperClassName="xl:col-span-1"
-          >
-            <option value="">Todos os leads</option>
-            {leads.map((lead) => (
-              <option key={lead.idLeads} value={lead.idLeads}>
-                {lead.name}
-              </option>
-            ))}
-          </Select>
+            placeholder="Todos os leads"
+            options={leads.map(toLeadOption)}
+            value={filters.idLeads || null}
+            onSelect={(value) => void setFilters({ idLeads: value ?? "" })}
+          />
+          <Combobox
+            label="Contrato"
+            placeholder="Todos os contratos"
+            options={(contracts ?? []).map(toContractOption)}
+            value={filters.idContracts || null}
+            onSelect={(value) => void setFilters({ idContracts: value ?? "" })}
+          />
+          <Combobox
+            label="Status"
+            placeholder="Em aberto"
+            options={statusOptions}
+            value={getStatusFilter(filters, OPEN_BUDGET_STATUSES)}
+            onSelect={(value) => void setFilters({ status: value ?? "" })}
+            clearable={false}
+          />
+        </ListFiltersPanel>
+      }
+      loading={loading}
+      isEmpty={budgets.length === 0}
+      emptyMessage={budgetUiCopy.list.emptyMessage}
+      pager={
+        <ListPager
+          pagination={pagination}
+          loading={loading}
+          onLimitChange={(limit) => void setLimit(limit)}
+          onPrev={() => void prevPage()}
+          onNext={() => void nextPage()}
+        />
+      }
+    >
+      <DataTable
+        rows={budgets}
+        columns={columns}
+        getId={(budget) => budget.idBudgets}
+        renderActions={(budget, variant) =>
+          renderBudgetActions(budget, variant, setBudgetToDuplicate)
         }
       />
-      {loading ? (
-        <div className="flex h-64 items-center justify-center">
-          <div
-            className="h-8 w-8 animate-spin rounded-full border-2"
-            style={{ borderColor: "#C9A227", borderTopColor: "transparent" }}
-          />
-        </div>
-      ) : (
-        <>
-          <DataTable
-            data={filteredBudgets}
-            columns={columns}
-            emptyMessage={budgetUiCopy.list.emptyMessage}
-            getId={(budget) => budget.idBudgets}
-          />
-          <ListPager
-            pagination={pagination}
-            loading={loading}
-            onLimitChange={(limit) => void setLimit(limit)}
-            onPrev={() => void prevPage()}
-            onNext={() => void nextPage()}
-          />
-        </>
-      )}
 
       <ConfirmDialog
         open={budgetToDuplicate !== null}
@@ -186,6 +156,6 @@ export default function Budgets() {
           setBudgetToDuplicate(null);
         }}
       />
-    </ManagementPanelTemplate>
+    </ListPageTemplate>
   );
 }

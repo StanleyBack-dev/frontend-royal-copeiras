@@ -1,3 +1,4 @@
+import { fetchAllPages } from "@/api/shared/fetch-all-pages";
 import ActionBar, {
   type ActionBarAction,
 } from "@/components/molecules/ActionBar";
@@ -175,13 +176,13 @@ export default function BudgetForm({ mode }: { mode: "create" | "edit" }) {
   useEffect(() => {
     let isMounted = true;
 
-    void fetchPositions({ page: 1, limit: 100 })
-      .then((result) => {
+    void fetchAllPages(fetchPositions)
+      .then((items) => {
         if (!isMounted) {
           return;
         }
 
-        setPositions(result.items);
+        setPositions(items);
       })
       .catch(() => {
         if (!isMounted) {
@@ -191,13 +192,13 @@ export default function BudgetForm({ mode }: { mode: "create" | "edit" }) {
         setPositions([]);
       });
 
-    void fetchSupplies({ page: 1, limit: 200 })
-      .then((result) => {
+    void fetchAllPages(fetchSupplies)
+      .then((items) => {
         if (!isMounted) {
           return;
         }
 
-        setSupplies(result.items);
+        setSupplies(items);
       })
       .catch(() => {
         if (!isMounted) {
@@ -545,7 +546,7 @@ export default function BudgetForm({ mode }: { mode: "create" | "edit" }) {
               Lead inativo
             </p>
             <p className="mt-1 text-sm text-rose-900">
-              Nao e possivel criar ou gerar orcamento para lead inativo. Reative
+              Não é possível criar ou gerar orçamento para lead inativo. Reative
               o lead ou selecione outro lead ativo.
             </p>
           </div>

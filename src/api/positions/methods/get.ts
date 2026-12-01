@@ -6,7 +6,6 @@ import type { Position } from "../schema";
 const API_BASE_URL = "/api/positions";
 
 export interface PositionListQueryParams extends ListQueryParams {
-  search?: string;
   isActive?: boolean;
   idPositions?: string;
 }

@@ -3,7 +3,6 @@ export const paymentUiCopy = {
     title: "Pagamentos",
     description:
       "Controle pagamentos pendentes e liquidados de orçamentos e contratos com rastreabilidade financeira.",
-    searchPlaceholder: "Buscar pagamentos...",
     emptyMessage: "Nenhum pagamento encontrado.",
     newAction: "Novo pagamento",
     columns: {

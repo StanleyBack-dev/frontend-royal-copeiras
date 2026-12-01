@@ -1,61 +1,64 @@
-import DataTable from "@/components/organisms/DataTable";
-import FilterBar from "@/components/molecules/FilterBar";
 import ListFiltersPanel from "@/components/molecules/ListFiltersPanel";
 import ListPager from "@/components/molecules/ListPager";
-import { Plus } from "lucide-react";
-import { useNavigate } from "react-router-dom";
-import PositionHistoryTemplate from "@/components/templates/positions/PositionHistoryTemplate";
-import { positionRoutePaths } from "@/router";
-import { positionUiCopy, usePositionsList } from "@/features/positions";
+import NewRecordLink from "@/components/molecules/NewRecordLink";
+import ListPageTemplate from "@/components/templates/list/ListPageTemplate";
+import { Combobox, DataTable } from "@/design-system";
+import {
+  positionUiCopy,
+  renderPositionActions,
+  usePositionsList,
+} from "@/features/positions";
 import { usePositionsContext } from "@/features/positions/context/usePositionsContext";
+import { positionRoutePaths } from "@/router/navigation/paths";
 
 export default function Positions() {
   const { positions, loading, pagination, setLimit, nextPage, prevPage } =
     usePositionsContext();
-  const navigate = useNavigate();
-  const { search, setSearch, filteredPositions, columns } = usePositionsList({
-    positions,
-  });
+  const { recordId, setRecordId, options, columns } = usePositionsList();
 
   return (
-    <PositionHistoryTemplate>
-      <FilterBar
-        action={{
-          label: positionUiCopy.listing.newAction,
-          onClick: () => navigate(positionRoutePaths.create),
-          leftIcon: <Plus size={16} />,
-        }}
+    <ListPageTemplate
+      title={positionUiCopy.listing.title}
+      description={positionUiCopy.listing.description}
+      actions={
+        <NewRecordLink
+          label={positionUiCopy.listing.newAction}
+          to={positionRoutePaths.create}
+        />
+      }
+      filters={
+        <ListFiltersPanel
+          hasActiveFilters={Boolean(recordId)}
+          onClear={() => setRecordId(null)}
+        >
+          <Combobox
+            label="Cargo"
+            placeholder="Todos os cargos"
+            options={options}
+            value={recordId}
+            onSelect={setRecordId}
+          />
+        </ListFiltersPanel>
+      }
+      loading={loading}
+      isEmpty={positions.length === 0}
+      emptyMessage={positionUiCopy.listing.emptyMessage}
+      pager={
+        <ListPager
+          pagination={pagination}
+          loading={loading}
+          onLimitChange={(limit) => void setLimit(limit)}
+          onPrev={() => void prevPage()}
+          onNext={() => void nextPage()}
+        />
+      }
+    >
+      <DataTable
+        rows={positions}
+        columns={columns}
+        getId={(position) => position.idPositions}
+        renderActions={renderPositionActions}
       />
-      <ListFiltersPanel
-        searchValue={search}
-        searchPlaceholder={positionUiCopy.listing.searchPlaceholder}
-        onSearchChange={setSearch}
-        onClear={() => setSearch("")}
-      />
-      {loading ? (
-        <div className="flex items-center justify-center h-64">
-          <div
-            className="w-8 h-8 rounded-full border-2 animate-spin"
-            style={{ borderColor: "#C9A227", borderTopColor: "transparent" }}
-          />
-        </div>
-      ) : (
-        <>
-          <DataTable
-            data={filteredPositions}
-            columns={columns}
-            emptyMessage={positionUiCopy.listing.emptyMessage}
-            getId={(position) => position.idPositions}
-          />
-          <ListPager
-            pagination={pagination}
-            loading={loading}
-            onLimitChange={(limit) => void setLimit(limit)}
-            onPrev={() => void prevPage()}
-            onNext={() => void nextPage()}
-          />
-        </>
-      )}
-    </PositionHistoryTemplate>
+    </ListPageTemplate>
   );
 }

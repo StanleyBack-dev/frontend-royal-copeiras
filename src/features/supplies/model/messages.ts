@@ -19,14 +19,14 @@ export const supplyUiCopy = {
     },
   },
   listing: {
+    description: "O catálogo de materiais dos orçamentos.",
     title: "Materiais",
     newAction: "Novo Material",
-    searchPlaceholder: "Buscar materiais...",
     emptyMessage: "Nenhum material encontrado",
     columns: {
       name: "Nome",
       defaultUnit: "Unidade",
-      isActive: "Ativo",
+      isActive: "Situação",
       createdAt: "Criação",
       actions: "Editar",
     },

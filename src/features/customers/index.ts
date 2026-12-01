@@ -20,8 +20,8 @@ export {
   normalizeCustomerFormValues,
 } from "./model/formatters";
 export {
-  filterCustomersBySearch,
   getCustomerTableColumns,
+  renderCustomerActions,
 } from "./model/listing";
 export {
   inferCustomerContactType,

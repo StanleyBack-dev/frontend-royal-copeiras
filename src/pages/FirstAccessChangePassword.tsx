@@ -48,7 +48,7 @@ export default function FirstAccessChangePassword() {
         const message =
           error instanceof AuthApiError || error instanceof Error
             ? error.message
-            : "Nao foi possivel atualizar sua senha.";
+            : "Não foi possível atualizar sua senha.";
 
         showError("Falha ao alterar senha", message);
       }

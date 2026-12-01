@@ -1,19 +1,32 @@
-import type { DataTableColumn } from "../../../components/organisms/DataTable";
+import { Eye } from "lucide-react";
+import {
+  Badge,
+  RowAction,
+  type DataTableColumn,
+  type RowActionsVariant,
+  type Tone,
+} from "../../../design-system";
 import type { Event, EventStatus } from "../../../api/events/schema";
-import { eventUiCopy } from "./messages";
+import { eventRoutePaths } from "../../../router/navigation/paths";
 import {
-  ALL_EVENT_STATUSES,
-  EVENT_STATUS_LABELS,
-  getEventStatusColors,
-  getEventStatusLabel,
-  normalizeEventStatus,
-} from "./constants";
-import {
+  formatCurrency,
   formatDateDisplay,
   formatDateTimeDisplay,
 } from "../../../utils/format";
+import EventStatusSelect from "../components/EventStatusSelect";
+import { getEventStatusLabel, normalizeEventStatus } from "./constants";
+import { eventUiCopy } from "./messages";
 
 export type EventItem = Event;
+
+const { columns } = eventUiCopy.list;
+
+const STATUS_TONES: Record<EventStatus, Tone> = {
+  scheduled: "info",
+  in_progress: "warning",
+  completed: "success",
+  canceled: "neutral",
+};
 
 function getEventOrderTimestamp(item: EventItem): number {
   const eventDates = item.eventDates ?? [];
@@ -41,172 +54,130 @@ export function sortEventsByNearestDate(items: EventItem[]): EventItem[] {
   });
 }
 
-function formatCurrencyBRL(value: number) {
-  return new Intl.NumberFormat("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-  }).format(value);
-}
-
 function formatEventDates(dates?: string[] | null): string {
   if (!dates || dates.length === 0) return "-";
-  return dates.map((d) => formatDateDisplay(d) || d).join(", ");
+  return dates.map((date) => formatDateDisplay(date) || date).join(", ");
 }
 
-export function formatEventStatus(status: string): React.ReactNode {
-  const label = getEventStatusLabel(status);
-  const colors = getEventStatusColors(status);
+function getCustomerName(item: EventItem) {
+  return item.customerName || item.leadName;
+}
 
-  if (!colors) {
-    return <span>{label}</span>;
-  }
-
+export function renderEventActions(
+  item: EventItem,
+  variant: RowActionsVariant,
+) {
   return (
-    <span
-      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${colors.bg} ${colors.text} ${colors.border}`}
-    >
-      {label}
-    </span>
+    <RowAction
+      variant={variant}
+      label="Ver detalhes"
+      icon={<Eye aria-hidden />}
+      to={eventRoutePaths.detail(item.idEvents)}
+    />
   );
 }
 
-export function filterEventsBySearch(items: EventItem[], search: string) {
-  const normalizedSearch = search.trim().toLowerCase();
-  if (!normalizedSearch) return items;
-
-  return items.filter((item) => {
-    return (
-      (item.contractNumber || "").toLowerCase().includes(normalizedSearch) ||
-      (item.budgetNumber || "").toLowerCase().includes(normalizedSearch) ||
-      (item.eventLocation || "").toLowerCase().includes(normalizedSearch) ||
-      (item.customerName || "").toLowerCase().includes(normalizedSearch)
-    );
-  });
-}
-
 export function getEventTableColumns(
-  onDetail: (item: EventItem) => void,
-  onStatusChange?: (item: EventItem, status: EventStatus) => void,
-  updatingEventStatusIds?: Set<string>,
+  onStatusChange: (item: EventItem, status: EventStatus) => void,
+  updatingEventStatusIds: Set<string>,
 ): DataTableColumn<EventItem>[] {
+  const renderStatusSelect = (item: EventItem) => (
+    <EventStatusSelect
+      event={item}
+      updating={updatingEventStatusIds.has(item.idEvents)}
+      onChange={onStatusChange}
+    />
+  );
+
   return [
     {
-      key: "actions",
-      label: eventUiCopy.list.columns.actions,
-      render: (item) => (
-        <button
-          type="button"
-          onClick={() => onDetail(item)}
-          className="rounded-lg border border-[#e8d5c9] bg-[#faf6f2] px-3 py-1.5 text-xs font-medium text-[#7a4430] transition-colors hover:bg-[#e8d5c9]"
-        >
-          Ver detalhes
-        </button>
-      ),
-    },
-    {
       key: "eventNumber",
-      label: eventUiCopy.list.columns.eventNumber,
-      render: (item) => item.eventNumber || "-",
-    },
-    {
-      key: "contractNumber",
-      label: eventUiCopy.list.columns.contractNumber,
-      render: (item) => item.contractNumber || "-",
-      mobileRender: (item) => {
-        const customer = item.customerName || item.leadName;
-        if (!customer) return item.contractNumber || "-";
-        return (
-          <>
-            <div>{item.contractNumber || "-"}</div>
-            <div>{customer}</div>
-          </>
-        );
-      },
-    },
-    {
-      key: "budgetNumber",
-      label: eventUiCopy.list.columns.budgetNumber,
-      render: (item) => item.budgetNumber || "-",
-    },
-    {
-      key: "status",
-      label: eventUiCopy.list.columns.status,
-      render: (item) => {
-        if (!onStatusChange) {
-          return formatEventStatus(item.status);
-        }
-
-        const normalizedStatus = normalizeEventStatus(item.status);
-        const selectedStatus = normalizedStatus ?? ALL_EVENT_STATUSES[0];
-        const isUpdating = updatingEventStatusIds?.has(item.idEvents) ?? false;
-        const selectedStatusColors = getEventStatusColors(selectedStatus);
-
-        return (
-          <div className="flex min-w-[190px] flex-col items-center gap-1">
-            <select
-              className={`w-full rounded-lg border px-3 py-1.5 text-center text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-[#7a4430]/20 ${
-                selectedStatusColors
-                  ? `${selectedStatusColors.bg} ${selectedStatusColors.text} ${selectedStatusColors.border}`
-                  : "border-[#d9bda8] bg-white text-[#7a4430]"
-              }`}
-              value={selectedStatus}
-              disabled={isUpdating}
-              onChange={(event) => {
-                const nextStatus = event.target.value as EventStatus;
-                if (nextStatus === selectedStatus) {
-                  return;
-                }
-                onStatusChange(item, nextStatus);
-              }}
-            >
-              {ALL_EVENT_STATUSES.map((status) => (
-                <option key={status} value={status}>
-                  {EVENT_STATUS_LABELS[status]}
-                </option>
-              ))}
-            </select>
-            {isUpdating ? (
-              <span className="w-full text-center text-[11px] font-semibold uppercase tracking-wide text-[#7a4430]">
-                Atualizando
-              </span>
-            ) : null}
-          </div>
-        );
-      },
+      label: columns.eventNumber,
+      className: "whitespace-nowrap",
+      render: (item) => (
+        <span className="md:font-semibold">{item.eventNumber || "-"}</span>
+      ),
     },
     {
       key: "customer",
       label: "Cliente",
-      render: (item) => item.customerName || item.leadName || "-",
-    },
-    {
-      key: "eventLocation",
-      label: eventUiCopy.list.columns.eventLocation,
-      render: (item) => item.eventLocation || "-",
+      mobile: "title",
+      render: (item) => getCustomerName(item) || "-",
+      renderMobile: (item) => getCustomerName(item) || item.eventNumber || "-",
     },
     {
       key: "eventDates",
-      label: eventUiCopy.list.columns.eventDates,
+      label: columns.eventDates,
+      mobile: "subtitle",
       render: (item) => formatEventDates(item.eventDates),
     },
     {
-      key: "totalRevenue",
-      label: eventUiCopy.list.columns.totalRevenue,
-      render: (item) => formatCurrencyBRL(item.totalRevenue),
+      key: "status",
+      label: columns.status,
+      mobile: "hidden",
+      render: renderStatusSelect,
     },
     {
-      key: "totalCost",
-      label: eventUiCopy.list.columns.totalCost,
-      render: (item) => formatCurrencyBRL(item.totalCost),
+      key: "statusBadge",
+      label: columns.status,
+      desktop: "hidden",
+      mobile: "control",
+      render: (item) => {
+        const status = normalizeEventStatus(item.status);
+
+        return (
+          <Badge tone={status ? STATUS_TONES[status] : "neutral"}>
+            {getEventStatusLabel(item.status)}
+          </Badge>
+        );
+      },
+    },
+    {
+      key: "statusChange",
+      label: columns.status,
+      desktop: "hidden",
+      render: renderStatusSelect,
     },
     {
       key: "companyReceivable",
-      label: eventUiCopy.list.columns.companyReceivable,
-      render: (item) => formatCurrencyBRL(item.companyReceivable),
+      label: columns.companyReceivable,
+      className: "whitespace-nowrap tabular-nums",
+      render: (item) => formatCurrency(item.companyReceivable),
+    },
+    {
+      key: "eventLocation",
+      label: columns.eventLocation,
+      desktop: "detail",
+      render: (item) => item.eventLocation || "-",
+    },
+    {
+      key: "contractNumber",
+      label: columns.contractNumber,
+      desktop: "detail",
+      render: (item) => item.contractNumber || "-",
+    },
+    {
+      key: "budgetNumber",
+      label: columns.budgetNumber,
+      desktop: "detail",
+      render: (item) => item.budgetNumber || "-",
+    },
+    {
+      key: "totalRevenue",
+      label: columns.totalRevenue,
+      desktop: "detail",
+      render: (item) => formatCurrency(item.totalRevenue),
+    },
+    {
+      key: "totalCost",
+      label: columns.totalCost,
+      desktop: "detail",
+      render: (item) => formatCurrency(item.totalCost),
     },
     {
       key: "createdAt",
-      label: eventUiCopy.list.columns.createdAt,
+      label: columns.createdAt,
+      desktop: "detail",
       render: (item) => formatDateTimeDisplay(item.createdAt),
     },
   ];

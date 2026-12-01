@@ -1,12 +1,10 @@
+import type { UserListQueryParams } from "../../../api/users/methods/get";
 import { createUser } from "../../../api/users/methods/create";
 import { getUserById, getUsers } from "../../../api/users/methods/get";
 import { getUserPagePermissions } from "../../../api/users/methods/get-page-permissions";
 import { updateUser } from "../../../api/users/methods/update";
 import { unlockUser } from "../../../api/users/methods/unlock";
-import type {
-  ListQueryParams,
-  PaginationMeta,
-} from "../../../api/shared/contracts";
+import type { PaginationMeta } from "../../../api/shared/contracts";
 import {
   CreateUserPayloadSchema,
   CreateUserResponseSchema,
@@ -33,7 +31,7 @@ export interface UsersCollectionResult {
 }
 
 export async function fetchUsers(
-  params: ListQueryParams = {},
+  params: UserListQueryParams = {},
 ): Promise<UsersCollectionResult> {
   const response = await getUsers(params);
   const parsed = UserSchema.array().safeParse(response.items);

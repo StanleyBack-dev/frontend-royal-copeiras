@@ -10,3 +10,4 @@ export {
   ALL_EVENT_STATUSES,
   getEventStatusLabel,
 } from "./model/constants";
+export { renderEventActions } from "./model/listing";

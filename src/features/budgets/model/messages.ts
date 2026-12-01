@@ -3,7 +3,6 @@ export const budgetUiCopy = {
     title: "Orçamentos",
     description:
       "Monte propostas comerciais vinculadas aos leads e acompanhe o status de cada negociação.",
-    searchPlaceholder: "Buscar orçamentos...",
     newAction: "Novo Orçamento",
     emptyMessage: "Nenhum orçamento encontrado",
     columns: {

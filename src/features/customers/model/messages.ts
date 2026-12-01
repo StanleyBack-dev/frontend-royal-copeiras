@@ -42,9 +42,9 @@ export const customerUiCopy = {
     },
   },
   listing: {
+    description: "Os clientes nascem dos leads com contrato.",
     title: "Clientes",
     newAction: "Novo Cliente",
-    searchPlaceholder: "Buscar clientes...",
     emptyMessage: "Nenhum cliente encontrado",
     columns: {
       name: "Nome",
@@ -52,7 +52,7 @@ export const customerUiCopy = {
       type: "Tipo",
       email: "Email",
       phone: "Telefone",
-      isActive: "Ativo",
+      isActive: "Situação",
       createdAt: "Criação",
       actions: "Editar",
     },

@@ -236,7 +236,7 @@ export function useContractPdfActions({
         "_blank",
       );
       showSuccess(
-        "PDF nao pode ser anexado neste navegador. Mensagem enviada via link.",
+        "PDF não pode ser anexado neste navegador. Mensagem enviada via link.",
       );
       return "fallback";
     } catch (error) {

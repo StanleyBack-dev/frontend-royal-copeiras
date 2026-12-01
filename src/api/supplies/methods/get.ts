@@ -6,7 +6,6 @@ import type { Supply } from "../schema";
 const API_BASE_URL = "/api/supplies";
 
 export interface SupplyListQueryParams extends ListQueryParams {
-  search?: string;
   isActive?: boolean;
   idSupplies?: string;
 }

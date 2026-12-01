@@ -1,61 +1,64 @@
-import DataTable from "@/components/organisms/DataTable";
-import FilterBar from "@/components/molecules/FilterBar";
 import ListFiltersPanel from "@/components/molecules/ListFiltersPanel";
 import ListPager from "@/components/molecules/ListPager";
-import { Plus } from "lucide-react";
-import { useNavigate } from "react-router-dom";
-import EmployeeHistoryTemplate from "@/components/templates/employees/EmployeeHistoryTemplate";
-import { employeeUiCopy, useEmployeesList } from "@/features/employees";
+import NewRecordLink from "@/components/molecules/NewRecordLink";
+import ListPageTemplate from "@/components/templates/list/ListPageTemplate";
+import { Combobox, DataTable } from "@/design-system";
+import {
+  employeeUiCopy,
+  renderEmployeeActions,
+  useEmployeesList,
+} from "@/features/employees";
 import { useEmployeesContext } from "@/features/employees/context/useEmployeesContext";
-import { employeeRoutePaths } from "@/router";
+import { employeeRoutePaths } from "@/router/navigation/paths";
 
 export default function Employees() {
   const { employees, loading, pagination, setLimit, nextPage, prevPage } =
     useEmployeesContext();
-  const navigate = useNavigate();
-  const { search, setSearch, filteredEmployees, columns } = useEmployeesList({
-    employees,
-  });
+  const { recordId, setRecordId, options, columns } = useEmployeesList();
 
   return (
-    <EmployeeHistoryTemplate>
-      <FilterBar
-        action={{
-          label: employeeUiCopy.listing.newAction,
-          onClick: () => navigate(employeeRoutePaths.create),
-          leftIcon: <Plus size={16} />,
-        }}
+    <ListPageTemplate
+      title={employeeUiCopy.listing.title}
+      description={employeeUiCopy.listing.description}
+      actions={
+        <NewRecordLink
+          label={employeeUiCopy.listing.newAction}
+          to={employeeRoutePaths.create}
+        />
+      }
+      filters={
+        <ListFiltersPanel
+          hasActiveFilters={Boolean(recordId)}
+          onClear={() => setRecordId(null)}
+        >
+          <Combobox
+            label="Funcionário"
+            placeholder="Todos os funcionários"
+            options={options}
+            value={recordId}
+            onSelect={setRecordId}
+          />
+        </ListFiltersPanel>
+      }
+      loading={loading}
+      isEmpty={employees.length === 0}
+      emptyMessage={employeeUiCopy.listing.emptyMessage}
+      pager={
+        <ListPager
+          pagination={pagination}
+          loading={loading}
+          onLimitChange={(limit) => void setLimit(limit)}
+          onPrev={() => void prevPage()}
+          onNext={() => void nextPage()}
+        />
+      }
+    >
+      <DataTable
+        rows={employees}
+        columns={columns}
+        getId={(employee) => employee.idEmployees}
+        renderActions={renderEmployeeActions}
       />
-      <ListFiltersPanel
-        searchValue={search}
-        searchPlaceholder={employeeUiCopy.listing.searchPlaceholder}
-        onSearchChange={setSearch}
-        onClear={() => setSearch("")}
-      />
-      {loading ? (
-        <div className="flex items-center justify-center h-64">
-          <div
-            className="w-8 h-8 rounded-full border-2 animate-spin"
-            style={{ borderColor: "#C9A227", borderTopColor: "transparent" }}
-          />
-        </div>
-      ) : (
-        <>
-          <DataTable
-            data={filteredEmployees}
-            columns={columns}
-            emptyMessage={employeeUiCopy.listing.emptyMessage}
-            getId={(employee) => employee.idEmployees}
-          />
-          <ListPager
-            pagination={pagination}
-            loading={loading}
-            onLimitChange={(limit) => void setLimit(limit)}
-            onPrev={() => void prevPage()}
-            onNext={() => void nextPage()}
-          />
-        </>
-      )}
-    </EmployeeHistoryTemplate>
+    </ListPageTemplate>
   );
 }

@@ -8,11 +8,11 @@ export async function logout() {
     const parsedResponse = MutationBaseResponseSchema.safeParse(response.data);
 
     if (!parsedResponse.success) {
-      throw new Error("Resposta de logout invalida.");
+      throw new Error("Resposta de logout inválida.");
     }
 
     return parsedResponse.data;
   } catch (error) {
-    throw normalizeAuthHttpError(error, "Nao foi possivel encerrar a sessao.");
+    throw normalizeAuthHttpError(error, "Não foi possível encerrar a sessão.");
   }
 }

@@ -1,7 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { updateContract } from "../../../api/contracts/methods";
 import type { Contract } from "../../../api/contracts/schema";
-import { SignatureListItemSchema } from "../../../api/signature/schema";
+import {
+  SignatureListItemSchema,
+  signatureStatusOptions,
+} from "../../../api/signature/schema";
 import {
   cancelSignatureRequest,
   getSignatureStatus,
@@ -9,18 +12,12 @@ import {
 } from "../../../api/signature/methods";
 import { getHttpErrorMessage } from "../../../api/shared/http-error";
 import { useToast } from "../../../shared/toast/useToast";
-import {
-  filterSignaturesBySearch,
-  getSignatureTableColumns,
-  type SignatureItem,
-} from "../model/listing";
+import type { SignatureItem } from "../model/listing";
 import { signatureUiCopy } from "../model/messages";
 
 interface SignatureFilters {
   status: string;
-  startDate: string;
-  endDate: string;
-  provider: string;
+  idContracts: string;
 }
 
 const DEFAULT_LIMIT = 10;
@@ -48,7 +45,7 @@ export function useSignatures() {
   const [items, setItems] = useState<SignatureItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [updatingRowId, setUpdatingRowId] = useState<string | null>(null);
-  const [search, setSearch] = useState("");
+  const latestRequestRef = useRef(0);
   const [pagination, setPagination] = useState({
     total: 0,
     currentPage: 1,
@@ -58,23 +55,25 @@ export function useSignatures() {
   });
   const [filters, setFiltersState] = useState<SignatureFilters>({
     status: "",
-    startDate: "",
-    endDate: "",
-    provider: "",
+    idContracts: "",
   });
   const { showError, showSuccess } = useToast();
 
   const load = useCallback(async () => {
+    const request = ++latestRequestRef.current;
     setLoading(true);
     try {
       const response = await getSignatures({
         page: pagination.currentPage,
         limit: pagination.limit,
         status: filters.status || undefined,
+        idContracts: filters.idContracts || undefined,
       });
+      if (request !== latestRequestRef.current) return;
+
       const parsed = SignatureListItemSchema.array().safeParse(response.items);
       if (!parsed.success) {
-        throw new Error("Dados de assinatura invalidos");
+        throw new Error("Dados de assinatura inválidos");
       }
 
       const mapped: SignatureItem[] = parsed.data.map((entry) => ({
@@ -103,77 +102,26 @@ export function useSignatures() {
         hasNextPage: response.hasNextPage,
       });
     } catch (error) {
+      if (request !== latestRequestRef.current) return;
       const message = getHttpErrorMessage(
         error,
         signatureUiCopy.errors.loadFallback,
       );
       showError(signatureUiCopy.errors.loadFallback, message);
     } finally {
-      setLoading(false);
+      if (request === latestRequestRef.current) setLoading(false);
     }
-  }, [filters.status, pagination.currentPage, pagination.limit, showError]);
+  }, [
+    filters.status,
+    filters.idContracts,
+    pagination.currentPage,
+    pagination.limit,
+    showError,
+  ]);
 
   useEffect(() => {
     void load();
   }, [load]);
-
-  const filteredItems = useMemo(() => {
-    const searched = filterSignaturesBySearch(items, search);
-    return searched.filter((item) => {
-      const byStatus = filters.status
-        ? (item.signatureStatus || "").toLowerCase() ===
-          filters.status.toLowerCase()
-        : true;
-      const byProvider = filters.provider
-        ? (item.signatureProvider || "").toLowerCase() ===
-          filters.provider.toLowerCase()
-        : true;
-      const bySigner = true;
-      const bySignerDocument = true;
-      const signedDate = item.signedAt?.slice(0, 10);
-      const byStartDate = filters.startDate
-        ? Boolean(signedDate && signedDate >= filters.startDate)
-        : true;
-      const byEndDate = filters.endDate
-        ? Boolean(signedDate && signedDate <= filters.endDate)
-        : true;
-      return (
-        byStatus &&
-        byProvider &&
-        byStartDate &&
-        byEndDate &&
-        bySigner &&
-        bySignerDocument
-      );
-    });
-  }, [
-    filters.endDate,
-    filters.provider,
-
-    filters.startDate,
-    filters.status,
-    items,
-    search,
-  ]);
-
-  const columns = useMemo(() => getSignatureTableColumns(), []);
-
-  const statusOptions = useMemo(() => {
-    const unique = new Set<string>();
-    for (const item of items) {
-      if (item.signatureStatus) unique.add(item.signatureStatus.toLowerCase());
-    }
-    return Array.from(unique).sort();
-  }, [items]);
-
-  const providerOptions = useMemo(() => {
-    const unique = new Set<string>();
-    for (const item of items) {
-      if (item.signatureProvider)
-        unique.add(item.signatureProvider.toLowerCase());
-    }
-    return Array.from(unique).sort();
-  }, [items]);
 
   const setLimit = useCallback((limit: number) => {
     setPagination((previous) => ({
@@ -189,12 +137,7 @@ export function useSignatures() {
   }, []);
 
   const clearFilters = useCallback(() => {
-    setFiltersState({
-      status: "",
-      startDate: "",
-      endDate: "",
-      provider: "",
-    });
+    setFiltersState({ status: "", idContracts: "" });
     setPagination((previous) => ({ ...previous, currentPage: 1 }));
   }, []);
 
@@ -288,12 +231,9 @@ export function useSignatures() {
   );
 
   return {
-    items: filteredItems,
+    items,
     loading,
     updatingRowId,
-    columns,
-    search,
-    setSearch,
     filters,
     pagination,
     setLimit,
@@ -301,8 +241,7 @@ export function useSignatures() {
     clearFilters,
     nextPage,
     prevPage,
-    statusOptions,
-    providerOptions,
+    statusOptions: signatureStatusOptions,
     load,
     refreshStatus,
     cancelRequest,

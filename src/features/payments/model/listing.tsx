@@ -1,14 +1,21 @@
-import { Link } from "react-router-dom";
-import type { Payment } from "@/api/payments/schema";
+import { Pencil } from "lucide-react";
 import type { Budget } from "@/api/budgets/schema";
 import type { Contract } from "@/api/contracts/schema";
 import type { Event } from "@/api/events/schema";
 import type { Lead } from "@/api/leads/schema";
-import type { DataTableColumn } from "@/components/organisms/DataTable";
-import EditIcon from "@/components/atoms/icons/EditIcon";
-import { paymentRoutePaths } from "@/router";
-import { formatDateTimeDisplay } from "@/utils/format";
+import type { Payment } from "@/api/payments/schema";
+import {
+  Badge,
+  RowAction,
+  type DataTableColumn,
+  type RowActionsVariant,
+  type Tone,
+} from "@/design-system";
+import { paymentRoutePaths } from "@/router/navigation/paths";
+import { formatCurrency, formatDateTimeDisplay } from "@/utils/format";
 import { paymentUiCopy } from "./messages";
+
+const { columns } = paymentUiCopy.list;
 
 type PaymentLookupData = {
   budgets: Budget[];
@@ -17,17 +24,12 @@ type PaymentLookupData = {
   leads: Lead[];
 };
 
-function formatCurrency(value?: number) {
-  const safeValue = Number.isFinite(value) ? Number(value) : 0;
-  return new Intl.NumberFormat("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-  }).format(safeValue);
-}
-
-function getPaymentStatusLabel(status: Payment["status"]) {
-  return paymentUiCopy.form.options.statuses[status] || status;
-}
+const STATUS_TONES: Record<string, Tone> = {
+  pendente: "warning",
+  parcial: "info",
+  pago: "success",
+  cancelado: "danger",
+};
 
 function getPaymentOriginLabel(origin: Payment["origin"]) {
   return paymentUiCopy.form.options.origins[origin] || origin;
@@ -39,171 +41,110 @@ function getPaymentTypesSummary(payment: Payment) {
     return getPaymentOriginLabel(payment.origin);
   }
 
-  return items
+  return [...items]
     .sort((left, right) => left.sortOrder - right.sortOrder)
     .map((item) => getPaymentOriginLabel(item.origin))
     .join(", ");
 }
 
-function getBudgetNumberById(budgets: Budget[], idBudgets?: string) {
-  if (!idBudgets) {
-    return "-";
-  }
-
-  return (
-    budgets.find((budget) => budget.idBudgets === idBudgets)?.budgetNumber ||
-    "-"
-  );
-}
-
-function getEventNumberById(events: Event[], idEvents?: string) {
-  if (!idEvents) {
-    return "-";
-  }
-
-  return (
-    events.find((event) => event.idEvents === idEvents)?.eventNumber || "-"
-  );
-}
-
-function getContractNumberById(contracts: Contract[], idContracts?: string) {
-  if (!idContracts) {
-    return "-";
-  }
-
-  return (
-    contracts.find((contract) => contract.idContracts === idContracts)
-      ?.contractNumber || "-"
-  );
-}
-
-function getLeadNameById(leads: Lead[], idLeads?: string) {
-  if (!idLeads) {
-    return undefined;
-  }
-
-  return leads.find((lead) => lead.idLeads === idLeads)?.name;
-}
-
-export function filterPaymentsBySearch(
-  payments: Payment[],
-  search: string,
-  lookup: PaymentLookupData,
+export function renderPaymentActions(
+  payment: Payment,
+  variant: RowActionsVariant,
 ) {
-  const normalizedSearch = search.trim().toLowerCase();
-
-  if (!normalizedSearch) {
-    return payments;
-  }
-
-  return payments.filter((payment) => {
-    const paymentItemsOrigin = (payment.paymentItems ?? [])
-      .map((item) => item.origin)
-      .join(" ")
-      .toLowerCase();
-    const budgetNumber = getBudgetNumberById(
-      lookup.budgets,
-      payment.idBudgets,
-    ).toLowerCase();
-    const contractNumber = getContractNumberById(
-      lookup.contracts,
-      payment.idContracts,
-    ).toLowerCase();
-    const eventNumber = getEventNumberById(
-      lookup.events,
-      payment.idEvents,
-    ).toLowerCase();
-    const leadName = (
-      getLeadNameById(lookup.leads, payment.idLeads) || ""
-    ).toLowerCase();
-
-    return (
-      payment.notes?.toLowerCase().includes(normalizedSearch) ||
-      payment.origin.toLowerCase().includes(normalizedSearch) ||
-      paymentItemsOrigin.includes(normalizedSearch) ||
-      payment.status.toLowerCase().includes(normalizedSearch) ||
-      budgetNumber.includes(normalizedSearch) ||
-      contractNumber.includes(normalizedSearch) ||
-      eventNumber.includes(normalizedSearch) ||
-      leadName.includes(normalizedSearch) ||
-      payment.idBudgets?.toLowerCase().includes(normalizedSearch) ||
-      payment.idContracts?.toLowerCase().includes(normalizedSearch)
-    );
-  });
+  return (
+    <RowAction
+      variant={variant}
+      label="Editar pagamento"
+      shortLabel="Abrir pagamento"
+      icon={<Pencil aria-hidden />}
+      to={paymentRoutePaths.edit(payment.idPayments)}
+    />
+  );
 }
 
 export function getPaymentTableColumns(
   lookup: PaymentLookupData,
 ): DataTableColumn<Payment>[] {
+  const eventNumber = (payment: Payment) =>
+    lookup.events.find((event) => event.idEvents === payment.idEvents)
+      ?.eventNumber || "-";
+  const contractNumber = (payment: Payment) =>
+    lookup.contracts.find(
+      (contract) => contract.idContracts === payment.idContracts,
+    )?.contractNumber || "-";
+  const budgetNumber = (payment: Payment) =>
+    lookup.budgets.find((budget) => budget.idBudgets === payment.idBudgets)
+      ?.budgetNumber || "-";
+  const leadName = (payment: Payment) =>
+    lookup.leads.find((lead) => lead.idLeads === payment.idLeads)?.name;
+
   return [
     {
-      key: "actions",
-      label: paymentUiCopy.list.columns.actions,
+      key: "lead",
+      label: columns.customerName,
+      mobile: "title",
       render: (payment) => (
-        <Link
-          to={paymentRoutePaths.edit(payment.idPayments)}
-          title="Editar pagamento"
-          className="hover:text-yellow-700"
-          style={{ display: "flex", alignItems: "center" }}
-        >
-          <EditIcon size={18} />
-        </Link>
+        <span className="font-semibold">{leadName(payment) || "-"}</span>
       ),
+      renderMobile: (payment) => leadName(payment) || eventNumber(payment),
     },
     {
       key: "eventNumber",
-      label: paymentUiCopy.list.columns.eventNumber,
-      render: (payment) => getEventNumberById(lookup.events, payment.idEvents),
+      label: columns.eventNumber,
+      render: eventNumber,
     },
     {
       key: "contractNumber",
-      label: paymentUiCopy.list.columns.contractNumber,
-      render: (payment) =>
-        getContractNumberById(lookup.contracts, payment.idContracts),
-      mobileRender: (payment) => {
-        const contractNumber = getContractNumberById(
-          lookup.contracts,
-          payment.idContracts,
-        );
-        const leadName = getLeadNameById(lookup.leads, payment.idLeads);
-        if (!leadName) return contractNumber;
-        return (
-          <>
-            <div>{contractNumber}</div>
-            <div>{leadName}</div>
-          </>
-        );
-      },
-    },
-    {
-      key: "budgetNumber",
-      label: paymentUiCopy.list.columns.budgetNumber,
-      render: (payment) =>
-        getBudgetNumberById(lookup.budgets, payment.idBudgets),
+      label: columns.contractNumber,
+      render: contractNumber,
     },
     {
       key: "status",
-      label: paymentUiCopy.list.columns.status,
-      render: (payment) => getPaymentStatusLabel(payment.status),
+      label: columns.status,
+      mobile: "control",
+      render: (payment) => (
+        <Badge tone={STATUS_TONES[payment.status] ?? "neutral"}>
+          {paymentUiCopy.form.options.statuses[payment.status] ||
+            payment.status}
+        </Badge>
+      ),
     },
     {
-      key: "origin",
-      label: paymentUiCopy.list.columns.origin,
-      render: (payment) => getPaymentTypesSummary(payment),
+      key: "summary",
+      label: columns.paidAmount,
+      desktop: "hidden",
+      mobile: "subtitle",
+      render: (payment) =>
+        `${formatCurrency(payment.paidAmount)} de ${formatCurrency(payment.plannedAmount)}`,
     },
     {
       key: "plannedAmount",
-      label: paymentUiCopy.list.columns.plannedAmount,
+      label: columns.plannedAmount,
+      className: "whitespace-nowrap tabular-nums",
       render: (payment) => formatCurrency(payment.plannedAmount),
     },
     {
       key: "paidAmount",
-      label: paymentUiCopy.list.columns.paidAmount,
+      label: columns.paidAmount,
+      className: "whitespace-nowrap tabular-nums",
       render: (payment) => formatCurrency(payment.paidAmount),
     },
     {
+      key: "budgetNumber",
+      label: columns.budgetNumber,
+      desktop: "detail",
+      render: budgetNumber,
+    },
+    {
+      key: "origin",
+      label: columns.origin,
+      desktop: "detail",
+      render: getPaymentTypesSummary,
+    },
+    {
       key: "createdAt",
-      label: paymentUiCopy.list.columns.createdAt,
+      label: columns.createdAt,
+      desktop: "detail",
       render: (payment) => formatDateTimeDisplay(payment.createdAt),
     },
   ];

@@ -87,6 +87,16 @@ export function mapBudgetPreviewInputToGraphql(input = {}) {
   return mappedInput;
 }
 
+/** A list filter: one status or several, separated by commas. */
+export function mapBudgetListInputToGraphql({ status, ...input } = {}) {
+  const statuses = String(status ?? "")
+    .split(",")
+    .map(mapBudgetStatusInput)
+    .filter(Boolean);
+
+  return statuses.length > 0 ? { ...input, statuses } : input;
+}
+
 export function mapBudgetFromGraphql(budget) {
   if (!isObject(budget)) {
     return budget;

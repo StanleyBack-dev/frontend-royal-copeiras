@@ -1,10 +1,9 @@
 import { useState, type ReactNode } from "react";
-import { ChevronRight } from "lucide-react";
-import CopyIcon from "@/components/atoms/icons/CopyIcon";
-import StatusBadge, {
-  type StatusBadgeTone,
-} from "@/components/atoms/StatusBadge";
+import { Check, ChevronRight, Copy, ScrollText } from "lucide-react";
+import { Badge, cn, RowAction, type Tone } from "@/design-system";
+import { contractRoutePaths } from "@/router/navigation/paths";
 import { formatDateTimeDisplay } from "@/utils/format";
+import { getContractStatusTone } from "../../contracts/model/status";
 import {
   getClientSigner,
   getContractStatusLabel,
@@ -13,9 +12,8 @@ import {
   type SignatureContractGroup,
   type SignatureItem,
 } from "../model/listing";
-import { getContractStatusTone as contractStatusTone } from "../../contracts/model/status";
 
-function signatureStatusTone(status?: string): StatusBadgeTone {
+function signatureStatusTone(status?: string): Tone {
   const normalized = (status || "").trim().toLowerCase();
   if (normalized === "signed" || normalized === "completed") return "success";
   if (
@@ -30,38 +28,54 @@ function signatureStatusTone(status?: string): StatusBadgeTone {
 
 function DetailRow({ label, value }: { label: string; value: ReactNode }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 py-1.5">
-      <dt
-        className="shrink-0 text-[11px] font-semibold uppercase tracking-wide"
-        style={{ color: "#7a4430" }}
-      >
+    <div className="flex items-baseline justify-between gap-4 py-2">
+      <dt className="shrink-0 text-[11px] font-medium uppercase tracking-wide text-soft">
         {label}
       </dt>
-      <dd
-        className="min-w-0 flex-1 break-words text-right text-sm"
-        style={{ color: "#3f2a20" }}
-      >
+      <dd className="min-w-0 flex-1 break-words text-right text-sm text-fg">
         {value}
       </dd>
     </div>
   );
 }
 
-function SignerCard({ signer }: { signer: SignatureItem }) {
+function CopyLinkButton({ url }: { url: string }) {
   const [copied, setCopied] = useState(false);
 
+  async function handleCopy() {
+    await navigator.clipboard.writeText(url);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1500);
+  }
+
   return (
-    <div className="rounded-md p-3" style={{ background: "#faf6f2" }}>
+    <button
+      type="button"
+      onClick={() => void handleCopy()}
+      className="inline-flex min-h-9 items-center gap-1.5 font-semibold text-brand-ink"
+    >
+      {copied ? (
+        <Check aria-hidden className="size-4" />
+      ) : (
+        <Copy aria-hidden className="size-4" />
+      )}
+      {copied ? "Copiado!" : "Copiar link"}
+    </button>
+  );
+}
+
+function SignerCard({ signer }: { signer: SignatureItem }) {
+  return (
+    <div className="rounded-md bg-surface-muted p-3">
       <div className="mb-1 flex items-center justify-between gap-2">
-        <span className="text-sm font-semibold" style={{ color: "#2c1810" }}>
+        <span className="min-w-0 truncate text-sm font-semibold text-fg">
           {signer.signedByName || signer.signedByEmail || "Signatário"}
         </span>
-        <StatusBadge
-          label={getSignatureStatusLabel(signer.signatureStatus)}
-          tone={signatureStatusTone(signer.signatureStatus)}
-        />
+        <Badge tone={signatureStatusTone(signer.signatureStatus)}>
+          {getSignatureStatusLabel(signer.signatureStatus)}
+        </Badge>
       </div>
-      <dl>
+      <dl className="divide-y divide-border">
         <DetailRow label="Documento" value={signer.signedByDocument || "-"} />
         <DetailRow label="E-mail" value={signer.signedByEmail || "-"} />
         <DetailRow
@@ -69,23 +83,10 @@ function SignerCard({ signer }: { signer: SignatureItem }) {
           value={signer.signedAt ? formatDateTimeDisplay(signer.signedAt) : "-"}
         />
         <DetailRow
-          label="URL da assinatura"
+          label="Link da assinatura"
           value={
             signer.signatureUrl ? (
-              <button
-                type="button"
-                className="inline-flex items-center gap-1 text-blue-500 hover:text-blue-700"
-                onClick={async () => {
-                  await navigator.clipboard.writeText(
-                    signer.signatureUrl || "",
-                  );
-                  setCopied(true);
-                  setTimeout(() => setCopied(false), 1500);
-                }}
-              >
-                <CopyIcon className="h-4 w-4" />
-                {copied ? "Copiado!" : "Copiar"}
-              </button>
+              <CopyLinkButton url={signer.signatureUrl} />
             ) : (
               "-"
             )
@@ -103,94 +104,67 @@ function ContractGroupRow({ group }: { group: SignatureContractGroup }) {
   const clientName = clientSigner?.signedByName || clientSigner?.signedByEmail;
 
   return (
-    <div
-      className="overflow-hidden rounded-lg border bg-white"
-      style={{ borderColor: "#e8d5c9" }}
-    >
-      <div
-        role="button"
-        tabIndex={0}
-        onClick={() => setOpen((current) => !current)}
-        onKeyDown={(event) => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            setOpen((current) => !current);
-          }
-        }}
-        className="flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-[#faf6f2]"
-      >
-        <ChevronRight
-          size={16}
-          className={`shrink-0 transition-transform ${open ? "rotate-90" : ""}`}
-          style={{ color: "#C9A227" }}
-        />
-        <div className="min-w-0 flex-1">
-          <div
-            className="truncate text-sm font-semibold"
-            style={{ color: "#2c1810" }}
-          >
-            {group.contractNumber}
-            {clientName ? ` — ${clientName}` : ""}
-          </div>
-          <div className="truncate text-xs" style={{ color: "#9a7060" }}>
-            {group.signatureProvider || "-"} · {signedCount}/
-            {group.signers.length} assinado
-            {group.signers.length === 1 ? "" : "s"}
-          </div>
-        </div>
+    <li className="overflow-hidden rounded-lg border border-border bg-surface shadow-card">
+      <div className="flex items-center gap-2 pr-3">
+        <button
+          type="button"
+          onClick={() => setOpen((current) => !current)}
+          aria-expanded={open}
+          className="flex min-h-16 min-w-0 flex-1 items-center gap-2 py-3 pl-3 text-left"
+        >
+          <ChevronRight
+            aria-hidden
+            className={cn(
+              "size-5 shrink-0 text-brand transition-transform",
+              open && "rotate-90",
+            )}
+          />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[15px] font-semibold text-fg">
+              {clientName || group.contractNumber}
+            </span>
+            <span className="mt-0.5 block truncate text-[13px] text-muted">
+              {group.contractNumber} · {signedCount}/{group.signers.length}{" "}
+              {group.signers.length === 1 ? "assinado" : "assinados"}
+            </span>
+          </span>
+        </button>
+        <Badge tone={getContractStatusTone(group.contractStatus)}>
+          {getContractStatusLabel(group.contractStatus)}
+        </Badge>
       </div>
 
       {open ? (
-        <div
-          className="flex flex-col gap-2 border-t p-2"
-          style={{ borderColor: "#f0e4dc" }}
-        >
-          <div className="flex items-center justify-between gap-2 px-1 py-1">
-            <span
-              className="text-[11px] font-semibold uppercase tracking-wide"
-              style={{ color: "#7a4430" }}
-            >
-              Status do contrato
-            </span>
-            <StatusBadge
-              label={getContractStatusLabel(group.contractStatus)}
-              tone={contractStatusTone(group.contractStatus)}
-            />
-          </div>
+        <div className="grid gap-2 border-t border-border p-2.5 lg:grid-cols-2">
           {group.signers.map((signer) => (
             <SignerCard key={signer.idSignatures} signer={signer} />
           ))}
         </div>
       ) : null}
-    </div>
+      <div className="flex border-t border-border bg-surface-muted/60">
+        <RowAction
+          variant="bar"
+          label="Abrir contrato"
+          icon={<ScrollText aria-hidden />}
+          to={contractRoutePaths.edit(group.idContracts)}
+        />
+      </div>
+    </li>
   );
 }
 
 interface SignatureGroupListProps {
   groups: SignatureContractGroup[];
-  emptyMessage: string;
 }
 
 export default function SignatureGroupList({
   groups,
-  emptyMessage,
 }: SignatureGroupListProps) {
   return (
-    <div
-      className="overflow-hidden rounded-xl border bg-white shadow-sm"
-      style={{ borderColor: "#e8d5c9" }}
-    >
-      {groups.length === 0 ? (
-        <p className="py-16 text-center text-sm" style={{ color: "#9a7060" }}>
-          {emptyMessage}
-        </p>
-      ) : (
-        <div className="flex flex-col gap-2 p-2">
-          {groups.map((group) => (
-            <ContractGroupRow key={group.idContracts} group={group} />
-          ))}
-        </div>
-      )}
-    </div>
+    <ul className="flex flex-col gap-2.5 md:p-2.5">
+      {groups.map((group) => (
+        <ContractGroupRow key={group.idContracts} group={group} />
+      ))}
+    </ul>
   );
 }

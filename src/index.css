@@ -112,6 +112,11 @@
 }
 
 @layer components {
+  /* Filter panels sit on the dark chrome: their field labels go light. */
+  .filter-panel label {
+    @apply text-chrome-muted;
+  }
+
   /* Sidebar scroll track blends into the dark chrome. */
   .chrome-scrollbar {
     scrollbar-width: thin;

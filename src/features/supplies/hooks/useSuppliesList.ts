@@ -1,46 +1,19 @@
-import { useCallback, useMemo } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useMemo } from "react";
 import type { Supply } from "../../../api/supplies/schema";
-import {
-  filterSuppliesBySearch,
-  getSupplyTableColumns,
-} from "../model/listing";
+import type { ComboboxOption } from "../../../design-system";
+import { useRecordFilter } from "../../../hooks/list/useRecordFilter";
+import { useRecordOptions } from "../../../hooks/list/useRecordOptions";
+import { getSupplyTableColumns } from "../model/listing";
+import { fetchSupplies } from "../services/supply.service";
 
-interface UseSuppliesListParams {
-  supplies: Supply[];
+function toOption(supply: Supply): ComboboxOption {
+  return { value: supply.idSupplies, label: supply.name };
 }
 
-export function useSuppliesList({ supplies }: UseSuppliesListParams) {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const search = searchParams.get("search") ?? "";
-
-  const setSearch = useCallback(
-    (value: string) => {
-      setSearchParams((previous) => {
-        const next = new URLSearchParams(previous);
-        if (value.trim()) {
-          next.set("search", value);
-        } else {
-          next.delete("search");
-        }
-
-        return next;
-      });
-    },
-    [setSearchParams],
-  );
-
-  const filteredSupplies = useMemo(
-    () => filterSuppliesBySearch(supplies, search),
-    [supplies, search],
-  );
-
+export function useSuppliesList() {
+  const { recordId, setRecordId } = useRecordFilter();
+  const options = useRecordOptions(fetchSupplies, toOption);
   const columns = useMemo(() => getSupplyTableColumns(), []);
 
-  return {
-    search,
-    setSearch,
-    filteredSupplies,
-    columns,
-  };
+  return { recordId, setRecordId, options, columns };
 }

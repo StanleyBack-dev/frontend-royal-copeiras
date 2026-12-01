@@ -3,7 +3,6 @@ export const eventUiCopy = {
     title: "Eventos",
     description:
       "Acompanhe os eventos gerados a partir de contratos assinados e gerencie a equipe escalada.",
-    searchPlaceholder: "Buscar por contrato, local ou orçamento",
     emptyMessage: "Nenhum evento encontrado.",
     columns: {
       eventNumber: "Evento",

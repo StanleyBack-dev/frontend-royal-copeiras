@@ -1,140 +1,63 @@
-import { useState, type ReactNode } from "react";
-import { ChevronDown } from "lucide-react";
-import Button from "../atoms/Button";
-import Input from "../atoms/Input";
-import Select from "../atoms/Select";
-
-interface FilterOption {
-  value: string;
-  label: string;
-}
+import { useId, useState, type ReactNode } from "react";
+import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
+import { Button, cn } from "@/design-system";
 
 interface ListFiltersPanelProps {
-  searchValue?: string;
-  searchLabel?: string;
-  searchPlaceholder?: string;
-  onSearchChange?: (value: string) => void;
-  statusLabel?: string;
-  statusValue?: string;
-  statusOptions?: FilterOption[];
-  onStatusChange?: (value: string) => void;
-  startDateValue?: string;
-  endDateValue?: string;
-  onStartDateChange?: (value: string) => void;
-  onEndDateChange?: (value: string) => void;
+  /** Some filter is applied. */
+  hasActiveFilters: boolean;
   onClear: () => void;
-  extraFilters?: ReactNode;
-  hasActiveFilters?: boolean;
+  /** The filter fields. */
+  children: ReactNode;
 }
 
+// The filters of a list, on the dark chrome: the panel starts closed and a
+// dot tells when some filter is applied.
 export default function ListFiltersPanel({
-  searchValue,
-  searchLabel = "Buscar",
-  searchPlaceholder,
-  onSearchChange,
-  statusLabel = "Status",
-  statusValue,
-  statusOptions,
-  onStatusChange,
-  startDateValue,
-  endDateValue,
-  onStartDateChange,
-  onEndDateChange,
-  onClear,
-  extraFilters,
   hasActiveFilters,
+  onClear,
+  children,
 }: ListFiltersPanelProps) {
-  const [isOpen, setIsOpen] = useState(false);
-
-  const showStatus = Boolean(statusOptions && onStatusChange);
-  const showDateRange = Boolean(onStartDateChange && onEndDateChange);
-
-  const shouldEnableClear =
-    hasActiveFilters ??
-    (Boolean(searchValue) ||
-      Boolean(statusValue) ||
-      Boolean(startDateValue) ||
-      Boolean(endDateValue));
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
 
   return (
-    <div className="mb-4 rounded-2xl border border-[#e8d5c9] bg-[#faf6f2]">
+    <div className="filter-panel mb-4 rounded-lg border border-chrome-line bg-chrome p-2">
       <button
         type="button"
-        onClick={() => setIsOpen((current) => !current)}
-        aria-expanded={isOpen}
-        className="flex w-full items-center justify-center gap-2 px-4 py-3 text-sm font-semibold text-[#2C1810]"
+        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open}
+        aria-controls={panelId}
+        className="flex min-h-11 w-full items-center justify-center gap-2 rounded-md text-[12px] font-semibold uppercase tracking-[0.08em] text-chrome-muted transition-colors hover:bg-chrome-hover hover:text-chrome-fg sm:min-h-9"
       >
-        <span>Filtros</span>
-        {shouldEnableClear ? (
-          <span
-            className="h-2 w-2 rounded-full bg-[#C9A227]"
-            aria-label="Filtros ativos"
-          />
+        <SlidersHorizontal aria-hidden className="size-4" />
+        Filtros
+        {hasActiveFilters ? (
+          <>
+            <span aria-hidden className="size-2 rounded-full bg-brand" />
+            <span className="sr-only">(filtros aplicados)</span>
+          </>
         ) : null}
         <ChevronDown
-          size={18}
-          className={`text-[#7a4430] transition-transform ${
-            isOpen ? "rotate-180" : ""
-          }`}
+          aria-hidden
+          className={cn("size-4 transition-transform", open && "rotate-180")}
         />
       </button>
-
-      {isOpen ? (
-        <div className="border-t border-[#e8d5c9] p-4">
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-6">
-            {onSearchChange ? (
-              <Input
-                label={searchLabel}
-                value={searchValue}
-                placeholder={searchPlaceholder}
-                onChange={(event) => onSearchChange(event.target.value)}
-                wrapperClassName="xl:col-span-1"
-              />
-            ) : null}
-            {showStatus ? (
-              <Select
-                label={statusLabel}
-                value={statusValue}
-                onChange={(event) => onStatusChange?.(event.target.value)}
-                wrapperClassName="xl:col-span-1"
-              >
-                {statusOptions?.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </Select>
-            ) : null}
-            {showDateRange ? (
-              <>
-                <Input
-                  label="Data inicial"
-                  type="date"
-                  value={startDateValue}
-                  onChange={(event) => onStartDateChange?.(event.target.value)}
-                  wrapperClassName="xl:col-span-1"
-                />
-                <Input
-                  label="Data final"
-                  type="date"
-                  value={endDateValue}
-                  onChange={(event) => onEndDateChange?.(event.target.value)}
-                  wrapperClassName="xl:col-span-1"
-                />
-              </>
-            ) : null}
-            {extraFilters}
-            <div className="flex items-end xl:col-span-1">
-              <Button
-                type="button"
-                variant="secondary"
-                className="w-full"
-                onClick={onClear}
-                disabled={!shouldEnableClear}
-              >
-                Limpar filtros
-              </Button>
-            </div>
+      {open ? (
+        <div
+          id={panelId}
+          className="grid grid-cols-1 gap-3 p-2 pt-3 sm:grid-cols-2 lg:grid-cols-3"
+        >
+          {children}
+          <div className="flex items-end">
+            <Button
+              variant="secondary"
+              className="w-full"
+              icon={<X aria-hidden className="size-4" />}
+              onClick={onClear}
+              disabled={!hasActiveFilters}
+            >
+              Limpar filtros
+            </Button>
           </div>
         </div>
       ) : null}

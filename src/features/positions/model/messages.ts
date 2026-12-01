@@ -18,13 +18,13 @@ export const positionUiCopy = {
     },
   },
   listing: {
+    description: "Os cargos usados nos orçamentos e na equipe.",
     title: "Cargos",
     newAction: "Novo Cargo",
-    searchPlaceholder: "Buscar cargos...",
     emptyMessage: "Nenhum cargo encontrado",
     columns: {
       name: "Nome",
-      isActive: "Ativo",
+      isActive: "Situação",
       createdAt: "Criação",
       actions: "Editar",
     },

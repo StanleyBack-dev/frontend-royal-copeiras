@@ -16,7 +16,7 @@ function resolveGender(values: EmployeeFormValues): "MALE" | "FEMALE" {
     return values.gender;
   }
 
-  throw new Error("Genero invalido");
+  throw new Error("Gênero inválido");
 }
 
 export function inferEmployeeContactType(phone?: string | null) {

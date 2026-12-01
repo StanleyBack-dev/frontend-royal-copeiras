@@ -1,12 +1,17 @@
-import { Link } from "react-router-dom";
-import type { DataTableColumn } from "../../../components/organisms/DataTable";
-import EmailIcon from "../../../components/atoms/icons/EmailIcon";
-import EditIcon from "../../../components/atoms/icons/EditIcon";
-import { colors } from "../../../config";
+import { Pencil } from "lucide-react";
+import ActiveBadge from "../../../components/molecules/ActiveBadge";
+import {
+  ContactLink,
+  RowAction,
+  type DataTableColumn,
+  type RowActionsVariant,
+} from "../../../design-system";
 import type { User } from "../../../api/users/schema";
+import { userRoutePaths } from "../../../router/navigation/paths";
 import { formatDateTimeDisplay } from "../../../utils/format";
-import { userRoutePaths } from "../../../router";
 import { userUiCopy } from "./messages";
+
+const { columns, values } = userUiCopy.listing;
 
 function getGroupLabel(group: User["group"]) {
   if (group === "ADMIN") {
@@ -20,103 +25,77 @@ function getGroupLabel(group: User["group"]) {
   return userUiCopy.form.options.groupUser;
 }
 
-export function filterUsersBySearch(users: User[], search: string) {
-  const normalizedSearch = search.trim().toLowerCase();
-
-  if (!normalizedSearch) {
-    return users;
-  }
-
-  return users.filter(
-    (user) =>
-      user.name.toLowerCase().includes(normalizedSearch) ||
-      user.email.toLowerCase().includes(normalizedSearch) ||
-      user.username.toLowerCase().includes(normalizedSearch) ||
-      user.group.toLowerCase().includes(normalizedSearch),
+export function renderUserActions(user: User, variant: RowActionsVariant) {
+  return (
+    <RowAction
+      variant={variant}
+      label={userUiCopy.listing.actions.edit}
+      icon={<Pencil aria-hidden />}
+      to={userRoutePaths.edit(user.idUsers)}
+    />
   );
 }
 
 export function getUserTableColumns(): DataTableColumn<User>[] {
   return [
     {
-      key: "actions",
-      label: userUiCopy.listing.columns.actions,
-      render: (user) => (
-        <div className="flex gap-2">
-          <Link
-            to={userRoutePaths.edit(user.idUsers)}
-            title={userUiCopy.listing.actions.edit}
-            className="hover:text-yellow-700"
-            style={{ display: "flex", alignItems: "center" }}
-          >
-            <EditIcon size={18} />
-          </Link>
-        </div>
-      ),
-    },
-    {
       key: "name",
-      label: userUiCopy.listing.columns.name,
-      render: (user) => (
-        <span style={{ color: colors.brown[800], fontWeight: 600 }}>
-          {user.name}
-        </span>
-      ),
-    },
-    {
-      key: "email",
-      label: userUiCopy.listing.columns.email,
-      render: (user) => (
-        <span className="flex items-center gap-1">
-          {user.email}
-          <EmailIcon size={14} />
-        </span>
-      ),
+      label: columns.name,
+      mobile: "title",
+      render: (user) => <span className="font-semibold">{user.name}</span>,
     },
     {
       key: "username",
-      label: userUiCopy.listing.columns.username,
+      label: columns.username,
       render: (user) => user.username,
     },
     {
       key: "group",
-      label: userUiCopy.listing.columns.group,
+      label: columns.group,
+      mobile: "subtitle",
       render: (user) => getGroupLabel(user.group),
     },
     {
-      key: "status",
-      label: userUiCopy.listing.columns.status,
-      render: (user) =>
-        user.status
-          ? userUiCopy.listing.values.active
-          : userUiCopy.listing.values.inactive,
+      key: "email",
+      label: columns.email,
+      render: (user) => <ContactLink type="email" value={user.email} />,
     },
     {
-      key: "mustChangePassword",
-      label: userUiCopy.listing.columns.mustChangePassword,
-      render: (user) =>
-        user.mustChangePassword
-          ? userUiCopy.listing.values.active
-          : userUiCopy.listing.values.inactive,
+      key: "status",
+      label: columns.status,
+      mobile: "control",
+      render: (user) => <ActiveBadge active={user.status} />,
     },
     {
       key: "lastLoginAt",
-      label: userUiCopy.listing.columns.lastLoginAt,
-      render: (user) => formatDateTimeDisplay(user.lastLoginAt ?? undefined),
+      label: columns.lastLoginAt,
+      render: (user) =>
+        formatDateTimeDisplay(user.lastLoginAt ?? undefined) || "-",
+    },
+    {
+      key: "mustChangePassword",
+      label: columns.mustChangePassword,
+      desktop: "detail",
+      render: (user) =>
+        user.mustChangePassword ? values.active : values.inactive,
     },
     {
       key: "failedLoginAttempts",
-      label: userUiCopy.listing.columns.failedLoginAttempts,
+      label: columns.failedLoginAttempts,
+      desktop: "detail",
       render: (user) => user.failedLoginAttempts ?? 0,
     },
     {
       key: "lockedUntil",
-      label: userUiCopy.listing.columns.lockedUntil,
-      render: (user) => formatDateTimeDisplay(user.lockedUntil ?? undefined),
+      label: columns.lockedUntil,
+      desktop: "detail",
+      render: (user) =>
+        formatDateTimeDisplay(user.lockedUntil ?? undefined) || "-",
     },
     {
       key: "createdAt",
-      label: userUiCopy.listing.columns.createdAt,
+      label: columns.createdAt,
+      desktop: "detail",
       render: (user) => formatDateTimeDisplay(user.createdAt),
     },
   ];

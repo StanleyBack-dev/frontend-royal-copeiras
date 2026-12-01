@@ -36,7 +36,7 @@ export {
   mapBudgetFormToPayload,
   mapBudgetToFormValues,
 } from "./model/mappers";
-export { filterBudgetsBySearch, getBudgetTableColumns } from "./model/listing";
+export { getBudgetTableColumns, renderBudgetActions } from "./model/listing";
 export { budgetUiCopy } from "./model/messages";
 export {
   fetchBudgetLeadOptions,

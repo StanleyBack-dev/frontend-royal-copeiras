@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type {
-  ListQueryParams,
-  PaginationMeta,
-} from "../../api/shared/contracts";
+import type { PaginationMeta } from "../../api/shared/contracts";
+import type { UserListQueryParams } from "../../api/users/methods/get";
+import { RECORD_FILTER_PARAM } from "../list/useRecordFilter";
 import { getHttpErrorMessage } from "../../api/shared/http-error";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { userRoutePaths } from "../../router/navigation/paths";
@@ -25,7 +24,7 @@ export interface UseUsersResult {
   saving: boolean;
   error: string | null;
   pagination: PaginationMeta;
-  load: (params?: ListQueryParams) => Promise<void>;
+  load: (params?: UserListQueryParams) => Promise<void>;
   setPage: (page: number) => Promise<void>;
   setLimit: (limit: number) => Promise<void>;
   nextPage: () => Promise<void>;
@@ -75,6 +74,7 @@ export function useUsers(): UseUsersResult {
   const [pagination, setPagination] =
     useState<PaginationMeta>(EMPTY_PAGINATION);
   const paginationRef = useRef<PaginationMeta>(EMPTY_PAGINATION);
+  const latestRequestRef = useRef(0);
   const prefetchInFlightRef = useRef<Set<string>>(new Set());
   const { showError, showSuccess } = useToast();
 
@@ -83,7 +83,8 @@ export function useUsers(): UseUsersResult {
   }, [pagination]);
 
   const load = useCallback(
-    async (params: ListQueryParams = {}) => {
+    async (params: UserListQueryParams = {}) => {
+      const request = ++latestRequestRef.current;
       setLoading(true);
       setError(null);
 
@@ -94,10 +95,13 @@ export function useUsers(): UseUsersResult {
         const data = await fetchUsers({
           page: requestedPage,
           limit: requestedLimit,
+          idUsers: params.idUsers,
         });
+        if (request !== latestRequestRef.current) return;
         setUsers(data.items);
         setPagination(data.pagination);
       } catch (err) {
+        if (request !== latestRequestRef.current) return;
         const message = getHttpErrorMessage(
           err,
           userUiCopy.errors.loadUsersFallback,
@@ -105,7 +109,7 @@ export function useUsers(): UseUsersResult {
         setError(message);
         showError(userUiCopy.errors.loadUsersFallback, message);
       } finally {
-        setLoading(false);
+        if (request === latestRequestRef.current) setLoading(false);
       }
     },
     [showError],
@@ -113,6 +117,7 @@ export function useUsers(): UseUsersResult {
 
   const currentPage = toPositiveInt(searchParams.get("page"), 1);
   const currentLimit = toPositiveInt(searchParams.get("limit"), DEFAULT_LIMIT);
+  const currentRecord = searchParams.get(RECORD_FILTER_PARAM) || undefined;
 
   useEffect(() => {
     if (!isListRoute && hasFetchedRef.current) {
@@ -120,8 +125,12 @@ export function useUsers(): UseUsersResult {
     }
 
     hasFetchedRef.current = true;
-    void load({ page: currentPage, limit: currentLimit });
-  }, [isListRoute, currentPage, currentLimit, load]);
+    void load({
+      page: currentPage,
+      limit: currentLimit,
+      idUsers: currentRecord,
+    });
+  }, [isListRoute, currentPage, currentLimit, currentRecord, load]);
 
   useEffect(() => {
     if (!pagination.hasNextPage) {
@@ -143,6 +152,7 @@ export function useUsers(): UseUsersResult {
     void fetchUsers({
       page: nextPageNumber,
       limit: pagination.limit,
+      idUsers: currentRecord,
     })
       .catch(() => {
         // Prefetch is best-effort and must not impact visible flow.
@@ -157,7 +167,12 @@ export function useUsers(): UseUsersResult {
       isActive = false;
       inFlightPrefetches.delete(key);
     };
-  }, [pagination.currentPage, pagination.hasNextPage, pagination.limit]);
+  }, [
+    currentRecord,
+    pagination.currentPage,
+    pagination.hasNextPage,
+    pagination.limit,
+  ]);
 
   useEffect(() => {
     const inFlightPrefetches = prefetchInFlightRef.current;
@@ -223,7 +238,11 @@ export function useUsers(): UseUsersResult {
             ? userUiCopy.success.updateUser
             : userUiCopy.success.createUser,
         );
-        await load({ page: pagination.currentPage, limit: pagination.limit });
+        await load({
+          page: pagination.currentPage,
+          limit: pagination.limit,
+          idUsers: currentRecord,
+        });
       } catch (err) {
         const message = getHttpErrorMessage(
           err,
@@ -235,7 +254,14 @@ export function useUsers(): UseUsersResult {
         setSaving(false);
       }
     },
-    [load, showError, showSuccess, pagination.currentPage, pagination.limit],
+    [
+      currentRecord,
+      load,
+      showError,
+      showSuccess,
+      pagination.currentPage,
+      pagination.limit,
+    ],
   );
 
   const unlock = useCallback(
@@ -245,7 +271,11 @@ export function useUsers(): UseUsersResult {
       try {
         await unlockUserCredential(idUsers);
         showSuccess(userUiCopy.success.unlockUser);
-        await load({ page: pagination.currentPage, limit: pagination.limit });
+        await load({
+          page: pagination.currentPage,
+          limit: pagination.limit,
+          idUsers: currentRecord,
+        });
       } catch (err) {
         const message = getHttpErrorMessage(
           err,
@@ -257,7 +287,14 @@ export function useUsers(): UseUsersResult {
         setSaving(false);
       }
     },
-    [load, showError, showSuccess, pagination.currentPage, pagination.limit],
+    [
+      currentRecord,
+      load,
+      showError,
+      showSuccess,
+      pagination.currentPage,
+      pagination.limit,
+    ],
   );
 
   return {

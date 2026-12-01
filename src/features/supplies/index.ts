@@ -13,7 +13,7 @@ export {
   emptySupplyFormValues,
   type SupplyFormValues,
 } from "./model/form";
-export { filterSuppliesBySearch, getSupplyTableColumns } from "./model/listing";
+export { getSupplyTableColumns, renderSupplyActions } from "./model/listing";
 export {
   mapSupplyFormToPayload,
   mapSupplyFormToValidationInput,

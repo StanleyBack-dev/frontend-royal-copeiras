@@ -5,7 +5,7 @@ import {
 } from "../../../../shared/cache/in-memory-cache.js";
 import { config } from "../../../../config/env.js";
 import {
-  mapBudgetInputToGraphql,
+  mapBudgetListInputToGraphql,
   mapBudgetListResponseFromGraphql,
 } from "../shared/budget-enum-mapper.js";
 
@@ -71,7 +71,7 @@ export class GetBudgetsService {
       }
     `;
 
-    const mappedInput = mapBudgetInputToGraphql(input);
+    const mappedInput = mapBudgetListInputToGraphql(input);
     const cacheKey = buildCacheKey("budgets:list", userId, mappedInput);
 
     return getOrSetCache(

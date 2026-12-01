@@ -1,3 +1,4 @@
+import { fetchAllPages } from "@/api/shared/fetch-all-pages";
 import { useEffect, useMemo, useState } from "react";
 import { getBudgets } from "@/api/budgets/methods";
 import { getEvents } from "@/api/events/methods";
@@ -24,8 +25,6 @@ import {
   type PeriodPreset,
 } from "../model/period";
 
-const HISTORY_FETCH_LIMIT = 1000;
-
 interface RawData {
   budgets: Budget[];
   contracts: Contract[];
@@ -49,22 +48,19 @@ export function useDashboardData() {
 
       const [budgetsResult, contractsResult, eventsResult] =
         await Promise.allSettled([
-          getBudgets({ page: 1, limit: HISTORY_FETCH_LIMIT }),
-          fetchContracts({ page: 1, limit: HISTORY_FETCH_LIMIT }),
-          getEvents({ page: 1, limit: HISTORY_FETCH_LIMIT }),
+          fetchAllPages(getBudgets),
+          fetchAllPages(fetchContracts),
+          fetchAllPages(getEvents),
         ]);
 
       if (!active) return;
 
       setRaw({
         budgets:
-          budgetsResult.status === "fulfilled" ? budgetsResult.value.items : [],
+          budgetsResult.status === "fulfilled" ? budgetsResult.value : [],
         contracts:
-          contractsResult.status === "fulfilled"
-            ? contractsResult.value.items
-            : [],
-        events:
-          eventsResult.status === "fulfilled" ? eventsResult.value.items : [],
+          contractsResult.status === "fulfilled" ? contractsResult.value : [],
+        events: eventsResult.status === "fulfilled" ? eventsResult.value : [],
       });
       setLoading(false);
     }

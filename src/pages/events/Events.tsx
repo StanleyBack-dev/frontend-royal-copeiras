@@ -1,8 +1,14 @@
-import DataTable from "@/components/organisms/DataTable";
+import { toContractOption } from "@/features/contracts/model/options";
+import { fetchContracts } from "@/features/contracts/services/contract.service";
+import { toCustomerOption } from "@/features/customers/model/options";
+import { fetchCustomers } from "@/features/customers/services/customer.service";
+import { useRecordOptions } from "@/hooks/list/useRecordOptions";
 import ListFiltersPanel from "@/components/molecules/ListFiltersPanel";
 import ListPager from "@/components/molecules/ListPager";
-import ManagementPanelTemplate from "@/components/templates/management/ManagementPanelTemplate";
+import ListPageTemplate from "@/components/templates/list/ListPageTemplate";
+import { Combobox, DataTable } from "@/design-system";
 import {
+  renderEventActions,
   useEventsContext,
   eventUiCopy,
   ALL_EVENT_STATUSES,
@@ -17,8 +23,9 @@ export default function Events() {
     items,
     columns,
     loading,
-    search,
-    setSearch,
+    filters,
+    setFilters,
+    clearFilters,
     pagination,
     setLimit,
     nextPage,
@@ -28,7 +35,6 @@ export default function Events() {
   } = useEventsContext();
 
   const tabs: { value: EventsHeaderTab; label: string }[] = [
-    { value: "", label: "Todos" },
     { value: "__upcoming__", label: "Próximos" },
     ...ALL_EVENT_STATUSES.map((status) => ({
       value: status,
@@ -36,51 +42,64 @@ export default function Events() {
     })),
   ];
 
+  const customerOptions = useRecordOptions(fetchCustomers, toCustomerOption);
+  const contractOptions = useRecordOptions(fetchContracts, toContractOption);
+
   return (
-    <ManagementPanelTemplate
+    <ListPageTemplate
       title={eventUiCopy.list.title}
       description={eventUiCopy.list.description}
+      filters={
+        <ListFiltersPanel
+          hasActiveFilters={Boolean(
+            activeStatusTab || filters.idCustomers || filters.idContracts,
+          )}
+          onClear={clearFilters}
+        >
+          <Combobox
+            label="Status"
+            placeholder="Todos os eventos"
+            options={tabs}
+            value={activeStatusTab || null}
+            onSelect={(value) =>
+              setActiveStatusTab((value ?? "") as EventsHeaderTab)
+            }
+          />
+          <Combobox
+            label="Cliente"
+            placeholder="Todos os clientes"
+            options={customerOptions}
+            value={filters.idCustomers || null}
+            onSelect={(value) => setFilters({ idCustomers: value ?? "" })}
+          />
+          <Combobox
+            label="Contrato"
+            placeholder="Todos os contratos"
+            options={contractOptions}
+            value={filters.idContracts || null}
+            onSelect={(value) => setFilters({ idContracts: value ?? "" })}
+          />
+        </ListFiltersPanel>
+      }
+      loading={loading}
+      isEmpty={items.length === 0}
+      emptyMessage={eventUiCopy.list.emptyMessage}
+      pager={
+        <ListPager
+          pagination={pagination}
+          loading={loading}
+          onLimitChange={(limit) => void setLimit(limit)}
+          onPrev={() => void prevPage()}
+          onNext={() => void nextPage()}
+        />
+      }
     >
-      <ListFiltersPanel
-        searchValue={search}
-        searchPlaceholder={eventUiCopy.list.searchPlaceholder}
-        onSearchChange={setSearch}
-        statusValue={activeStatusTab}
-        statusOptions={tabs}
-        onStatusChange={(value) =>
-          setActiveStatusTab(value as EventStatus | "" | "__upcoming__")
-        }
-        onClear={() => {
-          setSearch("");
-          setActiveStatusTab("");
-        }}
-        hasActiveFilters={Boolean(search || activeStatusTab)}
+      <DataTable
+        rows={items}
+        columns={columns}
+        getId={(item) => item.idEvents}
+        renderActions={renderEventActions}
       />
-
-      {loading ? (
-        <div className="flex h-64 items-center justify-center">
-          <div
-            className="h-8 w-8 animate-spin rounded-full border-2"
-            style={{ borderColor: "#7a4430", borderTopColor: "transparent" }}
-          />
-        </div>
-      ) : (
-        <>
-          <DataTable
-            data={items}
-            columns={columns}
-            emptyMessage={eventUiCopy.list.emptyMessage}
-            getId={(item) => item.idEvents}
-          />
-          <ListPager
-            pagination={pagination}
-            loading={loading}
-            onLimitChange={(limit) => setLimit(limit)}
-            onPrev={() => prevPage()}
-            onNext={() => nextPage()}
-          />
-        </>
-      )}
-    </ManagementPanelTemplate>
+    </ListPageTemplate>
   );
 }

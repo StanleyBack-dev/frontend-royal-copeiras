@@ -8,9 +8,9 @@ const API_BASE_URL = "/api/contracts";
 export interface ContractListQueryParams extends ListQueryParams {
   idContracts?: string;
   idBudgets?: string;
+  idLeads?: string;
+  idCustomers?: string;
   status?: string;
-  startDate?: string;
-  endDate?: string;
 }
 
 export async function getContracts(params: ContractListQueryParams = {}) {

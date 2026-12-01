@@ -145,6 +145,13 @@ function integerToWords(n: number): string {
     : `${millionsWord} e ${integerToWords(rest)}`;
 }
 
+export function formatCurrency(value?: number | null): string {
+  return new Intl.NumberFormat("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+  }).format(value || 0);
+}
+
 /**
  * Formats a BRL value with its written-out extension in Brazilian Portuguese.
  * Example: 1500 → "R$ 1.500,00 (mil e quinhentos reais)"

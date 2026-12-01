@@ -1,46 +1,19 @@
-import { useCallback, useMemo } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useMemo } from "react";
 import type { Position } from "../../../api/positions/schema";
-import {
-  filterPositionsBySearch,
-  getPositionTableColumns,
-} from "../model/listing";
+import type { ComboboxOption } from "../../../design-system";
+import { useRecordFilter } from "../../../hooks/list/useRecordFilter";
+import { useRecordOptions } from "../../../hooks/list/useRecordOptions";
+import { getPositionTableColumns } from "../model/listing";
+import { fetchPositions } from "../services/position.service";
 
-interface UsePositionsListParams {
-  positions: Position[];
+function toOption(position: Position): ComboboxOption {
+  return { value: position.idPositions, label: position.name };
 }
 
-export function usePositionsList({ positions }: UsePositionsListParams) {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const search = searchParams.get("search") ?? "";
-
-  const setSearch = useCallback(
-    (value: string) => {
-      setSearchParams((previous) => {
-        const next = new URLSearchParams(previous);
-        if (value.trim()) {
-          next.set("search", value);
-        } else {
-          next.delete("search");
-        }
-
-        return next;
-      });
-    },
-    [setSearchParams],
-  );
-
-  const filteredPositions = useMemo(
-    () => filterPositionsBySearch(positions, search),
-    [positions, search],
-  );
-
+export function usePositionsList() {
+  const { recordId, setRecordId } = useRecordFilter();
+  const options = useRecordOptions(fetchPositions, toOption);
   const columns = useMemo(() => getPositionTableColumns(), []);
 
-  return {
-    search,
-    setSearch,
-    filteredPositions,
-    columns,
-  };
+  return { recordId, setRecordId, options, columns };
 }

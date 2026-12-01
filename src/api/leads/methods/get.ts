@@ -7,8 +7,6 @@ const API_BASE_URL = "/api/leads";
 
 export interface LeadListQueryParams extends ListQueryParams {
   status?: string;
-  startDate?: string;
-  endDate?: string;
   idLeads?: string;
 }
 

@@ -1,12 +1,18 @@
-import DataTable from "@/components/organisms/DataTable";
+import { fetchAllPages } from "@/api/shared/fetch-all-pages";
 import ListFiltersPanel from "@/components/molecules/ListFiltersPanel";
 import ListPager from "@/components/molecules/ListPager";
-import Select from "@/components/atoms/Select";
-import ManagementPanelTemplate from "@/components/templates/management/ManagementPanelTemplate";
+import ListPageTemplate from "@/components/templates/list/ListPageTemplate";
+import { Combobox, DataTable } from "@/design-system";
 import { useEffect, useState } from "react";
-import { paymentUiCopy, usePaymentsList } from "@/features/payments";
+import {
+  paymentUiCopy,
+  renderPaymentActions,
+  usePaymentsList,
+} from "@/features/payments";
 import { usePaymentsContext } from "@/features/payments/context/usePaymentsContext";
 import { fetchLeads } from "@/features/leads/services/lead.service";
+import { toLeadOption } from "@/features/leads/model/listing";
+import { toContractOption } from "@/features/contracts/model/options";
 import type { Lead } from "@/api/leads/schema";
 
 export default function Payments() {
@@ -32,8 +38,8 @@ export default function Payments() {
 
     async function loadLeads() {
       try {
-        const result = await fetchLeads({ page: 1, limit: 100 });
-        if (!cancelled) setLeads(result.items);
+        const result = await fetchAllPages(fetchLeads);
+        if (!cancelled) setLeads(result);
       } catch {
         // best-effort; keep leads empty
       }
@@ -46,8 +52,7 @@ export default function Payments() {
     };
   }, []);
 
-  const { search, setSearch, filteredPayments, columns } = usePaymentsList({
-    payments,
+  const { columns } = usePaymentsList({
     budgets,
     contracts,
     events,
@@ -55,7 +60,6 @@ export default function Payments() {
   });
 
   const statusOptions = [
-    { value: "", label: "Todos os status" },
     {
       value: "pendente",
       label: paymentUiCopy.form.options.statuses.pendente,
@@ -69,99 +73,66 @@ export default function Payments() {
   ];
 
   return (
-    <ManagementPanelTemplate
+    <ListPageTemplate
       title={paymentUiCopy.list.title}
       description={paymentUiCopy.list.description}
+      filters={
+        <ListFiltersPanel
+          hasActiveFilters={Object.values(filters).some(Boolean)}
+          onClear={() => void clearFilters()}
+        >
+          <Combobox
+            label="Lead"
+            placeholder="Todos os leads"
+            options={leads.map(toLeadOption)}
+            value={filters.idLeads || null}
+            onSelect={(value) => void setFilters({ idLeads: value ?? "" })}
+          />
+          <Combobox
+            label="Contrato"
+            placeholder="Todos os contratos"
+            options={contracts.map(toContractOption)}
+            value={filters.idContracts || null}
+            onSelect={(value) => void setFilters({ idContracts: value ?? "" })}
+          />
+          <Combobox
+            label="Orçamento"
+            placeholder="Todos os orçamentos"
+            options={budgets.map((budget) => ({
+              value: budget.idBudgets,
+              label: budget.budgetNumber,
+            }))}
+            value={filters.idBudgets || null}
+            onSelect={(value) => void setFilters({ idBudgets: value ?? "" })}
+          />
+          <Combobox
+            label="Status"
+            placeholder="Todos os status"
+            options={statusOptions}
+            value={filters.status || null}
+            onSelect={(value) => void setFilters({ status: value ?? "" })}
+          />
+        </ListFiltersPanel>
+      }
+      loading={loading}
+      isEmpty={payments.length === 0}
+      emptyMessage={paymentUiCopy.list.emptyMessage}
+      pager={
+        <ListPager
+          pagination={pagination}
+          loading={loading}
+          onLimitChange={(limit) => void setLimit(limit)}
+          onPrev={() => void prevPage()}
+          onNext={() => void nextPage()}
+        />
+      }
     >
-      <ListFiltersPanel
-        searchValue={search}
-        searchPlaceholder={paymentUiCopy.list.searchPlaceholder}
-        onSearchChange={setSearch}
-        statusValue={filters.status}
-        statusOptions={statusOptions}
-        onStatusChange={(value) => {
-          void setFilters({ status: value });
-        }}
-        startDateValue={filters.startDate}
-        endDateValue={filters.endDate}
-        onStartDateChange={(value) => {
-          void setFilters({ startDate: value });
-        }}
-        onEndDateChange={(value) => {
-          void setFilters({ endDate: value });
-        }}
-        extraFilters={
-          <>
-            <Select
-              label="Orçamento"
-              value={filters.idBudgets}
-              onChange={(event) => {
-                void setFilters({ idBudgets: event.target.value });
-              }}
-              wrapperClassName="xl:col-span-1"
-            >
-              <option value="">Todos os orçamentos</option>
-              {budgets.map((budget) => (
-                <option key={budget.idBudgets} value={budget.idBudgets}>
-                  {budget.budgetNumber}
-                </option>
-              ))}
-            </Select>
-            <Select
-              label="Contrato"
-              value={filters.idContracts}
-              onChange={(event) => {
-                void setFilters({ idContracts: event.target.value });
-              }}
-              wrapperClassName="xl:col-span-1"
-            >
-              <option value="">Todos os contratos</option>
-              {contracts.map((contract) => (
-                <option key={contract.idContracts} value={contract.idContracts}>
-                  {contract.contractNumber}
-                </option>
-              ))}
-            </Select>
-          </>
-        }
-        onClear={() => {
-          setSearch("");
-          void clearFilters();
-        }}
-        hasActiveFilters={Boolean(
-          search ||
-          filters.status ||
-          filters.startDate ||
-          filters.endDate ||
-          filters.idBudgets ||
-          filters.idContracts,
-        )}
+      <DataTable
+        rows={payments}
+        columns={columns}
+        getId={(payment) => payment.idPayments}
+        renderActions={renderPaymentActions}
       />
-
-      {loading ? (
-        <div className="flex h-64 items-center justify-center">
-          <div
-            className="h-8 w-8 animate-spin rounded-full border-2"
-            style={{ borderColor: "#C9A227", borderTopColor: "transparent" }}
-          />
-        </div>
-      ) : (
-        <>
-          <DataTable
-            data={filteredPayments}
-            columns={columns}
-            emptyMessage={paymentUiCopy.list.emptyMessage}
-            getId={(payment) => payment.idPayments}
-          />
-          <ListPager
-            pagination={pagination}
-            loading={loading}
-            onLimitChange={(limit) => void setLimit(limit)}
-            onPrev={() => void prevPage()}
-            onNext={() => void nextPage()}
-          />
-        </>
-      )}
-    </ManagementPanelTemplate>
+    </ListPageTemplate>
   );
 }

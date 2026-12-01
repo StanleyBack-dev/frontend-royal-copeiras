@@ -5,10 +5,7 @@ export {
 } from "./context/PaymentsContext";
 export { usePaymentsContext } from "./context/usePaymentsContext";
 export { usePaymentsList } from "./hooks/usePaymentsList";
-export {
-  filterPaymentsBySearch,
-  getPaymentTableColumns,
-} from "./model/listing";
+export { getPaymentTableColumns, renderPaymentActions } from "./model/listing";
 export { paymentUiCopy, paymentValidationMessages } from "./model/messages";
 export {
   fetchPaymentById,

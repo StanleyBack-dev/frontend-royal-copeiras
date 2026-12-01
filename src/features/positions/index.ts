@@ -14,8 +14,8 @@ export {
   type PositionFormValues,
 } from "./model/form";
 export {
-  filterPositionsBySearch,
   getPositionTableColumns,
+  renderPositionActions,
 } from "./model/listing";
 export {
   mapPositionFormToPayload,

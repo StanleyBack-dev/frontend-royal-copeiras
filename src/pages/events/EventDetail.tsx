@@ -1,3 +1,4 @@
+import { fetchAllPages } from "@/api/shared/fetch-all-pages";
 import { useEffect, useState, type ReactNode } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
@@ -87,8 +88,14 @@ function hasAmountChanged(next: number, current: number) {
 export default function EventDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { allItems, loading, handleUpdateAssignments, handleUpdateEvent } =
-    useEventsContext();
+  const {
+    allItems,
+    loading,
+    loadEvent,
+    missingEventId,
+    handleUpdateAssignments,
+    handleUpdateEvent,
+  } = useEventsContext();
   const { showError } = useToast();
 
   const [employees, setEmployees] = useState<Employee[]>([]);
@@ -113,6 +120,13 @@ export default function EventDetail() {
   >({});
 
   const event: Event | undefined = allItems.find((e) => e.idEvents === id);
+  const isMissing = missingEventId === id;
+
+  useEffect(() => {
+    if (id && !loading && !event && !isMissing) {
+      void loadEvent(id);
+    }
+  }, [event, id, isMissing, loadEvent, loading]);
 
   useEffect(() => {
     if (!event?.assignments) {
@@ -151,9 +165,9 @@ export default function EventDetail() {
 
   useEffect(() => {
     setLoadingEmployees(true);
-    getEmployees({ limit: 200 })
-      .then((response) => {
-        setEmployees(response.items.filter((emp) => emp.isActive));
+    fetchAllPages(getEmployees)
+      .then((items) => {
+        setEmployees(items.filter((emp) => emp.isActive));
       })
       .catch(() => {
         setEmployees([]);
@@ -163,7 +177,7 @@ export default function EventDetail() {
       });
   }, []);
 
-  if (loading) {
+  if (loading || (!event && !isMissing)) {
     return (
       <div className="flex h-64 items-center justify-center">
         <div

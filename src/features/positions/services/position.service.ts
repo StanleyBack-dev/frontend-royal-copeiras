@@ -1,13 +1,11 @@
+import type { PositionListQueryParams } from "../../../api/positions/methods/get";
 import { createPosition } from "../../../api/positions/methods/create";
 import {
   getPositionById,
   getPositions,
 } from "../../../api/positions/methods/get";
 import { updatePosition } from "../../../api/positions/methods/update";
-import type {
-  ListQueryParams,
-  PaginationMeta,
-} from "../../../api/shared/contracts";
+import type { PaginationMeta } from "../../../api/shared/contracts";
 import {
   CreatePositionPayloadSchema,
   PositionSchema,
@@ -28,7 +26,10 @@ export interface PositionsCollectionResult {
 }
 
 export async function fetchPositions(
-  params: ListQueryParams & { search?: string; isActive?: boolean } = {},
+  params: PositionListQueryParams & {
+    search?: string;
+    isActive?: boolean;
+  } = {},
 ): Promise<PositionsCollectionResult> {
   const response = await getPositions(params);
   const parsed = PositionSchema.array().safeParse(response.items);

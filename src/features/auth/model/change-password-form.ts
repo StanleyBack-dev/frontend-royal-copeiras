@@ -26,7 +26,7 @@ export const changePasswordFormSchema = z
   })
   .refine((values) => values.newPassword === values.confirmNewPassword, {
     path: ["confirmNewPassword"],
-    message: "As senhas nao conferem",
+    message: "As senhas não conferem",
   })
   .refine((values) => values.currentPassword !== values.newPassword, {
     path: ["newPassword"],
