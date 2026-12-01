@@ -86,38 +86,3 @@ export function getActiveView(pathname: string): ActiveView {
   if (pathname.startsWith(routePaths.profile)) return "profile";
   return "dashboard";
 }
-
-export function getPathForView(view: ActiveView) {
-  switch (view) {
-    case "dashboard":
-      return routePaths.dashboard;
-    case "leads":
-      return leadRoutePaths.list;
-    case "budgets":
-      return budgetRoutePaths.list;
-    case "contracts":
-      return contractRoutePaths.list;
-    case "signatures":
-      return signatureRoutePaths.list;
-    case "payments":
-      return paymentRoutePaths.list;
-    case "clients":
-      return routePaths.clients;
-    case "employees":
-      return employeeRoutePaths.list;
-    case "positions":
-      return positionRoutePaths.list;
-    case "supplies":
-      return supplyRoutePaths.list;
-    case "users":
-      return userRoutePaths.list;
-    case "events":
-      return routePaths.events;
-    case "publicIntake":
-      return publicIntakeRoutePaths.list;
-    case "profile":
-      return routePaths.profile;
-    default:
-      return routePaths.dashboard;
-  }
-}

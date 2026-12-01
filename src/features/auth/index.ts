@@ -1,5 +1,6 @@
 export { useLoginForm } from "./hooks/useLoginForm";
 export { useChangePasswordForm } from "./hooks/useChangePasswordForm";
+export { useLogout } from "./hooks/useLogout";
 export type { LoginFormValues } from "./model/form";
 export { loginFormSchema, emptyLoginFormValues } from "./model/form";
 export {

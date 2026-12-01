@@ -1,61 +1,77 @@
-// Atom: Input
-import React, { InputHTMLAttributes } from "react";
-import { colors, typography, radii } from "../../config";
+import {
+  forwardRef,
+  useId,
+  type InputHTMLAttributes,
+  type ReactNode,
+} from "react";
+import {
+  cn,
+  inputClasses,
+  invalidFieldClasses,
+  labelClasses,
+} from "@/design-system";
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   labelClassName?: string;
   wrapperClassName?: string;
   error?: string;
-  trailing?: React.ReactNode;
+  trailing?: ReactNode;
 }
 
-const Input = React.forwardRef<HTMLInputElement, InputProps>(
+const Input = forwardRef<HTMLInputElement, InputProps>(
   (
     {
       label,
-      labelClassName = "",
-      wrapperClassName = "",
+      labelClassName,
+      wrapperClassName,
       error,
       trailing,
+      className,
+      id,
       ...props
     },
     ref,
-  ) => (
-    <div className={wrapperClassName}>
-      {label && (
-        <label
-          className={`text-xs font-semibold uppercase tracking-wide mb-1 block ${labelClassName}`}
-          style={{
-            color: colors.brown[500],
-            fontFamily: typography.fontFamily,
-          }}
-        >
-          {label}
-        </label>
-      )}
-      <div className="relative">
-        <input
-          ref={ref}
-          {...props}
-          className={`w-full px-3 py-2.5 rounded-lg text-sm border outline-none ${trailing ? "pr-10" : ""} ${props.className || ""} ${error ? "border-red-500" : ""}`}
-          style={{
-            borderColor: error ? colors.red[500] : colors.brown[100],
-            color: colors.brown[800],
-            fontFamily: typography.fontFamily,
-            borderRadius: radii.md,
-            ...(props.style || {}),
-          }}
-        />
-        {trailing && (
-          <div className="absolute inset-y-0 right-0 flex items-center pr-3">
-            {trailing}
-          </div>
-        )}
+  ) => {
+    const generatedId = useId();
+    const inputId = id ?? generatedId;
+    const errorId = `${inputId}-error`;
+
+    return (
+      <div className={wrapperClassName}>
+        {label ? (
+          <label htmlFor={inputId} className={cn(labelClasses, labelClassName)}>
+            {label}
+          </label>
+        ) : null}
+        <div className="relative">
+          <input
+            ref={ref}
+            id={inputId}
+            aria-invalid={Boolean(error) || undefined}
+            aria-describedby={error ? errorId : undefined}
+            {...props}
+            className={cn(
+              inputClasses,
+              trailing && "!pr-11",
+              error && invalidFieldClasses,
+              className,
+            )}
+          />
+          {trailing ? (
+            <div className="absolute inset-y-0 right-0 flex items-center pr-3">
+              {trailing}
+            </div>
+          ) : null}
+        </div>
+        {error ? (
+          <p id={errorId} className="mt-1 text-xs font-medium text-danger">
+            {error}
+          </p>
+        ) : null}
       </div>
-      {error && <div className="text-xs text-red-600 mt-1">{error}</div>}
-    </div>
-  ),
+    );
+  },
 );
 
 Input.displayName = "Input";
