@@ -7,6 +7,7 @@ export interface SignatureItem {
   contractNumber: string;
   clientName?: string;
   contractStatus: Contract["status"];
+  createdAt: string;
   updatedAt: string;
   signatureStatus?: string;
   signatureProvider?: string;
@@ -32,6 +33,49 @@ export interface SignatureContractGroup {
 function isSignerSigned(signer: SignatureItem) {
   const status = (signer.signatureStatus || "").trim().toLowerCase();
   return status === "signed" || status === "completed";
+}
+
+const CLOSED_STATUSES = [
+  "rejected",
+  "declined",
+  "cancelled",
+  "canceled",
+  "expired",
+];
+
+/**
+ * A contract may have been sent more than once. The signers shown are those of
+ * the envelope that counts: one that still stands before a cancelled one, then
+ * the most signed, then the latest. (Duplicated sends exist where the client
+ * signed the earlier one.)
+ */
+function pickCurrentEnvelope(signers: SignatureItem[]): SignatureItem[] {
+  const envelopes = new Map<string, SignatureItem[]>();
+  for (const signer of signers) {
+    const key = signer.signatureEnvelopeId ?? "";
+    envelopes.set(key, [...(envelopes.get(key) ?? []), signer]);
+  }
+
+  const isClosed = (items: SignatureItem[]) =>
+    items.some((item) =>
+      CLOSED_STATUSES.includes(
+        (item.signatureStatus || "").trim().toLowerCase(),
+      ),
+    );
+  const createdAt = (items: SignatureItem[]) =>
+    items.reduce(
+      (latest, item) => (item.createdAt > latest ? item.createdAt : latest),
+      "",
+    );
+
+  const [current = []] = Array.from(envelopes.values()).sort(
+    (left, right) =>
+      Number(isClosed(left)) - Number(isClosed(right)) ||
+      right.filter(isSignerSigned).length -
+        left.filter(isSignerSigned).length ||
+      createdAt(right).localeCompare(createdAt(left)),
+  );
+  return current;
 }
 
 /**
@@ -68,7 +112,10 @@ export function groupSignaturesByContract(
     }
   }
 
-  return Array.from(groups.values());
+  return Array.from(groups.values(), (group) => ({
+    ...group,
+    signers: pickCurrentEnvelope(group.signers),
+  }));
 }
 
 export function getSignedCount(group: SignatureContractGroup) {

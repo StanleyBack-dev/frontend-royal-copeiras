@@ -95,6 +95,7 @@ export function useSignatures() {
         signedByDocument: entry.signedByDocument ?? undefined,
         signatureUrl: entry.signatureUrl ?? undefined,
         signedAt: entry.signedAt ?? undefined,
+        createdAt: entry.createdAt,
         updatedAt: entry.updatedAt,
       }));
 
