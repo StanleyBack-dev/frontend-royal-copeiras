@@ -29,7 +29,7 @@ export const spacing = {
 };
 
 export const typography = {
-  fontFamily: "Inter, sans-serif",
+  fontFamily: "inherit",
   fontWeight: {
     normal: 400,
     bold: 700,

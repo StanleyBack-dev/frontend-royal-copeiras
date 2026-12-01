@@ -10,7 +10,7 @@ export const viewTitles: Record<
   contracts: { title: "Contratos", subtitle: "Gerenciar contratos jurídicos" },
   signatures: {
     title: "Assinaturas",
-    subtitle: "Acompanhar solicitacoes de assinatura",
+    subtitle: "Acompanhar solicitações de assinatura",
   },
   payments: { title: "Pagamentos", subtitle: "Controle de pagamentos" },
   clients: { title: "Clientes", subtitle: "Gerenciar clientes" },
