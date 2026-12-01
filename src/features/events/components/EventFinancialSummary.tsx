@@ -34,7 +34,7 @@ function SummaryRow({
 }) {
   return (
     <div
-      className={`flex items-baseline justify-between gap-3 text-sm ${strong ? "font-semibold text-[#2c1810]" : "text-[#7a4430]"}`}
+      className={`flex items-baseline justify-between gap-3 text-sm ${strong ? "font-semibold text-fg" : "text-muted"}`}
     >
       <span className="min-w-0">{label}</span>
       <span className="shrink-0 tabular-nums">
@@ -57,9 +57,9 @@ export default function EventFinancialSummary({
       : 0;
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-[#e8d5c9] bg-white shadow-sm">
+    <section className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
       <div
-        className={`px-5 py-5 ${isPositive ? "bg-gradient-to-br from-[#2c1810] to-[#5a3322]" : "bg-gradient-to-br from-red-900 to-red-700"}`}
+        className={`px-5 py-5 ${isPositive ? "bg-gradient-to-br from-chrome to-chrome-line" : "bg-gradient-to-br from-red-900 to-red-700"}`}
       >
         <p className="text-xs font-medium uppercase tracking-wider text-white/70">
           {copy.receivable}
@@ -74,7 +74,7 @@ export default function EventFinancialSummary({
 
       <div className="space-y-4 px-5 py-4">
         <div className="space-y-2">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#a16207]">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-brand-ink">
             {copy.revenueGroup}
           </p>
           <SummaryRow
@@ -90,7 +90,7 @@ export default function EventFinancialSummary({
             value={totals.overtimeRevenue}
             sign="+"
           />
-          <div className="border-t border-dashed border-[#e8d5c9] pt-2">
+          <div className="border-t border-dashed border-border pt-2">
             <SummaryRow
               label={copy.totalRevenue}
               value={totals.totalRevenue}
@@ -114,7 +114,7 @@ export default function EventFinancialSummary({
             value={totals.extraExpenses}
             sign="-"
           />
-          <div className="border-t border-dashed border-[#e8d5c9] pt-2">
+          <div className="border-t border-dashed border-border pt-2">
             <SummaryRow
               label={copy.totalCost}
               value={totals.totalCost}
@@ -125,7 +125,7 @@ export default function EventFinancialSummary({
       </div>
 
       {footer ? (
-        <div className="border-t border-[#f1e6de] bg-[#fcf9f6] px-5 py-4">
+        <div className="border-t border-border bg-surface-muted px-5 py-4">
           {footer}
         </div>
       ) : null}

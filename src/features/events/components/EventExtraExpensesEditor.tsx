@@ -28,7 +28,7 @@ interface EventExtraExpensesEditorProps {
 const copy = eventUiCopy.detail.extraExpenses;
 
 function fieldClassName(hasError: boolean) {
-  return `h-10 rounded-lg border bg-white px-3 text-sm text-[#2c1810] outline-none transition-colors placeholder:text-[#c4a99a] focus:border-[#7a4430] disabled:opacity-60 ${hasError ? "border-red-400" : "border-[#e8d5c9]"}`;
+  return `h-10 rounded-lg border bg-white px-3 text-sm text-fg outline-none transition-colors placeholder:text-soft focus:border-brand disabled:opacity-60 ${hasError ? "border-red-400" : "border-border"}`;
 }
 
 export default function EventExtraExpensesEditor({
@@ -42,8 +42,8 @@ export default function EventExtraExpensesEditor({
   return (
     <div>
       <div className="mb-3">
-        <p className="text-sm font-semibold text-[#2c1810]">{copy.title}</p>
-        <p className="text-xs text-[#9a7563]">{copy.description}</p>
+        <p className="text-sm font-semibold text-fg">{copy.title}</p>
+        <p className="text-xs text-soft">{copy.description}</p>
       </div>
 
       {expenses.length > 0 ? (
@@ -57,7 +57,7 @@ export default function EventExtraExpensesEditor({
                 <div className="flex items-center gap-2">
                   <select
                     aria-label={copy.categoryLabel}
-                    className={`${fieldClassName(Boolean(rowErrors.category))} min-w-0 flex-1 ${expense.category ? "" : "text-[#9a7563]"}`}
+                    className={`${fieldClassName(Boolean(rowErrors.category))} min-w-0 flex-1 ${expense.category ? "" : "text-soft"}`}
                     value={expense.category}
                     onChange={(e) =>
                       onUpdate(index, {
@@ -92,7 +92,7 @@ export default function EventExtraExpensesEditor({
                     disabled={disabled}
                     title={copy.remove}
                     aria-label={copy.remove}
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-[#9a7563] transition-colors hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-soft transition-colors hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
                   >
                     <Trash2 size={16} />
                   </button>
@@ -110,7 +110,7 @@ export default function EventExtraExpensesEditor({
         type="button"
         onClick={onAdd}
         disabled={disabled}
-        className="flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-[#dcc3b2] px-3 py-2.5 text-sm font-medium text-[#7a4430] transition-colors hover:border-[#7a4430] hover:bg-[#faf6f2] disabled:opacity-50"
+        className="flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-border-strong px-3 py-2.5 text-sm font-medium text-muted transition-colors hover:border-brand hover:bg-surface-muted disabled:opacity-50"
       >
         <Plus size={16} />
         {copy.add}

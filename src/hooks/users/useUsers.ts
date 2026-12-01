@@ -29,10 +29,11 @@ export interface UseUsersResult {
   setLimit: (limit: number) => Promise<void>;
   nextPage: () => Promise<void>;
   prevPage: () => Promise<void>;
+  /** Whether it was saved (a failure is already told to the person). */
   save: (
     formData: CreateUserPayload | UpdateUserPayload,
     editing?: User | null,
-  ) => Promise<void>;
+  ) => Promise<boolean>;
   unlock: (idUsers: string) => Promise<void>;
   setUsers: React.Dispatch<React.SetStateAction<User[]>>;
 }
@@ -243,6 +244,7 @@ export function useUsers(): UseUsersResult {
           limit: pagination.limit,
           idUsers: currentRecord,
         });
+        return true;
       } catch (err) {
         const message = getHttpErrorMessage(
           err,
@@ -250,6 +252,7 @@ export function useUsers(): UseUsersResult {
         );
         setError(message);
         showError(userUiCopy.errors.saveUserFallback, message);
+        return false;
       } finally {
         setSaving(false);
       }

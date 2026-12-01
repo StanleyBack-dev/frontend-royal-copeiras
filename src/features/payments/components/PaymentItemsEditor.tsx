@@ -31,7 +31,7 @@ export default function PaymentItemsEditor({
   disableReferenceFields = false,
 }: PaymentItemsEditorProps) {
   const fieldLabelClassName =
-    "mb-1 block text-xs font-semibold uppercase tracking-wide text-[#7a4430]";
+    "mb-1 block text-xs font-semibold uppercase tracking-wide text-muted";
   const fieldControlClassName =
     "w-full rounded-lg border px-3 py-2.5 text-sm outline-none";
 
@@ -61,7 +61,7 @@ export default function PaymentItemsEditor({
         return (
           <div
             key={`payment-item-${index}`}
-            className="rounded-2xl border border-[#e8d5c9] bg-[#faf6f2] p-4"
+            className="rounded-2xl border border-border bg-surface-muted p-4"
           >
             <div className="space-y-4">
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -158,7 +158,7 @@ export default function PaymentItemsEditor({
                   {paymentUiCopy.form.sections.itemNotes}
                 </label>
                 <textarea
-                  className="w-full rounded-lg border border-[#e8d5c9] bg-white px-3 py-2.5 text-sm text-[#2c1810] outline-none"
+                  className="w-full rounded-lg border border-border bg-white px-3 py-2.5 text-sm text-fg outline-none"
                   rows={2}
                   value={item.notes}
                   onChange={(event) =>
@@ -169,8 +169,8 @@ export default function PaymentItemsEditor({
                 />
               </div>
 
-              <div className="rounded-xl border border-[#e8d5c9] bg-white p-3">
-                <p className="text-xs font-semibold uppercase tracking-wide text-[#7a4430]">
+              <div className="rounded-xl border border-border bg-white p-3">
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted">
                   Extrato de valores
                 </p>
 
@@ -200,7 +200,7 @@ export default function PaymentItemsEditor({
                     <span className={fieldLabelClassName}>
                       {paymentUiCopy.form.sections.totalItem}
                     </span>
-                    <div className="mt-1 flex min-h-[42px] items-center rounded-lg border border-[#e8d5c9] bg-[#f5ede8] px-3 py-2.5 text-sm text-[#2C1810]">
+                    <div className="mt-1 flex min-h-[42px] items-center rounded-lg border border-border bg-surface-muted px-3 py-2.5 text-sm text-fg">
                       {formatCurrency(plannedAmountNumber)}
                     </div>
                   </div>
@@ -210,14 +210,14 @@ export default function PaymentItemsEditor({
                       <span className={fieldLabelClassName}>
                         {paymentUiCopy.form.labels.debtorBalance}
                       </span>
-                      <div className="mt-1 flex min-h-[42px] items-center rounded-lg border border-[#e8d5c9] bg-[#f5ede8] px-3 py-2.5 text-sm font-medium text-[#2C1810]">
+                      <div className="mt-1 flex min-h-[42px] items-center rounded-lg border border-border bg-surface-muted px-3 py-2.5 text-sm font-medium text-fg">
                         {formatCurrency(debtorBalance)}
                       </div>
                     </div>
                   ) : null}
 
                   {partialReachedTotal ? (
-                    <div className="rounded-lg border border-[#d9a441] bg-[#fff7e6] px-3 py-2.5 text-sm font-medium text-[#8a5a00]">
+                    <div className="rounded-lg border border-warning-border bg-warning-soft px-3 py-2.5 text-sm font-medium text-warning">
                       {paymentUiCopy.form.notices.partialReachedTotal}
                     </div>
                   ) : null}

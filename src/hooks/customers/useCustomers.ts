@@ -27,10 +27,11 @@ export interface UseCustomersResult {
   setLimit: (limit: number) => Promise<void>;
   nextPage: () => Promise<void>;
   prevPage: () => Promise<void>;
+  /** Whether it was saved (a failure is already told to the person). */
   save: (
     formData: CreateCustomerPayload,
     editing?: Customer | null,
-  ) => Promise<void>;
+  ) => Promise<boolean>;
   setCustomers: React.Dispatch<React.SetStateAction<Customer[]>>;
 }
 
@@ -237,6 +238,7 @@ export function useCustomers(): UseCustomersResult {
           limit: pagination.limit,
           idCustomers: currentRecord,
         });
+        return true;
       } catch (err) {
         const message = getHttpErrorMessage(
           err,
@@ -244,6 +246,7 @@ export function useCustomers(): UseCustomersResult {
         );
         setError(message);
         showError(customerUiCopy.errors.saveCustomerFallback, message);
+        return false;
       } finally {
         setSaving(false);
       }

@@ -194,7 +194,7 @@ export default function EventDetail() {
         title={detailCopy.title}
         description={detailCopy.description}
       >
-        <div className="rounded-xl border border-[#e8d5c9] bg-[#faf6f2] p-8 text-center text-sm text-[#7a4430]">
+        <div className="rounded-xl border border-border bg-surface-muted p-8 text-center text-sm text-muted">
           Evento não encontrado.
         </div>
       </ManagementPanelTemplate>
@@ -567,7 +567,7 @@ export default function EventDetail() {
       }
       badge={
         <span
-          className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${statusColors ? `${statusColors.bg} ${statusColors.text} ${statusColors.border}` : "border-[#e8d5c9] bg-[#faf6f2] text-[#7a4430]"}`}
+          className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${statusColors ? `${statusColors.bg} ${statusColors.text} ${statusColors.border}` : "border-border bg-surface-muted text-muted"}`}
         >
           {getEventStatusLabel(event.status)}
         </span>
@@ -633,11 +633,11 @@ export default function EventDetail() {
             </div>
 
             {event.notes ? (
-              <div className="mt-4 rounded-xl bg-[#faf6f2] px-4 py-3">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#9a7563]">
+              <div className="mt-4 rounded-xl bg-surface-muted px-4 py-3">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-soft">
                   {detailCopy.fields.notes}
                 </p>
-                <p className="mt-1 whitespace-pre-line text-sm text-[#2c1810]">
+                <p className="mt-1 whitespace-pre-line text-sm text-fg">
                   {event.notes}
                 </p>
               </div>
@@ -678,7 +678,7 @@ export default function EventDetail() {
                     : detailCopy.summary.save}
                 </Button>
                 <p
-                  className={`text-center text-xs ${hasPendingChanges ? "text-amber-700" : "text-[#9a7563]"}`}
+                  className={`text-center text-xs ${hasPendingChanges ? "text-amber-700" : "text-soft"}`}
                 >
                   {hasPendingChanges
                     ? detailCopy.summary.pendingChanges
@@ -738,7 +738,7 @@ export default function EventDetail() {
               />
             </div>
 
-            <div className="my-5 h-px bg-[#f1e6de]" />
+            <div className="my-5 h-px bg-surface-sunken" />
 
             <EventExtraExpensesEditor
               expenses={extraExpenseDrafts}
@@ -775,19 +775,17 @@ export default function EventDetail() {
                 />
               </div>
             ) : draftAssignments.length === 0 ? (
-              <p className="text-sm text-[#7a4430]">
-                {detailCopy.noAssignments}
-              </p>
+              <p className="text-sm text-muted">{detailCopy.noAssignments}</p>
             ) : isMultiDayEvent ? (
               <div className="flex flex-col gap-6">
                 {assignmentsByDay.map((dayAssignments, dayIndex) =>
                   dayAssignments.length > 0 ? (
                     <div key={dayIndex}>
                       <div className="mb-3 flex items-center gap-3">
-                        <p className="text-xs font-semibold uppercase tracking-wider text-[#a16207]">
+                        <p className="text-xs font-semibold uppercase tracking-wider text-brand-ink">
                           {dayLabel(dayIndex)}
                         </p>
-                        <div className="h-px flex-1 bg-[#f1e6de]" />
+                        <div className="h-px flex-1 bg-surface-sunken" />
                       </div>
                       <div className="flex flex-col gap-3">
                         {dayAssignments.map(renderAssignment)}
@@ -821,12 +819,10 @@ export default function EventDetail() {
 function Fact({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
-      <dt className="text-[11px] font-semibold uppercase tracking-wider text-[#9a7563]">
+      <dt className="text-[11px] font-semibold uppercase tracking-wider text-soft">
         {label}
       </dt>
-      <dd className="mt-1 truncate text-sm font-medium text-[#2c1810]">
-        {value}
-      </dd>
+      <dd className="mt-1 truncate text-sm font-medium text-fg">{value}</dd>
     </div>
   );
 }
@@ -849,19 +845,17 @@ function EventDayCard({
   durationHours?: number;
 }) {
   return (
-    <div className="rounded-xl border border-[#efe2d8] bg-[#fcf9f6] p-4">
+    <div className="rounded-xl border border-border bg-surface-muted p-4">
       <div className="flex items-start gap-2">
-        <CalendarDays size={16} className="mt-0.5 shrink-0 text-[#a16207]" />
+        <CalendarDays size={16} className="mt-0.5 shrink-0 text-brand-ink" />
         <div className="min-w-0">
-          <p className="text-sm font-semibold capitalize text-[#2c1810]">
-            {title}
-          </p>
+          <p className="text-sm font-semibold capitalize text-fg">{title}</p>
           {subtitle ? (
-            <p className="text-xs capitalize text-[#9a7563]">{subtitle}</p>
+            <p className="text-xs capitalize text-soft">{subtitle}</p>
           ) : null}
         </div>
       </div>
-      <div className="mt-3 grid grid-cols-2 gap-2 text-sm text-[#5a3322]">
+      <div className="mt-3 grid grid-cols-2 gap-2 text-sm text-muted">
         <DayDetail icon={<Clock size={14} />}>
           {arrival || "-"} às {departure || "-"}
         </DayDetail>
@@ -886,7 +880,7 @@ function DayDetail({
 }) {
   return (
     <div className="flex min-w-0 items-center gap-1.5">
-      <span className="shrink-0 text-[#b08d7a]">{icon}</span>
+      <span className="shrink-0 text-soft">{icon}</span>
       <span className="truncate">{children}</span>
     </div>
   );

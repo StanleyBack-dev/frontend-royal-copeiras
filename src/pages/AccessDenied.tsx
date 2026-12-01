@@ -15,24 +15,24 @@ export default function AccessDenied() {
 
   return (
     <div className="mx-auto w-full max-w-3xl py-10">
-      <section className="rounded-2xl border border-[#e8d5c9] bg-white p-6 shadow-sm sm:p-8">
-        <div className="mb-4 inline-flex rounded-xl bg-[#fef3f2] p-3 text-[#b42318]">
+      <section className="rounded-2xl border border-border bg-white p-6 shadow-sm sm:p-8">
+        <div className="mb-4 inline-flex rounded-xl bg-danger-soft p-3 text-danger">
           <ShieldAlert size={24} />
         </div>
 
-        <h1 className="text-2xl font-semibold text-[#2C1810]">Acesso negado</h1>
-        <p className="mt-3 text-sm leading-relaxed text-[#7a4430]">
+        <h1 className="text-2xl font-semibold text-fg">Acesso negado</h1>
+        <p className="mt-3 text-sm leading-relaxed text-muted">
           {state.reasonCode === "PAGE_PERMISSION"
             ? `Você não possui permissão para acessar ${deniedViewLabel}.`
             : "Seu acesso a esta área foi bloqueado."}
         </p>
 
-        <p className="mt-2 text-sm leading-relaxed text-[#7a4430]">
+        <p className="mt-2 text-sm leading-relaxed text-muted">
           {deniedReasonMessage}
         </p>
 
         {state.deniedPathname ? (
-          <p className="mt-3 rounded-lg bg-[#faf6f2] px-3 py-2 text-xs text-[#7a4430]">
+          <p className="mt-3 rounded-lg bg-surface-muted px-3 py-2 text-xs text-muted">
             Caminho solicitado: {state.deniedPathname}
           </p>
         ) : null}
@@ -40,14 +40,14 @@ export default function AccessDenied() {
         <div className="mt-6 flex flex-wrap gap-3">
           <Link
             to={routePaths.dashboard}
-            className="inline-flex items-center rounded-xl bg-[#C9A227] px-4 py-2 text-sm font-semibold text-[#2C1810] transition hover:brightness-95"
+            className="inline-flex items-center rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-fg transition hover:brightness-95"
           >
             Ir para o painel
           </Link>
 
           <Link
             to={utilityRoutePaths.accessDenied}
-            className="inline-flex items-center rounded-xl border border-[#d7c3b6] px-4 py-2 text-sm font-semibold text-[#7a4430] transition hover:bg-[#faf6f2]"
+            className="inline-flex items-center rounded-xl border border-border-strong px-4 py-2 text-sm font-semibold text-muted transition hover:bg-surface-muted"
             replace
           >
             Atualizar

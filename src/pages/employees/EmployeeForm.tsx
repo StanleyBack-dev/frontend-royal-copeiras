@@ -1,7 +1,7 @@
 import { fetchAllPages } from "@/api/shared/fetch-all-pages";
 import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
-import EmployeeFormTemplate from "@/components/templates/employees/EmployeeFormTemplate";
+import RecordFormTemplate from "@/components/templates/form/RecordFormTemplate";
 import LoadingOverlay from "@/components/molecules/LoadingOverlay";
 import {
   employeeUiCopy,
@@ -12,6 +12,7 @@ import {
 import { useEmployeesContext } from "@/features/employees/context/useEmployeesContext";
 import { fetchPositions } from "@/features/positions/services/position.service";
 import type { Position } from "@/api/positions/schema";
+import { employeeRoutePaths } from "@/router/navigation/paths";
 import { useToast } from "@/shared/toast/useToast";
 
 export default function EmployeeForm({ mode }: { mode: "create" | "edit" }) {
@@ -72,8 +73,9 @@ export default function EmployeeForm({ mode }: { mode: "create" | "edit" }) {
       return;
     }
 
-    await save(result.payload, editing);
-    navigate("/funcionarios");
+    if (!(await save(result.payload, editing))) return;
+
+    navigate(employeeRoutePaths.list);
   }
 
   return (
@@ -82,7 +84,7 @@ export default function EmployeeForm({ mode }: { mode: "create" | "edit" }) {
         open={mode === "edit" && !editing && loadingEmployee}
         label="Carregando funcionário..."
       />
-      <EmployeeFormTemplate<EmployeeFormValues>
+      <RecordFormTemplate<EmployeeFormValues>
         title={
           mode === "edit"
             ? employeeUiCopy.form.editTitle
@@ -97,7 +99,7 @@ export default function EmployeeForm({ mode }: { mode: "create" | "edit" }) {
         onSubmit={handleSave}
         errors={errors}
         saving={saving}
-        onCancel={() => navigate("/funcionarios")}
+        onCancel={() => navigate(employeeRoutePaths.list)}
       />
     </>
   );

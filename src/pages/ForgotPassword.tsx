@@ -199,7 +199,7 @@ export default function ForgotPassword() {
 
               <button
                 type="button"
-                className="text-sm font-medium text-[#7a4430] hover:opacity-80 transition-opacity"
+                className="text-sm font-medium text-muted hover:opacity-80 transition-opacity"
                 onClick={() => {
                   setCode("");
                   setCodeError(undefined);
@@ -215,7 +215,7 @@ export default function ForgotPassword() {
         <div className="mt-6 text-center">
           <button
             type="button"
-            className="text-sm font-medium text-[#7a4430] hover:opacity-80 transition-opacity"
+            className="text-sm font-medium text-muted hover:opacity-80 transition-opacity"
             onClick={() => navigate(authRoutePaths.login)}
           >
             Voltar para o login

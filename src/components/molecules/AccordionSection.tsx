@@ -1,5 +1,6 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
+import { Card, cn } from "@/design-system";
 
 interface AccordionSectionProps {
   title: string;
@@ -20,51 +21,59 @@ export default function AccordionSection({
   onToggle,
   hasError = false,
   children,
-  className = "",
+  className,
 }: AccordionSectionProps) {
+  const panelId = useId();
+
   return (
-    <div
-      className={`overflow-hidden rounded-2xl border border-[#e8d5c9] bg-[#faf6f2] ${className}`}
-    >
+    <Card className={className}>
       <button
         type="button"
         onClick={onToggle}
         aria-expanded={isOpen}
-        className="flex w-full items-start justify-between gap-3 px-4 py-4 text-left sm:px-5"
+        aria-controls={panelId}
+        className="flex w-full items-center gap-3 px-4 py-4 text-left sm:px-5"
       >
-        <div className="flex items-start gap-3">
-          {stepNumber ? (
-            <span
-              className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                hasError
-                  ? "bg-red-100 text-red-700"
-                  : "bg-[#e8d5c9] text-[#7a4430]"
-              }`}
-            >
-              {stepNumber}
+        {stepNumber ? (
+          <span
+            className={cn(
+              "grid size-8 shrink-0 place-items-center rounded-full text-sm font-bold",
+              hasError
+                ? "bg-danger text-white"
+                : isOpen
+                  ? "bg-brand text-brand-fg"
+                  : "bg-surface-sunken text-muted",
+            )}
+          >
+            {stepNumber}
+          </span>
+        ) : null}
+        <span className="min-w-0 flex-1">
+          <span className="block text-[15px] font-semibold text-fg">
+            {title}
+          </span>
+          {description ? (
+            <span className="mt-0.5 block text-[13px] leading-5 text-muted">
+              {description}
             </span>
           ) : null}
-          <div>
-            <h3 className="text-sm font-semibold uppercase tracking-wide text-[#7a4430]">
-              {title}
-            </h3>
-            {description ? (
-              <p className="mt-1 text-sm text-[#7a4430]">{description}</p>
-            ) : null}
-          </div>
-        </div>
+        </span>
         <ChevronDown
-          size={20}
-          className={`mt-0.5 shrink-0 text-[#7a4430] transition-transform ${
-            isOpen ? "rotate-180" : ""
-          }`}
+          aria-hidden
+          className={cn(
+            "size-5 shrink-0 text-soft transition-transform",
+            isOpen && "rotate-180",
+          )}
         />
       </button>
       {isOpen ? (
-        <div className="border-t border-[#eadfd6] bg-white/40 px-4 py-4 sm:px-5">
+        <div
+          id={panelId}
+          className="border-t border-border px-4 py-4 sm:px-5 sm:py-5"
+        >
           {children}
         </div>
       ) : null}
-    </div>
+    </Card>
   );
 }

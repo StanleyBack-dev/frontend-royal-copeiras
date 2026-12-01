@@ -86,10 +86,10 @@ export default function BudgetItemsEditor({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="text-sm font-semibold uppercase tracking-wide text-[#7a4430]">
+          <h3 className="text-sm font-semibold uppercase tracking-wide text-muted">
             {title ?? budgetUiCopy.form.labels.items}
           </h3>
-          <p className="mt-1 text-sm text-[#7a4430]">
+          <p className="mt-1 text-sm text-muted">
             {description ??
               "Estruture o escopo comercial em linhas independentes. Cargos são mão de obra; materiais são itens de consumo (papel higiênico, toalha…)."}
           </p>
@@ -99,7 +99,6 @@ export default function BudgetItemsEditor({
             type="button"
             size="sm"
             variant="secondary"
-            style={{ background: "#f0e0bb", color: "#6b4a2b" }}
             onClick={onAddItem}
             disabled={
               disabled || allTypesSelected || selectablePositions.length === 0
@@ -119,7 +118,6 @@ export default function BudgetItemsEditor({
               type="button"
               size="sm"
               variant="secondary"
-              style={{ background: "#e7dcf3", color: "#4b3a66" }}
               onClick={onAddSupplyItem}
               disabled={disabled || selectableSupplies.length === 0}
               title={
@@ -156,14 +154,14 @@ export default function BudgetItemsEditor({
           return (
             <div
               key={item.id || `budget-supply-${index}`}
-              className="rounded-2xl border border-[#e8d5c9] bg-[#f7f2fb] p-4"
+              className="rounded-2xl border border-border bg-[#f7f2fb] p-4"
             >
               <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#6b3fa0]">
                 Material / Insumo
               </div>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
                 <div className="md:col-span-5">
-                  <label className="text-xs font-semibold uppercase tracking-wide mb-1 block text-[#7a4430]">
+                  <label className="text-xs font-semibold uppercase tracking-wide mb-1 block text-muted">
                     Material *
                   </label>
                   <select
@@ -199,7 +197,7 @@ export default function BudgetItemsEditor({
                     ))}
                   </select>
                   {selectableSupplies.length === 0 && (
-                    <p className="mt-1 text-xs text-[#a15b3d]">
+                    <p className="mt-1 text-xs text-brand-ink">
                       Nenhum material ativo cadastrado no módulo de materiais.
                     </p>
                   )}
@@ -241,14 +239,14 @@ export default function BudgetItemsEditor({
                   disabled={disabled}
                 />
                 <div className="md:col-span-3 flex flex-col justify-end">
-                  <span className="mb-1 text-xs font-semibold uppercase tracking-wide text-[#7a4430]">
+                  <span className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">
                     Total do item
                   </span>
-                  <div className="rounded-lg border border-[#e8d5c9] bg-white px-3 py-2.5 text-sm text-[#2c1810]">
+                  <div className="rounded-lg border border-border bg-white px-3 py-2.5 text-sm text-fg">
                     {formatCurrency(total)}
                   </div>
                 </div>
-                <p className="md:col-span-12 text-xs text-[#7a4430]">
+                <p className="md:col-span-12 text-xs text-muted">
                   O valor unitário vem do cadastro do material, mas pode ser
                   ajustado neste orçamento sem alterar o valor de referência do
                   material.
@@ -295,11 +293,11 @@ export default function BudgetItemsEditor({
         return (
           <div
             key={item.id || `budget-item-${index}`}
-            className="rounded-2xl border border-[#e8d5c9] bg-[#faf6f2] p-4"
+            className="rounded-2xl border border-border bg-surface-muted p-4"
           >
             <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
               <div className="md:col-span-5">
-                <label className="text-xs font-semibold uppercase tracking-wide mb-1 block text-[#7a4430]">
+                <label className="text-xs font-semibold uppercase tracking-wide mb-1 block text-muted">
                   Tipo de serviço *
                 </label>
                 <select
@@ -390,7 +388,7 @@ export default function BudgetItemsEditor({
                       return (
                         <label
                           key={opt}
-                          className="flex items-center gap-1.5 cursor-pointer text-sm text-[#2c1810]"
+                          className="flex items-center gap-1.5 cursor-pointer text-sm text-fg"
                           style={{
                             opacity: isDisabled ? 0.4 : 1,
                             pointerEvents: isDisabled ? "none" : "auto",
@@ -466,18 +464,18 @@ export default function BudgetItemsEditor({
                 disabled={disabled}
               />
               <div className="md:col-span-2 flex flex-col justify-end">
-                <span className="mb-1 text-xs font-semibold uppercase tracking-wide text-[#7a4430]">
+                <span className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">
                   Total do item
                 </span>
-                <div className="rounded-lg border border-[#e8d5c9] bg-white px-3 py-2.5 text-sm text-[#2c1810]">
+                <div className="rounded-lg border border-border bg-white px-3 py-2.5 text-sm text-fg">
                   {formatCurrency(total)}
                 </div>
               </div>
               <div className="md:col-span-12">
-                <label className="text-xs font-semibold uppercase tracking-wide mb-1 block text-[#7a4430]">
+                <label className="text-xs font-semibold uppercase tracking-wide mb-1 block text-muted">
                   Descrição (gerada automaticamente)
                 </label>
-                <div className="rounded-lg border border-[#e8d5c9] bg-white px-3 py-2.5 text-sm text-[#2c1810] whitespace-pre-line min-h-[92px]">
+                <div className="rounded-lg border border-border bg-white px-3 py-2.5 text-sm text-fg whitespace-pre-line min-h-[92px]">
                   {buildDescriptionPreview(item)}
                 </div>
               </div>

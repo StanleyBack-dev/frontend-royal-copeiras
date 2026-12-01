@@ -1,5 +1,5 @@
 import { useNavigate, useParams } from "react-router-dom";
-import SupplyFormTemplate from "@/components/templates/supplies/SupplyFormTemplate";
+import RecordFormTemplate from "@/components/templates/form/RecordFormTemplate";
 import LoadingOverlay from "@/components/molecules/LoadingOverlay";
 import {
   getSupplyFormFields,
@@ -34,7 +34,8 @@ export default function SupplyForm({ mode }: { mode: "create" | "edit" }) {
       return;
     }
 
-    await save(result.payload, editing);
+    if (!(await save(result.payload, editing))) return;
+
     navigate(supplyRoutePaths.list);
   }
 
@@ -44,7 +45,7 @@ export default function SupplyForm({ mode }: { mode: "create" | "edit" }) {
         open={mode === "edit" && !editing && loadingSupply}
         label="Carregando material..."
       />
-      <SupplyFormTemplate<SupplyFormValues>
+      <RecordFormTemplate<SupplyFormValues>
         title={
           mode === "edit"
             ? supplyUiCopy.form.editTitle

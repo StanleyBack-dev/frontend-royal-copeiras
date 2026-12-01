@@ -27,10 +27,11 @@ export interface UseSuppliesResult {
   setLimit: (limit: number) => Promise<void>;
   nextPage: () => Promise<void>;
   prevPage: () => Promise<void>;
+  /** Whether it was saved (a failure is already told to the person). */
   save: (
     formData: CreateSupplyPayload,
     editing?: Supply | null,
-  ) => Promise<void>;
+  ) => Promise<boolean>;
   setSupplies: React.Dispatch<React.SetStateAction<Supply[]>>;
 }
 
@@ -238,6 +239,7 @@ export function useSupplies(): UseSuppliesResult {
           limit: pagination.limit,
           idSupplies: currentRecord,
         });
+        return true;
       } catch (err) {
         const message = getHttpErrorMessage(
           err,
@@ -245,6 +247,7 @@ export function useSupplies(): UseSuppliesResult {
         );
         setError(message);
         showError(supplyUiCopy.errors.saveSupplyFallback, message);
+        return false;
       } finally {
         setSaving(false);
       }
