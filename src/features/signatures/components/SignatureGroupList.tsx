@@ -31,7 +31,7 @@ function DetailRow({ label, value }: { label: string; value: ReactNode }) {
       <dt className="shrink-0 text-[11px] font-medium uppercase tracking-wide text-soft">
         {label}
       </dt>
-      <dd className="min-w-0 flex-1 break-words text-right text-sm text-fg">
+      <dd className="min-w-0 flex-1 text-right text-sm text-fg [overflow-wrap:anywhere]">
         {value}
       </dd>
     </div>
@@ -65,9 +65,9 @@ function CopyLinkButton({ url }: { url: string }) {
 
 function SignerCard({ signer }: { signer: SignatureItem }) {
   return (
-    <div className="rounded-md bg-surface-muted p-3">
-      <div className="mb-1 flex items-center justify-between gap-2">
-        <span className="min-w-0 truncate text-sm font-semibold text-fg">
+    <div className="min-w-0 rounded-md bg-surface-muted p-3">
+      <div className="mb-1 flex flex-wrap items-start justify-between gap-x-3 gap-y-1.5">
+        <span className="min-w-0 text-sm font-semibold text-fg [overflow-wrap:anywhere]">
           {signer.signedByName || signer.signedByEmail || "Signatário"}
         </span>
         <Badge tone={signatureStatusTone(signer.signatureStatus)}>
@@ -102,37 +102,37 @@ function ContractGroupRow({ group }: { group: SignatureContractGroup }) {
 
   return (
     <li className="overflow-hidden rounded-lg border border-border bg-surface shadow-card">
-      <div className="flex items-center gap-2 pr-3">
-        <button
-          type="button"
-          onClick={() => setOpen((current) => !current)}
-          aria-expanded={open}
-          className="flex min-h-16 min-w-0 flex-1 items-center gap-2 py-3 pl-3 text-left"
-        >
-          <ChevronRight
-            aria-hidden
-            className={cn(
-              "size-5 shrink-0 text-brand transition-transform",
-              open && "rotate-90",
-            )}
-          />
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-[15px] font-semibold text-fg">
+      <button
+        type="button"
+        onClick={() => setOpen((current) => !current)}
+        aria-expanded={open}
+        className="flex min-h-16 w-full items-start gap-2 px-3 py-3 text-left sm:items-center"
+      >
+        <ChevronRight
+          aria-hidden
+          className={cn(
+            "size-5 shrink-0 text-brand transition-transform",
+            open && "rotate-90",
+          )}
+        />
+        <span className="flex min-w-0 flex-1 flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+          <span className="min-w-0 max-w-full">
+            <span className="block text-[15px] font-semibold text-fg [overflow-wrap:anywhere]">
               {group.clientName || group.contractNumber}
             </span>
-            <span className="mt-0.5 block truncate text-[13px] text-muted">
+            <span className="mt-0.5 block text-[13px] text-muted [overflow-wrap:anywhere]">
               {group.contractNumber} · {signedCount}/{group.signers.length}{" "}
               {group.signers.length === 1 ? "assinado" : "assinados"}
             </span>
           </span>
-        </button>
-        <Badge tone={getContractStatusTone(group.contractStatus)}>
-          {getContractStatusLabel(group.contractStatus)}
-        </Badge>
-      </div>
+          <Badge tone={getContractStatusTone(group.contractStatus)}>
+            {getContractStatusLabel(group.contractStatus)}
+          </Badge>
+        </span>
+      </button>
 
       {open ? (
-        <div className="grid gap-2 border-t border-border p-2.5 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2 border-t border-border p-2.5 lg:grid-cols-2">
           {group.signers.map((signer) => (
             <SignerCard key={signer.idSignatures} signer={signer} />
           ))}
