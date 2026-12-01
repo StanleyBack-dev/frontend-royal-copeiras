@@ -46,3 +46,23 @@ export function getContractStatusTone(status: string): StatusBadgeTone {
   const resolved = normalizeContractStatus(status);
   return CONTRACT_STATUS_DISPLAY[resolved]?.tone || "neutral";
 }
+
+/**
+ * The status filter of the list, with the names the list shows: each option
+ * stands for every status under its name.
+ */
+export const contractStatusFilterOptions = Object.entries(
+  CONTRACT_STATUS_DISPLAY,
+).reduce<{ value: string; label: string }[]>((options, [status, display]) => {
+  const existing = options.find((option) => option.label === display.label);
+
+  if (!existing) {
+    return [...options, { value: status, label: display.label }];
+  }
+
+  existing.value += `,${status}`;
+  return options;
+}, []);
+
+/** Not signed yet, nor closed: what the list shows by default. */
+export const PENDING_CONTRACT_STATUSES = "draft,generated,pending_signature";

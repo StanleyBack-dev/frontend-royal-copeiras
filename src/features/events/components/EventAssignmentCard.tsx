@@ -1,6 +1,7 @@
 import { UserPlus } from "lucide-react";
 import Input from "@/components/atoms/Input";
 import Select from "@/components/atoms/Select";
+import { Badge, cn, labelClasses } from "@/design-system";
 import type { Employee } from "@/api/employees/schema";
 import type { EventAssignment } from "@/api/events/schema";
 import { parseCurrencyInput } from "@/features/budgets/model/formatters";
@@ -67,29 +68,28 @@ export default function EventAssignmentCard({
   });
 
   return (
-    <div className="rounded-xl border border-[#efe2d8] bg-white p-3 transition-colors hover:border-[#dcc3b2] sm:p-4">
+    <div className="rounded-lg border border-border bg-surface p-3.5 sm:p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
         <div className="flex min-w-0 items-center gap-2">
           <span
-            className={`h-2 w-2 shrink-0 rounded-full ${selectedEmployee ? "bg-emerald-500" : "bg-amber-400"}`}
+            className={cn(
+              "size-2 shrink-0 rounded-full",
+              selectedEmployee ? "bg-success" : "bg-brand",
+            )}
             aria-hidden
           />
-          <p className="truncate text-sm font-semibold text-[#2c1810]">
-            {label}
-          </p>
+          <p className="break-words text-sm font-semibold text-fg">{label}</p>
         </div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-          <span className="whitespace-nowrap text-[#9a7563]">
+          <span className="whitespace-nowrap text-muted">
             {copy.charged}{" "}
-            <span className="font-semibold text-[#2c1810]">
+            <span className="font-semibold text-fg">
               {formatCurrencyBRL(chargedAmount)}
             </span>
           </span>
-          <span
-            className={`whitespace-nowrap rounded-full px-2 py-0.5 font-semibold ${margin >= 0 ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700"}`}
-          >
+          <Badge tone={margin >= 0 ? "success" : "danger"}>
             {copy.margin} {formatCurrencyBRL(margin)}
-          </span>
+          </Badge>
         </div>
       </div>
 
@@ -98,7 +98,7 @@ export default function EventAssignmentCard({
           <div className="mb-1 flex items-center justify-between gap-2">
             <label
               htmlFor={`employee-${assignment.idEventAssignments}`}
-              className="text-xs font-semibold uppercase tracking-wide text-[#7a4430]"
+              className={cn(labelClasses, "!mb-0")}
             >
               {copy.employee}
             </label>
@@ -107,9 +107,9 @@ export default function EventAssignmentCard({
                 type="button"
                 onClick={onCreateEmployee}
                 disabled={disabled}
-                className="flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-semibold text-[#a16207] transition-colors hover:bg-amber-50 disabled:opacity-50"
+                className="flex min-h-9 items-center gap-1 rounded-md px-2 text-xs font-semibold text-brand-ink transition-colors hover:bg-brand-soft disabled:opacity-50"
               >
-                <UserPlus size={13} />
+                <UserPlus aria-hidden size={14} />
                 {copy.createEmployee}
               </button>
             ) : null}
@@ -151,7 +151,7 @@ export default function EventAssignmentCard({
             disabled={disabled}
           />
           {overtimeMinutes > 0 && !errors?.overtimePayment ? (
-            <p className="mt-1 text-xs text-[#9a7563]">
+            <p className="mt-1 text-xs text-muted">
               {copy.overtimeTotal} {formatCurrencyBRL(overtimePaymentTotal)}
             </p>
           ) : null}

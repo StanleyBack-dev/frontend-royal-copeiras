@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { positionRoutePaths } from "../../router/navigation/paths";
-import type {
-  ListQueryParams,
-  PaginationMeta,
-} from "../../api/shared/contracts";
+import type { PaginationMeta } from "../../api/shared/contracts";
+import type { PositionListQueryParams } from "../../api/positions/methods/get";
+import { RECORD_FILTER_PARAM } from "../list/useRecordFilter";
 import { getHttpErrorMessage } from "../../api/shared/http-error";
 import {
   type CreatePositionPayload,
@@ -23,15 +22,16 @@ export interface UsePositionsResult {
   saving: boolean;
   error: string | null;
   pagination: PaginationMeta;
-  load: (params?: ListQueryParams) => Promise<void>;
+  load: (params?: PositionListQueryParams) => Promise<void>;
   setPage: (page: number) => Promise<void>;
   setLimit: (limit: number) => Promise<void>;
   nextPage: () => Promise<void>;
   prevPage: () => Promise<void>;
+  /** Whether it was saved (a failure is already told to the person). */
   save: (
     formData: CreatePositionPayload,
     editing?: Position | null,
-  ) => Promise<void>;
+  ) => Promise<boolean>;
   setPositions: React.Dispatch<React.SetStateAction<Position[]>>;
 }
 
@@ -72,6 +72,7 @@ export function usePositions(): UsePositionsResult {
   const [pagination, setPagination] =
     useState<PaginationMeta>(EMPTY_PAGINATION);
   const paginationRef = useRef<PaginationMeta>(EMPTY_PAGINATION);
+  const latestRequestRef = useRef(0);
   const prefetchInFlightRef = useRef<Set<string>>(new Set());
   const { showError, showSuccess } = useToast();
 
@@ -80,7 +81,8 @@ export function usePositions(): UsePositionsResult {
   }, [pagination]);
 
   const load = useCallback(
-    async (params: ListQueryParams = {}) => {
+    async (params: PositionListQueryParams = {}) => {
+      const request = ++latestRequestRef.current;
       setLoading(true);
       setError(null);
 
@@ -91,10 +93,13 @@ export function usePositions(): UsePositionsResult {
         const data = await fetchPositions({
           page: requestedPage,
           limit: requestedLimit,
+          idPositions: params.idPositions,
         });
+        if (request !== latestRequestRef.current) return;
         setPositions(data.items);
         setPagination(data.pagination);
       } catch (err) {
+        if (request !== latestRequestRef.current) return;
         const message = getHttpErrorMessage(
           err,
           positionUiCopy.errors.loadPositionsFallback,
@@ -102,7 +107,7 @@ export function usePositions(): UsePositionsResult {
         setError(message);
         showError(positionUiCopy.errors.loadPositionsFallback, message);
       } finally {
-        setLoading(false);
+        if (request === latestRequestRef.current) setLoading(false);
       }
     },
     [showError],
@@ -110,6 +115,7 @@ export function usePositions(): UsePositionsResult {
 
   const currentPage = toPositiveInt(searchParams.get("page"), 1);
   const currentLimit = toPositiveInt(searchParams.get("limit"), DEFAULT_LIMIT);
+  const currentRecord = searchParams.get(RECORD_FILTER_PARAM) || undefined;
 
   useEffect(() => {
     if (!isListRoute && hasFetchedRef.current) {
@@ -117,8 +123,12 @@ export function usePositions(): UsePositionsResult {
     }
 
     hasFetchedRef.current = true;
-    void load({ page: currentPage, limit: currentLimit });
-  }, [isListRoute, currentPage, currentLimit, load]);
+    void load({
+      page: currentPage,
+      limit: currentLimit,
+      idPositions: currentRecord,
+    });
+  }, [isListRoute, currentPage, currentLimit, currentRecord, load]);
 
   useEffect(() => {
     if (!pagination.hasNextPage) {
@@ -140,6 +150,7 @@ export function usePositions(): UsePositionsResult {
     void fetchPositions({
       page: nextPageNumber,
       limit: pagination.limit,
+      idPositions: currentRecord,
     })
       .catch(() => {
         // Prefetch is best-effort and must not impact visible flow.
@@ -154,7 +165,12 @@ export function usePositions(): UsePositionsResult {
       isActive = false;
       inFlightPrefetches.delete(key);
     };
-  }, [pagination.currentPage, pagination.hasNextPage, pagination.limit]);
+  }, [
+    currentRecord,
+    pagination.currentPage,
+    pagination.hasNextPage,
+    pagination.limit,
+  ]);
 
   useEffect(() => {
     const inFlightPrefetches = prefetchInFlightRef.current;
@@ -218,7 +234,12 @@ export function usePositions(): UsePositionsResult {
             ? positionUiCopy.success.updatePosition
             : positionUiCopy.success.createPosition,
         );
-        await load({ page: pagination.currentPage, limit: pagination.limit });
+        await load({
+          page: pagination.currentPage,
+          limit: pagination.limit,
+          idPositions: currentRecord,
+        });
+        return true;
       } catch (err) {
         const message = getHttpErrorMessage(
           err,
@@ -226,11 +247,19 @@ export function usePositions(): UsePositionsResult {
         );
         setError(message);
         showError(positionUiCopy.errors.savePositionFallback, message);
+        return false;
       } finally {
         setSaving(false);
       }
     },
-    [load, showError, showSuccess, pagination.currentPage, pagination.limit],
+    [
+      currentRecord,
+      load,
+      showError,
+      showSuccess,
+      pagination.currentPage,
+      pagination.limit,
+    ],
   );
 
   return {

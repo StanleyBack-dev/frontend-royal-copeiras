@@ -6,7 +6,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import ToastViewport from "../../components/feedback/ToastViewport";
+import { ToastViewport } from "../../design-system";
 import {
   ToastContext,
   type ShowToastInput,

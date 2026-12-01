@@ -21,9 +21,11 @@
     "prepr": "prettier --check . && npm run lint:check && npm run typecheck && npm run build && npm run bff:check"
   },
   "dependencies": {
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
     "@supabase/supabase-js": "^2.57.4",
     "@types/axios": "^0.9.36",
     "axios": "^1.15.0",
+    "clsx": "^2.1.1",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.19.2",

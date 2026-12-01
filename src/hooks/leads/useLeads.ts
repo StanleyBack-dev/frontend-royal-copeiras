@@ -15,8 +15,7 @@ import { useToast } from "../../shared/toast/useToast";
 
 interface LeadFilters {
   status: string;
-  startDate: string;
-  endDate: string;
+  idLeads: string;
 }
 
 export interface UseLeadsResult {
@@ -34,7 +33,11 @@ export interface UseLeadsResult {
   clearFilters: () => Promise<void>;
   nextPage: () => Promise<void>;
   prevPage: () => Promise<void>;
-  save: (formData: CreateLeadPayload, editing?: Lead | null) => Promise<void>;
+  /** Whether it was saved (a failure is already told to the person). */
+  save: (
+    formData: CreateLeadPayload,
+    editing?: Lead | null,
+  ) => Promise<boolean>;
   setLeads: React.Dispatch<React.SetStateAction<Lead[]>>;
 }
 
@@ -60,8 +63,7 @@ function toPositiveInt(value: string | null, fallback: number) {
 function readFilters(searchParams: URLSearchParams): LeadFilters {
   return {
     status: searchParams.get("status") || "",
-    startDate: searchParams.get("startDate") || "",
-    endDate: searchParams.get("endDate") || "",
+    idLeads: searchParams.get("idLeads") || "",
   };
 }
 
@@ -97,6 +99,7 @@ export function useLeads(): UseLeadsResult {
   const [pagination, setPagination] =
     useState<PaginationMeta>(EMPTY_PAGINATION);
   const paginationRef = useRef<PaginationMeta>(EMPTY_PAGINATION);
+  const latestRequestRef = useRef(0);
   const prefetchInFlightRef = useRef<Set<string>>(new Set());
   const leadsRef = useRef<Lead[]>([]);
   const ensureInFlightRef = useRef<Set<string>>(new Set());
@@ -112,6 +115,7 @@ export function useLeads(): UseLeadsResult {
 
   const load = useCallback(
     async (params: LeadListQueryParams = {}) => {
+      const request = ++latestRequestRef.current;
       setLoading(true);
       setError(null);
 
@@ -123,12 +127,13 @@ export function useLeads(): UseLeadsResult {
           page: requestedPage,
           limit: requestedLimit,
           status: params.status,
-          startDate: params.startDate,
-          endDate: params.endDate,
+          idLeads: params.idLeads,
         });
+        if (request !== latestRequestRef.current) return;
         setLeads(data.items);
         setPagination(data.pagination);
       } catch (err) {
+        if (request !== latestRequestRef.current) return;
         const message = getHttpErrorMessage(
           err,
           leadUiCopy.errors.loadLeadsFallback,
@@ -136,7 +141,7 @@ export function useLeads(): UseLeadsResult {
         setError(message);
         showError(leadUiCopy.errors.loadLeadsFallback, message);
       } finally {
-        setLoading(false);
+        if (request === latestRequestRef.current) setLoading(false);
       }
     },
     [showError],
@@ -286,8 +291,7 @@ export function useLeads(): UseLeadsResult {
         next.set("page", "1");
         next.set("limit", String(currentLimit));
         applyOptionalSearchParam(next, "status", merged.status);
-        applyOptionalSearchParam(next, "startDate", merged.startDate);
-        applyOptionalSearchParam(next, "endDate", merged.endDate);
+        applyOptionalSearchParam(next, "idLeads", merged.idLeads);
         return next;
       });
     },
@@ -295,7 +299,7 @@ export function useLeads(): UseLeadsResult {
   );
 
   const clearFilters = useCallback(async () => {
-    await setFilters({ status: "", startDate: "", endDate: "" });
+    await setFilters({ status: "", idLeads: "" });
   }, [setFilters]);
 
   const nextPage = useCallback(async () => {
@@ -331,6 +335,7 @@ export function useLeads(): UseLeadsResult {
           limit: pagination.limit,
           ...filters,
         });
+        return true;
       } catch (err) {
         const message = getHttpErrorMessage(
           err,
@@ -338,6 +343,7 @@ export function useLeads(): UseLeadsResult {
         );
         setError(message);
         showError(leadUiCopy.errors.saveLeadFallback, message);
+        return false;
       } finally {
         setSaving(false);
       }

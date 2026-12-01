@@ -1,5 +1,6 @@
+import { fetchAllPages } from "@/api/shared/fetch-all-pages";
 import { useEffect, useState, type FormEvent } from "react";
-import { X } from "lucide-react";
+import { Modal } from "@/design-system";
 import GenericForm from "@/components/organisms/GenericForm";
 import type { Employee } from "@/api/employees/schema";
 import type { Position } from "@/api/positions/schema";
@@ -54,9 +55,9 @@ export default function EmployeeCreateModal({
   useEffect(() => {
     let isMounted = true;
 
-    void fetchPositions({ page: 1, limit: 100 })
-      .then((result) => {
-        if (isMounted) setPositions(result.items);
+    void fetchAllPages(fetchPositions)
+      .then((items) => {
+        if (isMounted) setPositions(items);
       })
       .catch(() => {
         if (isMounted) setPositions([]);
@@ -66,30 +67,6 @@ export default function EmployeeCreateModal({
       isMounted = false;
     };
   }, []);
-
-  // Lock the page behind the modal so touch scrolling stays inside it
-  // (iOS Safari only honours this when both <html> and <body> are locked).
-  useEffect(() => {
-    const { documentElement, body } = document;
-    const previousHtmlOverflow = documentElement.style.overflow;
-    const previousBodyOverflow = body.style.overflow;
-    documentElement.style.overflow = "hidden";
-    body.style.overflow = "hidden";
-
-    return () => {
-      documentElement.style.overflow = previousHtmlOverflow;
-      body.style.overflow = previousBodyOverflow;
-    };
-  }, []);
-
-  useEffect(() => {
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape" && !saving) onClose();
-    }
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [onClose, saving]);
 
   const positionOptions = positions
     .filter((position) => position.isActive)
@@ -128,62 +105,27 @@ export default function EmployeeCreateModal({
   }
 
   return (
-    // The overlay itself is the scroll container: works on every mobile
-    // browser without relying on viewport units, and `overscroll-contain`
-    // keeps the gesture from chaining to the page underneath.
-    <div
-      className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-black/40 backdrop-blur-sm"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="employee-create-modal-title"
+    <Modal
+      open
+      onClose={onClose}
+      busy={saving}
+      size="lg"
+      title={employeeUiCopy.form.createTitle}
     >
-      <div
-        className="flex min-h-full items-end justify-center pt-10 sm:items-center sm:p-4"
-        onClick={(event) => {
-          if (event.target === event.currentTarget && !saving) onClose();
-        }}
-      >
-        <div className="w-full max-w-2xl rounded-t-2xl border border-[#e8d5c4] bg-white shadow-2xl sm:rounded-2xl">
-          <div className="sticky top-0 z-10 flex items-start justify-between gap-4 rounded-t-2xl border-b border-[#f1e6de] bg-white px-5 py-4 sm:px-6">
-            <div>
-              <h2
-                id="employee-create-modal-title"
-                className="text-base font-bold text-[#2c1810]"
-              >
-                {employeeUiCopy.form.createTitle}
-              </h2>
-              <p className="text-xs text-[#9a7563]">
-                {employeeUiCopy.form.createInlineDescription}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={saving}
-              aria-label="Fechar"
-              className="rounded-lg p-1.5 text-[#9a7563] transition-colors hover:bg-[#f5ede8] hover:text-[#2c1810] disabled:opacity-50"
-            >
-              <X size={18} />
-            </button>
-          </div>
-
-          <div className="px-5 py-5 sm:px-6">
-            <GenericForm<EmployeeFormValues>
-              bare
-              fields={getEmployeeFormFields(form, {
-                isEditing: false,
-                positionOptions,
-              })}
-              values={form}
-              setValues={setForm}
-              onSubmit={(event) => void handleSubmit(event)}
-              errors={errors}
-              saving={saving}
-              onCancel={onClose}
-            />
-          </div>
-        </div>
-      </div>
-    </div>
+      <p className="mb-4">{employeeUiCopy.form.createInlineDescription}</p>
+      <GenericForm<EmployeeFormValues>
+        bare
+        fields={getEmployeeFormFields(form, {
+          isEditing: false,
+          positionOptions,
+        })}
+        values={form}
+        setValues={setForm}
+        onSubmit={(event) => void handleSubmit(event)}
+        errors={errors}
+        saving={saving}
+        onCancel={onClose}
+      />
+    </Modal>
   );
 }

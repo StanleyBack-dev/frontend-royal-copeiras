@@ -12,6 +12,8 @@ export function getContractsController() {
       const input = buildListInput(req.query, [
         "idContracts",
         "idBudgets",
+        "idLeads",
+        "idCustomers",
         "status",
         "startDate",
         "endDate",

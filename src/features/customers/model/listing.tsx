@@ -1,63 +1,55 @@
-import { Link } from "react-router-dom";
-import type { DataTableColumn } from "../../../components/organisms/DataTable";
-import EmailIcon from "../../../components/atoms/icons/EmailIcon";
-import PhoneIcon from "../../../components/atoms/icons/PhoneIcon";
-import EditIcon from "../../../components/atoms/icons/EditIcon";
-import { colors } from "../../../config";
+import { Pencil } from "lucide-react";
+import ActiveBadge from "../../../components/molecules/ActiveBadge";
+import {
+  ContactLink,
+  RowAction,
+  type DataTableColumn,
+  type RowActionsVariant,
+} from "../../../design-system";
 import type { Customer } from "../../../api/customers/schema";
-import { customerRoutePaths } from "../../../router";
-import { formatDateTimeDisplay } from "../../../utils/format";
+import { customerRoutePaths } from "../../../router/navigation/paths";
+import {
+  formatBrazilianDocument,
+  formatDateTimeDisplay,
+} from "../../../utils/format";
 import { customerUiCopy } from "./messages";
 
-export function filterCustomersBySearch(customers: Customer[], search: string) {
-  const normalizedSearch = search.trim().toLowerCase();
+const { columns } = customerUiCopy.listing;
 
-  if (!normalizedSearch) {
-    return customers;
-  }
-
-  return customers.filter(
-    (customer) =>
-      customer.name.toLowerCase().includes(normalizedSearch) ||
-      (customer.email || "").toLowerCase().includes(normalizedSearch) ||
-      (customer.phone || "").includes(search),
+export function renderCustomerActions(
+  customer: Customer,
+  variant: RowActionsVariant,
+) {
+  return (
+    <RowAction
+      variant={variant}
+      label={customerUiCopy.listing.actions.edit}
+      icon={<Pencil aria-hidden />}
+      to={customerRoutePaths.edit(customer.idCustomers)}
+    />
   );
 }
 
 export function getCustomerTableColumns(): DataTableColumn<Customer>[] {
   return [
     {
-      key: "actions",
-      label: customerUiCopy.listing.columns.actions,
-      render: (customer) => (
-        <div className="flex gap-2">
-          <Link
-            to={customerRoutePaths.edit(customer.idCustomers)}
-            title={customerUiCopy.listing.actions.edit}
-            className="hover:text-yellow-700"
-            style={{ display: "flex", alignItems: "center" }}
-          >
-            <EditIcon size={18} />
-          </Link>
-        </div>
-      ),
-    },
-    {
       key: "name",
-      label: customerUiCopy.listing.columns.name,
+      label: columns.name,
+      mobile: "title",
       render: (customer) => (
-        <span style={{ color: colors.brown[800], fontWeight: 600 }}>
-          {customer.name}
-        </span>
+        <span className="font-semibold">{customer.name}</span>
       ),
     },
     {
       key: "document",
-      label: customerUiCopy.listing.columns.document,
+      label: columns.document,
+      mobile: "subtitle",
+      render: (customer) =>
+        customer.document ? formatBrazilianDocument(customer.document) : "-",
     },
     {
       key: "type",
-      label: customerUiCopy.listing.columns.type,
+      label: columns.type,
       render: (customer) =>
         customer.type === "company"
           ? customerUiCopy.form.options.company
@@ -65,35 +57,24 @@ export function getCustomerTableColumns(): DataTableColumn<Customer>[] {
     },
     {
       key: "email",
-      label: customerUiCopy.listing.columns.email,
-      render: (customer) => (
-        <span className="flex items-center gap-1">
-          {customer.email}
-          {customer.email && <EmailIcon size={14} />}
-        </span>
-      ),
+      label: columns.email,
+      render: (customer) => <ContactLink type="email" value={customer.email} />,
     },
     {
       key: "phone",
-      label: customerUiCopy.listing.columns.phone,
-      render: (customer) => (
-        <span className="flex items-center gap-1">
-          {customer.phone}
-          {customer.phone && <PhoneIcon size={14} />}
-        </span>
-      ),
+      label: columns.phone,
+      render: (customer) => <ContactLink type="phone" value={customer.phone} />,
     },
     {
       key: "isActive",
-      label: customerUiCopy.listing.columns.isActive,
-      render: (customer) =>
-        customer.isActive
-          ? customerUiCopy.listing.values.active
-          : customerUiCopy.listing.values.inactive,
+      label: columns.isActive,
+      mobile: "control",
+      render: (customer) => <ActiveBadge active={customer.isActive} />,
     },
     {
       key: "createdAt",
-      label: customerUiCopy.listing.columns.createdAt,
+      label: columns.createdAt,
+      desktop: "detail",
       render: (customer) => formatDateTimeDisplay(customer.createdAt),
     },
   ];

@@ -12,8 +12,6 @@ export interface PaymentListQueryParams extends ListQueryParams {
   idContracts?: string;
   idEvents?: string;
   status?: string;
-  startDate?: string;
-  endDate?: string;
 }
 
 export async function getPayments(params: PaymentListQueryParams = {}) {

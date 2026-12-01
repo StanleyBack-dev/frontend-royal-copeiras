@@ -7,9 +7,8 @@ const API_BASE_URL = "/api/budgets";
 
 export interface BudgetListQueryParams extends ListQueryParams {
   status?: string;
-  startDate?: string;
-  endDate?: string;
   idLeads?: string;
+  idContracts?: string;
 }
 
 export async function getBudgets(params: BudgetListQueryParams = {}) {

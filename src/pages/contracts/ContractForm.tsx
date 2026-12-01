@@ -1,5 +1,7 @@
 import { updateContract } from "@/api/contracts/methods";
 import { getHttpErrorMessage } from "@/api/shared/http-error";
+import { Card, Notice } from "@/design-system";
+import FormActionBar from "@/components/molecules/FormActionBar";
 import ActionBar, {
   type ActionBarAction,
 } from "@/components/molecules/ActionBar";
@@ -1353,22 +1355,17 @@ export default function ContractForm({ mode }: { mode: "create" | "edit" }) {
     isNonDraftLocked || editing?.sentAt ? (
       <div className="space-y-4">
         {isNonDraftLocked ? (
-          <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-amber-800">
-              Edição bloqueada
-            </p>
-            <p className="mt-1 text-sm text-amber-900">
-              {contractUiCopy.form.notices.nonDraftLocked}
-            </p>
-          </div>
+          <Notice tone="warning" title="Edição bloqueada">
+            <p>{contractUiCopy.form.notices.nonDraftLocked}</p>
+          </Notice>
         ) : null}
 
         {editing?.sentAt ? (
-          <div className="rounded-xl border border-[#e8d5c9] bg-[#faf6f2] px-4 py-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-[#7a4430]">
+          <div className="rounded-xl border border-border bg-surface-muted px-4 py-3">
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted">
               Envio registrado
             </p>
-            <p className="mt-1 text-sm text-[#2c1810]">
+            <p className="mt-1 text-sm text-fg">
               Enviado via{" "}
               <span className="font-semibold">
                 {getSentViaLabel(editing.sentVia)}
@@ -1396,30 +1393,6 @@ export default function ContractForm({ mode }: { mode: "create" | "edit" }) {
           label={getContractStatusLabel(form.status)}
           tone={getContractStatusTone(form.status)}
         />
-      }
-      actions={
-        <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              navigate(contractRoutePaths.list);
-            }}
-          >
-            Voltar
-          </Button>
-          <Button
-            type="button"
-            variant="primary"
-            leftIcon={<Save size={16} />}
-            onClick={() => {
-              void handleSave();
-            }}
-            disabled={saving || !session?.user.idUsers || isNonDraftLocked}
-          >
-            {saving ? "Salvando..." : "Salvar"}
-          </Button>
-        </div>
       }
     >
       <LoadingOverlay
@@ -1533,176 +1506,201 @@ export default function ContractForm({ mode }: { mode: "create" | "edit" }) {
         onCancel={() => setConfirmCancelContract(false)}
       />
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {mode === "edit" && editing ? (
-          <>
-            <Input
-              label="Número do contrato"
-              value={editing.contractNumber}
-              readOnly
-              disabled
-            />
-            <Input
-              label="Criado em"
-              value={formatDateTimeDisplay(editing.createdAt)}
-              readOnly
-              disabled
-            />
-          </>
-        ) : null}
+      <Card className="p-4 sm:p-6">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {mode === "edit" && editing ? (
+            <>
+              <Input
+                label="Número do contrato"
+                value={editing.contractNumber}
+                readOnly
+                disabled
+              />
+              <Input
+                label="Criado em"
+                value={formatDateTimeDisplay(editing.createdAt)}
+                readOnly
+                disabled
+              />
+            </>
+          ) : null}
 
-        {formGuidanceContent ? (
-          <div className="md:col-span-2">{formGuidanceContent}</div>
-        ) : null}
+          {formGuidanceContent ? (
+            <div className="md:col-span-2">{formGuidanceContent}</div>
+          ) : null}
 
-        <Select
-          label="Orçamento aprovado *"
-          value={form.idBudgets}
-          onChange={(event) => updateField("idBudgets", event.target.value)}
-          disabled={mode === "edit"}
-          required
-          error={errors.idBudgets}
-        >
-          <option value="">Selecione</option>
-          {selectableBudgets.map((budget) => {
-            const lead = leads.find((l) => l.idLeads === budget.idLeads);
-            return (
-              <option key={budget.idBudgets} value={budget.idBudgets}>
-                {budget.budgetNumber}
-                {lead ? ` — ${lead.name}` : ""}
-              </option>
-            );
-          })}
-        </Select>
+          <Select
+            label="Orçamento aprovado *"
+            value={form.idBudgets}
+            onChange={(event) => updateField("idBudgets", event.target.value)}
+            disabled={mode === "edit"}
+            required
+            error={errors.idBudgets}
+          >
+            <option value="">Selecione</option>
+            {selectableBudgets.map((budget) => {
+              const lead = leads.find((l) => l.idLeads === budget.idLeads);
+              return (
+                <option key={budget.idBudgets} value={budget.idBudgets}>
+                  {budget.budgetNumber}
+                  {lead ? ` — ${lead.name}` : ""}
+                </option>
+              );
+            })}
+          </Select>
 
-        <Input
-          label="Data de emissão *"
-          type="date"
-          value={form.issueDate}
-          onChange={(event) => updateField("issueDate", event.target.value)}
-          disabled={mode === "edit"}
-          required
-          error={errors.issueDate}
-        />
-      </div>
+          <Input
+            label="Data de emissão *"
+            type="date"
+            value={form.issueDate}
+            onChange={(event) => updateField("issueDate", event.target.value)}
+            disabled={mode === "edit"}
+            required
+            error={errors.issueDate}
+          />
+        </div>
 
-      <div className="mt-6 rounded-xl border border-[#e8d5c9]">
-        <button
-          type="button"
-          onClick={() => setShowContractor((current) => !current)}
-          className="flex w-full items-center justify-between px-4 py-3 text-left"
-        >
-          <span className="text-sm font-semibold text-[#2C1810]">
-            Dados da Contratada
-            {contractorDiffersFromDefaults ? (
-              <span className="ml-2 rounded-full bg-[#f5ede8] px-2 py-0.5 text-xs font-medium text-[#7a4430]">
-                personalizado
-              </span>
-            ) : null}
-          </span>
-          <span className="text-xs text-[#7a4430]">
-            {showContractor ? "Ocultar" : "Editar"}
-          </span>
-        </button>
+        <div className="mt-6 rounded-xl border border-border">
+          <button
+            type="button"
+            onClick={() => setShowContractor((current) => !current)}
+            className="flex w-full items-center justify-between px-4 py-3 text-left"
+          >
+            <span className="text-sm font-semibold text-fg">
+              Dados da Contratada
+              {contractorDiffersFromDefaults ? (
+                <span className="ml-2 rounded-full bg-surface-muted px-2 py-0.5 text-xs font-medium text-muted">
+                  personalizado
+                </span>
+              ) : null}
+            </span>
+            <span className="text-xs text-muted">
+              {showContractor ? "Ocultar" : "Editar"}
+            </span>
+          </button>
 
-        {showContractor ? (
-          <div className="space-y-6 border-t border-[#e8d5c9] px-4 py-4">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-xs text-[#7a4430]">
-                Preenchido automaticamente com o Perfil da Empresa. Ajuste
-                somente se este contrato precisar de outra identificação da
-                contratada.
-              </p>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                leftIcon={<RotateCcw size={14} />}
-                onClick={() => setContractor(contractorDefaults)}
-                disabled={isNonDraftLocked || !contractorDiffersFromDefaults}
-              >
-                Restaurar padrão
-              </Button>
-            </div>
+          {showContractor ? (
+            <div className="space-y-6 border-t border-border px-4 py-4">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-xs text-muted">
+                  Preenchido automaticamente com o Perfil da Empresa. Ajuste
+                  somente se este contrato precisar de outra identificação da
+                  contratada.
+                </p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  leftIcon={<RotateCcw size={14} />}
+                  onClick={() => setContractor(contractorDefaults)}
+                  disabled={isNonDraftLocked || !contractorDiffersFromDefaults}
+                >
+                  Restaurar padrão
+                </Button>
+              </div>
 
-            {CONTRACTOR_FIELD_GROUPS.map((group) => (
-              <fieldset
-                key={group.id}
-                disabled={isNonDraftLocked}
-                className="m-0 border-0 p-0"
-              >
-                <legend className="text-xs font-semibold uppercase tracking-wide text-[#7a4430]">
-                  {group.title}
-                </legend>
-                <div className="mt-2 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  {group.fields.map((field) => {
-                    const value = contractor[field.key as ContractorFieldKey];
+              {CONTRACTOR_FIELD_GROUPS.map((group) => (
+                <fieldset
+                  key={group.id}
+                  disabled={isNonDraftLocked}
+                  className="m-0 border-0 p-0"
+                >
+                  <legend className="text-xs font-semibold uppercase tracking-wide text-muted">
+                    {group.title}
+                  </legend>
+                  <div className="mt-2 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    {group.fields.map((field) => {
+                      const value = contractor[field.key as ContractorFieldKey];
 
-                    if (field.type === "pixKeyType") {
+                      if (field.type === "pixKeyType") {
+                        return (
+                          <Select
+                            key={field.key}
+                            label={field.label}
+                            value={value}
+                            onChange={(event) =>
+                              updateContractorField(
+                                field.key as ContractorFieldKey,
+                                event.target.value,
+                              )
+                            }
+                          >
+                            <option value="">Não informado</option>
+                            {PIX_KEY_TYPE_OPTIONS.map((option) => (
+                              <option key={option} value={option}>
+                                {PIX_KEY_TYPE_LABELS[option] ?? option}
+                              </option>
+                            ))}
+                          </Select>
+                        );
+                      }
+
                       return (
-                        <Select
+                        <Input
                           key={field.key}
                           label={field.label}
+                          type={field.type === "email" ? "email" : "text"}
+                          placeholder={field.placeholder}
                           value={value}
+                          wrapperClassName={
+                            field.span === 2 ? "sm:col-span-2" : undefined
+                          }
                           onChange={(event) =>
                             updateContractorField(
                               field.key as ContractorFieldKey,
                               event.target.value,
                             )
                           }
-                        >
-                          <option value="">Não informado</option>
-                          {PIX_KEY_TYPE_OPTIONS.map((option) => (
-                            <option key={option} value={option}>
-                              {PIX_KEY_TYPE_LABELS[option] ?? option}
-                            </option>
-                          ))}
-                        </Select>
+                        />
                       );
-                    }
+                    })}
+                  </div>
+                </fieldset>
+              ))}
+            </div>
+          ) : null}
+        </div>
 
-                    return (
-                      <Input
-                        key={field.key}
-                        label={field.label}
-                        type={field.type === "email" ? "email" : "text"}
-                        placeholder={field.placeholder}
-                        value={value}
-                        wrapperClassName={
-                          field.span === 2 ? "sm:col-span-2" : undefined
-                        }
-                        onChange={(event) =>
-                          updateContractorField(
-                            field.key as ContractorFieldKey,
-                            event.target.value,
-                          )
-                        }
-                      />
-                    );
-                  })}
-                </div>
-              </fieldset>
-            ))}
-          </div>
-        ) : null}
-      </div>
+        <div className="mt-4 grid grid-cols-1 gap-4">
+          <Textarea
+            label="Corpo do contrato"
+            rows={8}
+            value={defaultContractBody}
+            readOnly
+            disabled
+          />
+          <Textarea
+            label="Observações"
+            rows={3}
+            value={form.notes}
+            onChange={(event) => updateField("notes", event.target.value)}
+            disabled={isNonDraftLocked}
+          />
+        </div>
+      </Card>
 
-      <div className="mt-4 grid grid-cols-1 gap-4">
-        <Textarea
-          label="Corpo do contrato"
-          rows={8}
-          value={defaultContractBody}
-          readOnly
-          disabled
-        />
-        <Textarea
-          label="Observações"
-          rows={3}
-          value={form.notes}
-          onChange={(event) => updateField("notes", event.target.value)}
-          disabled={isNonDraftLocked}
-        />
-      </div>
+      <FormActionBar>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => {
+            navigate(contractRoutePaths.list);
+          }}
+        >
+          Voltar
+        </Button>
+        <Button
+          type="button"
+          variant="primary"
+          leftIcon={<Save size={16} />}
+          onClick={() => {
+            void handleSave();
+          }}
+          disabled={saving || !session?.user.idUsers || isNonDraftLocked}
+        >
+          {saving ? "Salvando..." : "Salvar"}
+        </Button>
+      </FormActionBar>
     </ManagementPanelTemplate>
   );
 }

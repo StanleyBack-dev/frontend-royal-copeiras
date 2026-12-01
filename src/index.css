@@ -1,6 +1,72 @@
+@import "@fontsource-variable/plus-jakarta-sans";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/*
+ * Royal design tokens: ivory, gold and espresso.
+ *   - content: white surfaces on a warm ivory page;
+ *   - chrome:  espresso (sidebar, dialog headers, opening screen);
+ *   - accent:  espresso for selections and strong marks, white text on it;
+ *   - brand:   Royal gold for main actions, active states and focus. Text on
+ *              gold is always dark (contrast); gold text on white uses
+ *              brand-ink, a deeper shade that reads.
+ * RGB channels, exposed by tailwind.config.js, so components use intent-based
+ * classes (bg-surface, text-muted, bg-brand/15...) and never raw colors.
+ */
+:root {
+  /* Content */
+  --bg: 250 247 243;
+  --surface: 255 255 255;
+  --surface-muted: 247 242 236;
+  --surface-sunken: 239 231 221;
+  --border: 234 223 211;
+  --border-strong: 216 199 182;
+  --fg: 33 21 16;
+  --muted: 107 86 72;
+  --soft: 133 112 97;
+
+  /* Strong marks: espresso */
+  --accent: 44 24 16;
+  --accent-hover: 61 35 20;
+  --accent-fg: 255 255 255;
+  --accent-soft: 245 237 232;
+  --accent-border: 232 213 201;
+
+  /* Brand: Royal gold */
+  --brand: 201 162 39;
+  --brand-hover: 184 145 31;
+  --brand-fg: 26 14 9;
+  --brand-soft: 253 248 231;
+  --brand-border: 240 223 160;
+  --brand-ink: 125 92 16;
+
+  /* Chrome (sidebar, dialog headers) */
+  --chrome: 28 16 10;
+  --chrome-top: 42 26 18;
+  --chrome-line: 61 41 30;
+  --chrome-hover: 48 31 22;
+  --chrome-fg: 250 245 239;
+  --chrome-muted: 203 183 166;
+  --chrome-subtle: 154 132 116;
+
+  /* Status */
+  --success: 21 128 61;
+  --success-soft: 236 253 243;
+  --success-border: 187 229 200;
+  --danger: 192 54 44;
+  --danger-soft: 253 236 234;
+  --danger-border: 243 198 193;
+  --warning: 146 64 14;
+  --warning-soft: 255 247 230;
+  --warning-border: 245 220 170;
+  --info: 29 78 216;
+  --info-soft: 238 243 255;
+  --info-border: 202 216 251;
+
+  color-scheme: light;
+}
 
 @layer base {
   html,
@@ -10,42 +76,59 @@
   }
 
   body {
-    margin: 0;
-    background: #faf6f2;
-    color: #2c1810;
+    @apply m-0 bg-bg font-sans text-fg antialiased;
     overflow-x: hidden;
-    -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
 
-  * {
-    box-sizing: border-box;
+  /* A modal dialog open: the page behind it doesn't scroll. */
+  html:has(dialog:modal) {
+    overflow: hidden;
+  }
+
+  ::selection {
+    @apply bg-brand/25 text-fg;
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--brand));
+    outline-offset: 2px;
+  }
+
+  /* Native date and time pickers keep an intrinsic minimum width on iOS and
+     Android, which overflows narrow screens: let them follow their box. */
+  input[type="date"],
+  input[type="time"],
+  input[type="datetime-local"] {
+    min-width: 0;
+    max-width: 100%;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  input::-webkit-date-and-time-value {
+    text-align: left;
   }
 }
 
 @layer components {
-  /* Sidebar scroll area — keep the scrollbar track the same dark tone as the
-     sidebar itself instead of the browser default white. */
-  .sidebar-scroll {
+  /* Filter panels sit on the dark chrome: their field labels go light. */
+  .filter-panel label {
+    @apply text-chrome-muted;
+  }
+
+  /* Sidebar scroll track blends into the dark chrome. */
+  .chrome-scrollbar {
     scrollbar-width: thin;
-    scrollbar-color: #5a3e35 #2c1810;
+    scrollbar-color: rgb(var(--chrome-line)) transparent;
   }
+}
 
-  .sidebar-scroll::-webkit-scrollbar {
-    width: 8px;
-  }
-
-  .sidebar-scroll::-webkit-scrollbar-track {
-    background: #2c1810;
-  }
-
-  .sidebar-scroll::-webkit-scrollbar-thumb {
-    background-color: #5a3e35;
-    border-radius: 9999px;
-    border: 2px solid #2c1810;
-  }
-
-  .sidebar-scroll::-webkit-scrollbar-thumb:hover {
-    background-color: #7a4430;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

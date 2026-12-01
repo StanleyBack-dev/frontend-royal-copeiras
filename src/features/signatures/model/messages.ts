@@ -3,11 +3,10 @@ export const signatureUiCopy = {
     title: "Assinaturas",
     description:
       "Acompanhe solicitações de assinatura digital vinculadas aos contratos.",
-    searchPlaceholder: "Buscar por contrato ou signatário",
     emptyMessage: "Nenhuma assinatura encontrada.",
     columns: {
       contractNumber: "Contrato",
-      signer: "Signatario",
+      signer: "Signatário",
       provider: "Provedor",
       signedByDocument: "Documento",
       signedByEmail: "E-mail do signatário",

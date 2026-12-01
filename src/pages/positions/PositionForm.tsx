@@ -1,5 +1,5 @@
 import { useNavigate, useParams } from "react-router-dom";
-import PositionFormTemplate from "@/components/templates/positions/PositionFormTemplate";
+import RecordFormTemplate from "@/components/templates/form/RecordFormTemplate";
 import LoadingOverlay from "@/components/molecules/LoadingOverlay";
 import {
   getPositionFormFields,
@@ -34,7 +34,8 @@ export default function PositionForm({ mode }: { mode: "create" | "edit" }) {
       return;
     }
 
-    await save(result.payload, editing);
+    if (!(await save(result.payload, editing))) return;
+
     navigate(positionRoutePaths.list);
   }
 
@@ -44,7 +45,7 @@ export default function PositionForm({ mode }: { mode: "create" | "edit" }) {
         open={mode === "edit" && !editing && loadingPosition}
         label="Carregando cargo..."
       />
-      <PositionFormTemplate<PositionFormValues>
+      <RecordFormTemplate<PositionFormValues>
         title={
           mode === "edit"
             ? positionUiCopy.form.editTitle

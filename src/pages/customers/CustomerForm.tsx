@@ -1,5 +1,5 @@
 import { useParams, useNavigate } from "react-router-dom";
-import CustomerFormTemplate from "@/components/templates/customers/CustomerFormTemplate";
+import RecordFormTemplate from "@/components/templates/form/RecordFormTemplate";
 import LoadingOverlay from "@/components/molecules/LoadingOverlay";
 import {
   customerUiCopy,
@@ -8,6 +8,7 @@ import {
   useCustomerForm,
 } from "@/features/customers";
 import { useCustomersContext } from "@/features/customers/context/useCustomersContext";
+import { customerRoutePaths } from "@/router/navigation/paths";
 import { useToast } from "@/shared/toast/useToast";
 
 export default function CustomerForm({ mode }: { mode: "create" | "edit" }) {
@@ -31,8 +32,9 @@ export default function CustomerForm({ mode }: { mode: "create" | "edit" }) {
       );
       return;
     }
-    await save(result.payload, editing);
-    navigate("/customers");
+    if (!(await save(result.payload, editing))) return;
+
+    navigate(customerRoutePaths.list);
   }
 
   return (
@@ -41,7 +43,7 @@ export default function CustomerForm({ mode }: { mode: "create" | "edit" }) {
         open={mode === "edit" && !editing && loadingCustomer}
         label="Carregando cliente..."
       />
-      <CustomerFormTemplate<CustomerFormValues>
+      <RecordFormTemplate<CustomerFormValues>
         title={
           mode === "edit"
             ? customerUiCopy.form.editTitle
@@ -53,7 +55,7 @@ export default function CustomerForm({ mode }: { mode: "create" | "edit" }) {
         onSubmit={handleSave}
         errors={errors}
         saving={saving}
-        onCancel={() => navigate("/customers")}
+        onCancel={() => navigate(customerRoutePaths.list)}
       />
     </>
   );

@@ -1,26 +1,21 @@
-import Loading from "@/components/atoms/Loading";
+import { Spinner } from "@/design-system";
 
-type LoadingOverlayProps = {
+interface LoadingOverlayProps {
   open: boolean;
   label?: string;
-  // optional class to customize inner container
-  className?: string;
-};
+}
 
 export default function LoadingOverlay({
   open,
-  label,
-  className = "",
+  label = "Carregando...",
 }: LoadingOverlayProps) {
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center pointer-events-none">
-      <div className="absolute inset-0 bg-black/40 pointer-events-auto" />
-      <div className={`relative z-10 pointer-events-auto ${className}`}>
-        <div className="rounded-lg bg-white/95 px-6 py-4 shadow-lg flex items-center gap-4">
-          <Loading size={28} label={label || "Carregando..."} />
-        </div>
+    <div className="fixed inset-0 z-50 grid place-items-center bg-black/55 p-4 backdrop-blur-sm">
+      <div className="flex items-center gap-3 rounded-lg bg-surface px-6 py-4 text-sm font-semibold text-fg shadow-pop">
+        <Spinner className="text-brand" label={label} />
+        <span aria-hidden>{label}</span>
       </div>
     </div>
   );

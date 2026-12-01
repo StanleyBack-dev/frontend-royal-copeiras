@@ -1,11 +1,12 @@
+import { fetchAllPages } from "@/api/shared/fetch-all-pages";
 import ActionBar, {
   type ActionBarAction,
 } from "@/components/molecules/ActionBar";
 import AccordionSection from "@/components/molecules/AccordionSection";
-import Button from "@/components/atoms/Button";
 import GenericForm from "@/components/organisms/GenericForm";
 import Input from "@/components/atoms/Input";
 import Select from "@/components/atoms/Select";
+import { Notice } from "@/design-system";
 import ManagementPanelTemplate from "@/components/templates/management/ManagementPanelTemplate";
 import ConfirmDialog from "@/components/molecules/ConfirmDialog";
 import StatusBadge from "@/components/atoms/StatusBadge";
@@ -49,7 +50,6 @@ import {
   MessageCircle,
   Mail,
   RotateCcw,
-  Save,
 } from "lucide-react";
 
 function formatCurrency(value: number) {
@@ -175,13 +175,13 @@ export default function BudgetForm({ mode }: { mode: "create" | "edit" }) {
   useEffect(() => {
     let isMounted = true;
 
-    void fetchPositions({ page: 1, limit: 100 })
-      .then((result) => {
+    void fetchAllPages(fetchPositions)
+      .then((items) => {
         if (!isMounted) {
           return;
         }
 
-        setPositions(result.items);
+        setPositions(items);
       })
       .catch(() => {
         if (!isMounted) {
@@ -191,13 +191,13 @@ export default function BudgetForm({ mode }: { mode: "create" | "edit" }) {
         setPositions([]);
       });
 
-    void fetchSupplies({ page: 1, limit: 200 })
-      .then((result) => {
+    void fetchAllPages(fetchSupplies)
+      .then((items) => {
         if (!isMounted) {
           return;
         }
 
-        setSupplies(result.items);
+        setSupplies(items);
       })
       .catch(() => {
         if (!isMounted) {
@@ -528,11 +528,11 @@ export default function BudgetForm({ mode }: { mode: "create" | "edit" }) {
     duplicateSource ? (
       <div className="space-y-4">
         {duplicateSource ? (
-          <div className="rounded-xl border border-[#e8d5c9] bg-[#faf6f2] px-4 py-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-[#7a4430]">
+          <div className="rounded-xl border border-border bg-surface-muted px-4 py-3">
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted">
               Duplicado de {duplicateSource.budgetNumber}
             </p>
-            <p className="mt-1 text-sm text-[#2c1810]">
+            <p className="mt-1 text-sm text-fg">
               Os dados foram copiados do orçamento original. Revise o que
               precisar e salve para criar este novo rascunho.
             </p>
@@ -540,51 +540,40 @@ export default function BudgetForm({ mode }: { mode: "create" | "edit" }) {
         ) : null}
 
         {isSelectedLeadInactive ? (
-          <div className="rounded-xl border border-rose-300 bg-rose-50 px-4 py-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-rose-700">
-              Lead inativo
-            </p>
-            <p className="mt-1 text-sm text-rose-900">
-              Nao e possivel criar ou gerar orcamento para lead inativo. Reative
+          <Notice tone="danger" title="Lead inativo">
+            <p>
+              Não é possível criar ou gerar orçamento para lead inativo. Reative
               o lead ou selecione outro lead ativo.
             </p>
-          </div>
+          </Notice>
         ) : null}
 
         {isNonDraftLocked ? (
-          <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-amber-800">
-              Edição bloqueada
-            </p>
-            <p className="mt-1 text-sm text-amber-900">
-              {budgetUiCopy.form.notices.nonDraftLocked}
-            </p>
-          </div>
+          <Notice tone="warning" title="Edição bloqueada">
+            <p>{budgetUiCopy.form.notices.nonDraftLocked}</p>
+          </Notice>
         ) : null}
 
         {!isNonDraftLocked && editing?.idBudgets && !isFormReadyToSend ? (
-          <div className="rounded-xl border border-rose-300 bg-rose-50 px-4 py-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-rose-700">
-              Geração bloqueada
-            </p>
-            <p className="mt-1 text-sm text-rose-900">
+          <Notice tone="danger" title="Geração bloqueada">
+            <p>
               Preencha os campos obrigatórios para liberar o botão de gerar
               orçamento.
             </p>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-rose-900">
+            <ul className="mt-2 list-disc space-y-1 pl-5">
               {sendPendingMessages.map((message) => (
                 <li key={message}>{message}</li>
               ))}
             </ul>
-          </div>
+          </Notice>
         ) : null}
 
         {editing?.sentAt ? (
-          <div className="rounded-xl border border-[#e8d5c9] bg-[#faf6f2] px-4 py-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-[#7a4430]">
+          <div className="rounded-xl border border-border bg-surface-muted px-4 py-3">
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted">
               Envio registrado
             </p>
-            <p className="mt-1 text-sm text-[#2c1810]">
+            <p className="mt-1 text-sm text-fg">
               Enviado via{" "}
               <span className="font-semibold">
                 {getSentViaLabel(editing.sentVia)}
@@ -702,32 +691,6 @@ export default function BudgetForm({ mode }: { mode: "create" | "edit" }) {
           label={getBudgetStatusLabel(form.status)}
           tone={getBudgetStatusTone(form.status)}
         />
-      }
-      actions={
-        <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => navigate(budgetRoutePaths.list)}
-          >
-            Cancelar
-          </Button>
-          <Button
-            type="button"
-            variant="primary"
-            leftIcon={<Save size={16} />}
-            onClick={() => void handleSave(form)}
-            disabled={
-              saving ||
-              isNonDraftLocked ||
-              (mode === "create" && isSelectedLeadInactive) ||
-              isChangingToInactiveLead ||
-              !session?.user.idUsers
-            }
-          >
-            {saving ? "Salvando..." : "Salvar"}
-          </Button>
-        </div>
       }
     >
       {primaryAction || secondaryActions.length > 0 ? (
@@ -904,9 +867,9 @@ export default function BudgetForm({ mode }: { mode: "create" | "edit" }) {
               {eventDateValues.map((eventDate: string, index: number) => (
                 <div
                   key={`event-schedule-${index}`}
-                  className="rounded-2xl border border-[#eadfd6] bg-white/70 p-4"
+                  className="rounded-lg border border-border bg-surface p-4"
                 >
-                  <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-[#7a4430]">
+                  <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted">
                     Dia {index + 1}
                   </p>
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
@@ -1117,41 +1080,41 @@ export default function BudgetForm({ mode }: { mode: "create" | "edit" }) {
         </div>
 
         <div
-          className={`mt-6 grid gap-3 rounded-2xl border border-[#e8d5c9] bg-[#faf6f2] p-4 ${summaryGridColumnsClass}`}
+          className={`mt-6 grid gap-3 rounded-2xl border border-border bg-surface-muted p-4 ${summaryGridColumnsClass}`}
         >
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-[#7a4430]">
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted">
               {budgetUiCopy.form.summary.subtotal}
             </p>
-            <p className="mt-1 text-lg font-bold text-[#2c1810]">
+            <p className="mt-1 text-lg font-bold text-fg">
               {formatCurrency(totals.subtotal)}
             </p>
           </div>
           {showDisplacementSummary ? (
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-[#7a4430]">
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted">
                 {budgetUiCopy.form.labels.displacementFee}
               </p>
-              <p className="mt-1 text-lg font-bold text-[#2c1810]">
+              <p className="mt-1 text-lg font-bold text-fg">
                 {formatCurrency(totals.displacementFee)}
               </p>
             </div>
           ) : null}
           {showDiscountSummary ? (
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-[#7a4430]">
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted">
                 Desconto
               </p>
-              <p className="mt-1 text-lg font-bold text-red-700">
+              <p className="mt-1 text-lg font-bold text-danger">
                 -{formatCurrency(totals.discountAmount)}
               </p>
             </div>
           ) : null}
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-[#7a4430]">
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted">
               {budgetUiCopy.form.summary.total}
             </p>
-            <p className="mt-1 text-lg font-bold text-[#2c1810]">
+            <p className="mt-1 text-lg font-bold text-fg">
               {formatCurrency(totals.total)}
             </p>
           </div>

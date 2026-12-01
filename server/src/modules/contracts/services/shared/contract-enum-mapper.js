@@ -74,6 +74,16 @@ export function mapContractInputToGraphql(input = {}) {
   return mappedInput;
 }
 
+/** A list filter: one status or several, separated by commas. */
+export function mapContractListInputToGraphql({ status, ...input } = {}) {
+  const statuses = String(status ?? "")
+    .split(",")
+    .map(mapContractStatusInput)
+    .filter(Boolean);
+
+  return statuses.length > 0 ? { ...input, statuses } : input;
+}
+
 export function mapContractFromGraphql(contract) {
   if (!isObject(contract)) {
     return contract;

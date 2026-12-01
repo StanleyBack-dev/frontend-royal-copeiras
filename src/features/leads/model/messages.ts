@@ -77,7 +77,6 @@ export const leadUiCopy = {
     description:
       "Centralize captação e evolução comercial antes da geração do orçamento.",
     newAction: "Novo Lead",
-    searchPlaceholder: "Buscar leads...",
     emptyMessage: "Nenhum lead encontrado",
     columns: {
       name: "Nome",
@@ -85,7 +84,7 @@ export const leadUiCopy = {
       email: "Email",
       phone: "Telefone",
       status: "Status",
-      isActive: "Ativo",
+      isActive: "Situação",
       createdAt: "Criação",
       actions: "Editar",
     },

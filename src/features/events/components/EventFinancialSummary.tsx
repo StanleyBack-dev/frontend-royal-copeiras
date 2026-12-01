@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Card, cn } from "@/design-system";
 import { eventUiCopy } from "../model/messages";
 import { formatCurrencyBRL } from "../model/formatters";
 
@@ -34,7 +35,10 @@ function SummaryRow({
 }) {
   return (
     <div
-      className={`flex items-baseline justify-between gap-3 text-sm ${strong ? "font-semibold text-[#2c1810]" : "text-[#7a4430]"}`}
+      className={cn(
+        "flex items-baseline justify-between gap-3 text-sm",
+        strong ? "font-semibold text-fg" : "text-muted",
+      )}
     >
       <span className="min-w-0">{label}</span>
       <span className="shrink-0 tabular-nums">
@@ -57,24 +61,29 @@ export default function EventFinancialSummary({
       : 0;
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-[#e8d5c9] bg-white shadow-sm">
+    <Card className="overflow-hidden">
       <div
-        className={`px-5 py-5 ${isPositive ? "bg-gradient-to-br from-[#2c1810] to-[#5a3322]" : "bg-gradient-to-br from-red-900 to-red-700"}`}
+        className={cn(
+          "px-5 py-5",
+          isPositive
+            ? "bg-gradient-to-br from-chrome to-chrome-line"
+            : "bg-danger",
+        )}
       >
-        <p className="text-xs font-medium uppercase tracking-wider text-white/70">
+        <p className="text-xs font-medium uppercase tracking-wider text-white/80">
           {copy.receivable}
         </p>
         <p className="mt-1 text-3xl font-bold tabular-nums text-white">
           {formatCurrencyBRL(totals.companyReceivable)}
         </p>
-        <p className="mt-1 text-xs text-white/70">
+        <p className="mt-1 text-xs text-white/80">
           {copy.marginOfRevenue.replace("{percent}", String(marginPercent))}
         </p>
       </div>
 
       <div className="space-y-4 px-5 py-4">
         <div className="space-y-2">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#a16207]">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-brand-ink">
             {copy.revenueGroup}
           </p>
           <SummaryRow
@@ -90,7 +99,7 @@ export default function EventFinancialSummary({
             value={totals.overtimeRevenue}
             sign="+"
           />
-          <div className="border-t border-dashed border-[#e8d5c9] pt-2">
+          <div className="border-t border-dashed border-border pt-2">
             <SummaryRow
               label={copy.totalRevenue}
               value={totals.totalRevenue}
@@ -100,7 +109,7 @@ export default function EventFinancialSummary({
         </div>
 
         <div className="space-y-2">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-red-700">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-danger">
             {copy.costGroup}
           </p>
           <SummaryRow label={copy.teamCost} value={totals.teamCost} sign="-" />
@@ -114,7 +123,7 @@ export default function EventFinancialSummary({
             value={totals.extraExpenses}
             sign="-"
           />
-          <div className="border-t border-dashed border-[#e8d5c9] pt-2">
+          <div className="border-t border-dashed border-border pt-2">
             <SummaryRow
               label={copy.totalCost}
               value={totals.totalCost}
@@ -125,10 +134,10 @@ export default function EventFinancialSummary({
       </div>
 
       {footer ? (
-        <div className="border-t border-[#f1e6de] bg-[#fcf9f6] px-5 py-4">
+        <div className="hidden border-t border-border bg-surface-muted px-5 py-4 xl:block">
           {footer}
         </div>
       ) : null}
-    </section>
+    </Card>
   );
 }

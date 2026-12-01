@@ -1,6 +1,16 @@
-// Atom: Select
-import React, { SelectHTMLAttributes, ReactNode } from "react";
-import { colors, typography, radii } from "../../config";
+import {
+  forwardRef,
+  useId,
+  type ReactNode,
+  type SelectHTMLAttributes,
+} from "react";
+import { ChevronDown } from "lucide-react";
+import {
+  cn,
+  inputClasses,
+  invalidFieldClasses,
+  labelClasses,
+} from "@/design-system";
 
 interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   label?: string;
@@ -10,47 +20,63 @@ interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   error?: string;
 }
 
-const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
+const Select = forwardRef<HTMLSelectElement, SelectProps>(
   (
     {
       label,
-      labelClassName = "",
-      wrapperClassName = "",
+      labelClassName,
+      wrapperClassName,
       children,
       error,
+      className,
+      id,
       ...props
     },
     ref,
-  ) => (
-    <div className={wrapperClassName}>
-      {label && (
-        <label
-          className={`text-xs font-semibold uppercase tracking-wide mb-1 block ${labelClassName}`}
-          style={{
-            color: colors.brown[500],
-            fontFamily: typography.fontFamily,
-          }}
-        >
-          {label}
-        </label>
-      )}
-      <select
-        ref={ref}
-        {...props}
-        className={`w-full px-3 py-2.5 rounded-lg text-sm border outline-none ${props.className || ""} ${error ? "border-red-500" : ""}`}
-        style={{
-          borderColor: error ? colors.red[500] : colors.brown[100],
-          color: colors.brown[800],
-          fontFamily: typography.fontFamily,
-          borderRadius: radii.md,
-          ...(props.style || {}),
-        }}
-      >
-        {children}
-      </select>
-      {error && <div className="text-xs text-red-600 mt-1">{error}</div>}
-    </div>
-  ),
+  ) => {
+    const generatedId = useId();
+    const selectId = id ?? generatedId;
+    const errorId = `${selectId}-error`;
+
+    return (
+      <div className={wrapperClassName}>
+        {label ? (
+          <label
+            htmlFor={selectId}
+            className={cn(labelClasses, labelClassName)}
+          >
+            {label}
+          </label>
+        ) : null}
+        <div className="relative">
+          <select
+            ref={ref}
+            id={selectId}
+            aria-invalid={Boolean(error) || undefined}
+            aria-describedby={error ? errorId : undefined}
+            {...props}
+            className={cn(
+              inputClasses,
+              "cursor-pointer appearance-none truncate !pr-9",
+              error && invalidFieldClasses,
+              className,
+            )}
+          >
+            {children}
+          </select>
+          <ChevronDown
+            aria-hidden
+            className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-soft"
+          />
+        </div>
+        {error ? (
+          <p id={errorId} className="mt-1 text-xs font-medium text-danger">
+            {error}
+          </p>
+        ) : null}
+      </div>
+    );
+  },
 );
 
 Select.displayName = "Select";

@@ -1,59 +1,60 @@
-import DataTable from "@/components/organisms/DataTable";
-import FilterBar from "@/components/molecules/FilterBar";
 import ListFiltersPanel from "@/components/molecules/ListFiltersPanel";
 import ListPager from "@/components/molecules/ListPager";
-import { Plus } from "lucide-react";
-import { useNavigate } from "react-router-dom";
-import UserHistoryTemplate from "@/components/templates/users/UserHistoryTemplate";
-import { userUiCopy, useUsersList } from "@/features/users";
+import NewRecordLink from "@/components/molecules/NewRecordLink";
+import ListPageTemplate from "@/components/templates/list/ListPageTemplate";
+import { Combobox, DataTable } from "@/design-system";
+import { userUiCopy, renderUserActions, useUsersList } from "@/features/users";
 import { useUsersContext } from "@/features/users/context/useUsersContext";
-import { userRoutePaths } from "@/router";
+import { userRoutePaths } from "@/router/navigation/paths";
 
 export default function Users() {
   const { users, loading, pagination, setLimit, nextPage, prevPage } =
     useUsersContext();
-  const navigate = useNavigate();
-  const { search, setSearch, filteredUsers, columns } = useUsersList({ users });
+  const { recordId, setRecordId, options, columns } = useUsersList();
 
   return (
-    <UserHistoryTemplate>
-      <FilterBar
-        action={{
-          label: userUiCopy.listing.newAction,
-          onClick: () => navigate(userRoutePaths.create),
-          leftIcon: <Plus size={16} />,
-        }}
+    <ListPageTemplate
+      title={userUiCopy.listing.title}
+      description={userUiCopy.listing.description}
+      actions={
+        <NewRecordLink
+          label={userUiCopy.listing.newAction}
+          to={userRoutePaths.create}
+        />
+      }
+      filters={
+        <ListFiltersPanel
+          hasActiveFilters={Boolean(recordId)}
+          onClear={() => setRecordId(null)}
+        >
+          <Combobox
+            label="Usuário"
+            placeholder="Todos os usuários"
+            options={options}
+            value={recordId}
+            onSelect={setRecordId}
+          />
+        </ListFiltersPanel>
+      }
+      loading={loading}
+      isEmpty={users.length === 0}
+      emptyMessage={userUiCopy.listing.emptyMessage}
+      pager={
+        <ListPager
+          pagination={pagination}
+          loading={loading}
+          onLimitChange={(limit) => void setLimit(limit)}
+          onPrev={() => void prevPage()}
+          onNext={() => void nextPage()}
+        />
+      }
+    >
+      <DataTable
+        rows={users}
+        columns={columns}
+        getId={(user) => user.idUsers}
+        renderActions={renderUserActions}
       />
-      <ListFiltersPanel
-        searchValue={search}
-        searchPlaceholder={userUiCopy.listing.searchPlaceholder}
-        onSearchChange={setSearch}
-        onClear={() => setSearch("")}
-      />
-      {loading ? (
-        <div className="flex items-center justify-center h-64">
-          <div
-            className="w-8 h-8 rounded-full border-2 animate-spin"
-            style={{ borderColor: "#C9A227", borderTopColor: "transparent" }}
-          />
-        </div>
-      ) : (
-        <>
-          <DataTable
-            data={filteredUsers}
-            columns={columns}
-            emptyMessage={userUiCopy.listing.emptyMessage}
-            getId={(user) => user.idUsers}
-          />
-          <ListPager
-            pagination={pagination}
-            loading={loading}
-            onLimitChange={(limit) => void setLimit(limit)}
-            onPrev={() => void prevPage()}
-            onNext={() => void nextPage()}
-          />
-        </>
-      )}
-    </UserHistoryTemplate>
+    </ListPageTemplate>
   );
 }

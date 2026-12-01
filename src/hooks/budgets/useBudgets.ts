@@ -11,14 +11,15 @@ import {
   saveBudget,
   type BudgetListQueryParams,
 } from "../../features/budgets/services/budget.service";
+import { OPEN_BUDGET_STATUSES } from "../../features/budgets/model/status";
+import { getListStatus } from "../../shared/lists/status-filter";
 import { budgetUiCopy } from "../../features/budgets/model/messages";
 import { useToast } from "../../shared/toast/useToast";
 
 interface BudgetFilters {
   status: string;
-  startDate: string;
-  endDate: string;
   idLeads: string;
+  idContracts: string;
 }
 
 export interface UseBudgetsResult {
@@ -65,9 +66,8 @@ function toPositiveInt(value: string | null, fallback: number) {
 function readFilters(searchParams: URLSearchParams): BudgetFilters {
   return {
     status: searchParams.get("status") || "",
-    startDate: searchParams.get("startDate") || "",
-    endDate: searchParams.get("endDate") || "",
     idLeads: searchParams.get("idLeads") || "",
+    idContracts: searchParams.get("idContracts") || "",
   };
 }
 
@@ -104,6 +104,7 @@ export function useBudgets(): UseBudgetsResult {
   const [pagination, setPagination] =
     useState<PaginationMeta>(EMPTY_PAGINATION);
   const paginationRef = useRef<PaginationMeta>(EMPTY_PAGINATION);
+  const latestRequestRef = useRef(0);
   const prefetchInFlightRef = useRef<Set<string>>(new Set());
   const { showError, showSuccess } = useToast();
 
@@ -126,6 +127,7 @@ export function useBudgets(): UseBudgetsResult {
 
   const load = useCallback(
     async (params: BudgetListQueryParams = {}) => {
+      const request = ++latestRequestRef.current;
       setLoading(true);
       setError(null);
 
@@ -137,13 +139,14 @@ export function useBudgets(): UseBudgetsResult {
           page: requestedPage,
           limit: requestedLimit,
           status: params.status,
-          startDate: params.startDate,
-          endDate: params.endDate,
           idLeads: params.idLeads,
+          idContracts: params.idContracts,
         });
+        if (request !== latestRequestRef.current) return;
         setBudgets(data.items);
         setPagination(data.pagination);
       } catch (err) {
+        if (request !== latestRequestRef.current) return;
         const message = getHttpErrorMessage(
           err,
           budgetUiCopy.errors.loadBudgetsFallback,
@@ -151,7 +154,7 @@ export function useBudgets(): UseBudgetsResult {
         setError(message);
         showError(budgetUiCopy.errors.loadBudgetsFallback, message);
       } finally {
-        setLoading(false);
+        if (request === latestRequestRef.current) setLoading(false);
       }
     },
     [showError],
@@ -160,6 +163,14 @@ export function useBudgets(): UseBudgetsResult {
   const currentPage = toPositiveInt(searchParams.get("page"), 1);
   const currentLimit = toPositiveInt(searchParams.get("limit"), DEFAULT_LIMIT);
   const filters = useMemo(() => readFilters(searchParams), [searchParams]);
+  // What the list asks for: only the open ones unless something is chosen.
+  const query = useMemo(
+    () => ({
+      ...filters,
+      status: getListStatus(filters, OPEN_BUDGET_STATUSES),
+    }),
+    [filters],
+  );
 
   useEffect(() => {
     if (!isListRoute && hasFetchedRef.current) {
@@ -170,9 +181,9 @@ export function useBudgets(): UseBudgetsResult {
     void load({
       page: currentPage,
       limit: currentLimit,
-      ...filters,
+      ...query,
     });
-  }, [isListRoute, currentPage, currentLimit, filters, load]);
+  }, [isListRoute, currentPage, currentLimit, query, load]);
 
   useEffect(() => {
     void loadLeadOptions();
@@ -197,7 +208,7 @@ export function useBudgets(): UseBudgetsResult {
     void fetchBudgets({
       page: nextPageNumber,
       limit: pagination.limit,
-      ...filters,
+      ...query,
     })
       .catch(() => {
         // Best effort prefetch.
@@ -212,12 +223,7 @@ export function useBudgets(): UseBudgetsResult {
       isActive = false;
       inFlightPrefetches.delete(key);
     };
-  }, [
-    filters,
-    pagination.currentPage,
-    pagination.hasNextPage,
-    pagination.limit,
-  ]);
+  }, [query, pagination.currentPage, pagination.hasNextPage, pagination.limit]);
 
   useEffect(() => {
     const inFlightPrefetches = prefetchInFlightRef.current;
@@ -264,9 +270,8 @@ export function useBudgets(): UseBudgetsResult {
         next.set("page", "1");
         next.set("limit", String(currentLimit));
         applyOptionalSearchParam(next, "status", merged.status);
-        applyOptionalSearchParam(next, "startDate", merged.startDate);
-        applyOptionalSearchParam(next, "endDate", merged.endDate);
         applyOptionalSearchParam(next, "idLeads", merged.idLeads);
+        applyOptionalSearchParam(next, "idContracts", merged.idContracts);
         return next;
       });
     },
@@ -274,7 +279,7 @@ export function useBudgets(): UseBudgetsResult {
   );
 
   const clearFilters = useCallback(async () => {
-    await setFilters({ status: "", startDate: "", endDate: "", idLeads: "" });
+    await setFilters({ status: "", idLeads: "", idContracts: "" });
   }, [setFilters]);
 
   const nextPage = useCallback(async () => {
@@ -308,7 +313,7 @@ export function useBudgets(): UseBudgetsResult {
         await load({
           page: pagination.currentPage,
           limit: pagination.limit,
-          ...filters,
+          ...query,
         });
         return savedBudget;
       } catch (err) {
@@ -324,7 +329,7 @@ export function useBudgets(): UseBudgetsResult {
       }
     },
     [
-      filters,
+      query,
       load,
       pagination.currentPage,
       pagination.limit,

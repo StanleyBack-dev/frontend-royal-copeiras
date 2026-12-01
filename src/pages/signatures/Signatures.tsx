@@ -1,7 +1,13 @@
 import { useMemo } from "react";
+import { Combobox } from "@/design-system";
+import { toContractOption } from "@/features/contracts/model/options";
+import { fetchContracts } from "@/features/contracts/services/contract.service";
+import { toCustomerOption } from "@/features/customers/model/options";
+import { fetchCustomers } from "@/features/customers/services/customer.service";
+import { useRecordOptions } from "@/hooks/list/useRecordOptions";
 import ListFiltersPanel from "@/components/molecules/ListFiltersPanel";
 import ListPager from "@/components/molecules/ListPager";
-import ManagementPanelTemplate from "@/components/templates/management/ManagementPanelTemplate";
+import ListPageTemplate from "@/components/templates/list/ListPageTemplate";
 import {
   useSignaturesContext,
   signatureUiCopy,
@@ -14,8 +20,6 @@ export default function Signatures() {
   const {
     items,
     loading,
-    search,
-    setSearch,
     filters,
     pagination,
     setLimit,
@@ -28,69 +32,58 @@ export default function Signatures() {
 
   const groups = useMemo(() => groupSignaturesByContract(items), [items]);
 
+  const customerOptions = useRecordOptions(fetchCustomers, toCustomerOption);
+  const contractOptions = useRecordOptions(fetchContracts, toContractOption);
+
   return (
-    <ManagementPanelTemplate
+    <ListPageTemplate
       title={signatureUiCopy.list.title}
       description={signatureUiCopy.list.description}
+      filters={
+        <ListFiltersPanel
+          hasActiveFilters={Object.values(filters).some(Boolean)}
+          onClear={clearFilters}
+        >
+          <Combobox
+            label="Cliente"
+            placeholder="Todos os clientes"
+            options={customerOptions}
+            value={filters.idCustomers || null}
+            onSelect={(value) => setFilters({ idCustomers: value ?? "" })}
+          />
+          <Combobox
+            label="Contrato"
+            placeholder="Todos os contratos"
+            options={contractOptions}
+            value={filters.idContracts || null}
+            onSelect={(value) => setFilters({ idContracts: value ?? "" })}
+          />
+          <Combobox
+            label="Status"
+            placeholder="Todos os status"
+            options={statusOptions.map((status) => ({
+              value: status,
+              label: getSignatureStatusLabel(status),
+            }))}
+            value={filters.status || null}
+            onSelect={(value) => setFilters({ status: value ?? "" })}
+          />
+        </ListFiltersPanel>
+      }
+      loading={loading}
+      isEmpty={groups.length === 0}
+      emptyMessage={signatureUiCopy.list.emptyMessage}
+      pager={
+        <ListPager
+          pagination={pagination}
+          loading={loading}
+          onLimitChange={(limit) => void setLimit(limit)}
+          onPrev={() => void prevPage()}
+          onNext={() => void nextPage()}
+        />
+      }
     >
-      <ListFiltersPanel
-        searchValue={search}
-        searchPlaceholder={signatureUiCopy.list.searchPlaceholder}
-        onSearchChange={setSearch}
-        statusValue={filters.status}
-        statusOptions={[
-          { value: "", label: signatureUiCopy.filters.allStatuses },
-          ...statusOptions.map((status) => ({
-            value: status,
-            label: getSignatureStatusLabel(status),
-          })),
-        ]}
-        onStatusChange={(value) => {
-          setFilters({ status: value });
-        }}
-        startDateValue={filters.startDate}
-        endDateValue={filters.endDate}
-        onStartDateChange={(value) => {
-          setFilters({ startDate: value });
-        }}
-        onEndDateChange={(value) => {
-          setFilters({ endDate: value });
-        }}
-        onClear={() => {
-          setSearch("");
-          clearFilters();
-        }}
-        hasActiveFilters={Boolean(
-          search ||
-          filters.status ||
-          filters.startDate ||
-          filters.endDate ||
-          filters.provider,
-        )}
-      />
-
-      {loading ? (
-        <div className="flex h-64 items-center justify-center">
-          <div
-            className="h-8 w-8 animate-spin rounded-full border-2"
-            style={{ borderColor: "#C9A227", borderTopColor: "transparent" }}
-          />
-        </div>
-      ) : (
-        <>
-          <SignatureGroupList
-            groups={groups}
-            emptyMessage={signatureUiCopy.list.emptyMessage}
-          />
-          <ListPager
-            pagination={pagination}
-            loading={loading}
-            onLimitChange={(limit) => setLimit(limit)}
-            onPrev={() => prevPage()}
-            onNext={() => nextPage()}
-          />
-        </>
-      )}
-    </ManagementPanelTemplate>
+      <SignatureGroupList groups={groups} />
+    </ListPageTemplate>
   );
 }

@@ -1,4 +1,5 @@
 import { Plus, Trash2 } from "lucide-react";
+import { cn, inputClasses, invalidFieldClasses } from "@/design-system";
 import {
   eventExtraExpenseCategoryOptions,
   type EventExtraExpenseCategory,
@@ -27,10 +28,6 @@ interface EventExtraExpensesEditorProps {
 
 const copy = eventUiCopy.detail.extraExpenses;
 
-function fieldClassName(hasError: boolean) {
-  return `h-10 rounded-lg border bg-white px-3 text-sm text-[#2c1810] outline-none transition-colors placeholder:text-[#c4a99a] focus:border-[#7a4430] disabled:opacity-60 ${hasError ? "border-red-400" : "border-[#e8d5c9]"}`;
-}
-
 export default function EventExtraExpensesEditor({
   expenses,
   errors,
@@ -42,8 +39,8 @@ export default function EventExtraExpensesEditor({
   return (
     <div>
       <div className="mb-3">
-        <p className="text-sm font-semibold text-[#2c1810]">{copy.title}</p>
-        <p className="text-xs text-[#9a7563]">{copy.description}</p>
+        <p className="text-sm font-semibold text-fg">{copy.title}</p>
+        <p className="text-xs text-muted">{copy.description}</p>
       </div>
 
       {expenses.length > 0 ? (
@@ -57,7 +54,12 @@ export default function EventExtraExpensesEditor({
                 <div className="flex items-center gap-2">
                   <select
                     aria-label={copy.categoryLabel}
-                    className={`${fieldClassName(Boolean(rowErrors.category))} min-w-0 flex-1 ${expense.category ? "" : "text-[#9a7563]"}`}
+                    className={cn(
+                      inputClasses,
+                      "min-w-0 flex-1",
+                      rowErrors.category && invalidFieldClasses,
+                    )}
+                    aria-invalid={Boolean(rowErrors.category) || undefined}
                     value={expense.category}
                     onChange={(e) =>
                       onUpdate(index, {
@@ -75,7 +77,12 @@ export default function EventExtraExpensesEditor({
                   </select>
                   <input
                     aria-label={copy.amountLabel}
-                    className={`${fieldClassName(Boolean(rowErrors.amount))} w-32 text-right tabular-nums sm:w-36`}
+                    className={cn(
+                      inputClasses,
+                      "!w-28 shrink-0 text-right tabular-nums sm:!w-36",
+                      rowErrors.amount && invalidFieldClasses,
+                    )}
+                    aria-invalid={Boolean(rowErrors.amount) || undefined}
                     value={expense.amount}
                     placeholder="R$ 0,00"
                     inputMode="decimal"
@@ -92,13 +99,15 @@ export default function EventExtraExpensesEditor({
                     disabled={disabled}
                     title={copy.remove}
                     aria-label={copy.remove}
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-[#9a7563] transition-colors hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                    className="grid size-11 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-danger-soft hover:text-danger disabled:opacity-50 sm:size-10"
                   >
                     <Trash2 size={16} />
                   </button>
                 </div>
                 {rowError ? (
-                  <p className="mt-1 text-xs text-red-600">{rowError}</p>
+                  <p className="mt-1 text-xs font-medium text-danger">
+                    {rowError}
+                  </p>
                 ) : null}
               </li>
             );
@@ -110,7 +119,7 @@ export default function EventExtraExpensesEditor({
         type="button"
         onClick={onAdd}
         disabled={disabled}
-        className="flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-[#dcc3b2] px-3 py-2.5 text-sm font-medium text-[#7a4430] transition-colors hover:border-[#7a4430] hover:bg-[#faf6f2] disabled:opacity-50"
+        className="flex min-h-11 w-full items-center justify-center gap-2 rounded-md border border-dashed border-border-strong px-3 text-sm font-semibold text-brand-ink transition-colors hover:border-brand hover:bg-surface-muted disabled:opacity-50"
       >
         <Plus size={16} />
         {copy.add}

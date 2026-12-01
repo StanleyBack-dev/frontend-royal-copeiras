@@ -10,7 +10,7 @@ interface TrendBadgeProps {
 export default function TrendBadge({ trend, invert = false }: TrendBadgeProps) {
   if (trend.changePercent === null) {
     return (
-      <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600">
+      <span className="inline-flex items-center gap-1 text-xs font-semibold text-success">
         Novo no período
       </span>
     );
@@ -21,10 +21,10 @@ export default function TrendBadge({ trend, invert = false }: TrendBadgeProps) {
     ? trend.direction === "down"
     : trend.direction === "up";
   const colorClass = isFlat
-    ? "text-slate-500"
+    ? "text-muted"
     : isFavorable
-      ? "text-emerald-600"
-      : "text-rose-600";
+      ? "text-success"
+      : "text-danger";
   const Icon = isFlat
     ? Minus
     : trend.direction === "up"
@@ -35,7 +35,7 @@ export default function TrendBadge({ trend, invert = false }: TrendBadgeProps) {
     <span
       className={`inline-flex items-center gap-1 text-xs font-semibold ${colorClass}`}
     >
-      <Icon size={14} />
+      <Icon aria-hidden size={14} className="shrink-0" />
       {Math.abs(trend.changePercent).toFixed(1)}% vs período anterior
     </span>
   );

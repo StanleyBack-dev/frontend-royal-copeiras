@@ -58,7 +58,7 @@ export class AuthService {
       query: mutation,
       variables: { input },
       dataPath: "login",
-      invalidResponseMessage: "Resposta de autenticacao invalida.",
+      invalidResponseMessage: "Resposta de autenticação inválida.",
       cookieHeader: context.cookieHeader,
     });
   }
@@ -86,7 +86,7 @@ export class AuthService {
       query: mutation,
       variables: {},
       dataPath: "refreshAuthSession",
-      invalidResponseMessage: "Resposta de refresh de sessao invalida.",
+      invalidResponseMessage: "Resposta de refresh de sessão inválida.",
       cookieHeader: context.cookieHeader,
     });
   }
@@ -106,7 +106,7 @@ export class AuthService {
       query: mutation,
       variables: {},
       dataPath: "logout",
-      invalidResponseMessage: "Resposta de logout invalida.",
+      invalidResponseMessage: "Resposta de logout inválida.",
       cookieHeader: context.cookieHeader,
     });
   }
@@ -126,7 +126,7 @@ export class AuthService {
       query: mutation,
       variables: { input },
       dataPath: "changeMyPassword",
-      invalidResponseMessage: "Resposta de alteracao de senha invalida.",
+      invalidResponseMessage: "Resposta de alteração de senha inválida.",
       cookieHeader: context.cookieHeader,
     });
   }
@@ -147,7 +147,7 @@ export class AuthService {
       variables: { input },
       dataPath: "requestPasswordRecovery",
       invalidResponseMessage:
-        "Resposta de solicitacao de recuperacao invalida.",
+        "Resposta de solicitação de recuperação inválida.",
     });
   }
 
@@ -170,7 +170,7 @@ export class AuthService {
       query: mutation,
       variables: { input },
       dataPath: "verifyPasswordRecoveryCode",
-      invalidResponseMessage: "Resposta de validacao do codigo invalida.",
+      invalidResponseMessage: "Resposta de validação do código inválida.",
     });
   }
 
@@ -189,7 +189,7 @@ export class AuthService {
       query: mutation,
       variables: { input },
       dataPath: "resetPasswordWithRecovery",
-      invalidResponseMessage: "Resposta de redefinicao de senha invalida.",
+      invalidResponseMessage: "Resposta de redefinição de senha inválida.",
     });
   }
 
@@ -218,7 +218,7 @@ export class AuthService {
         const metadata = extractGraphqlErrorMetadata(payload);
         throw new HttpError(
           metadata.statusCode ?? 401,
-          extractGraphqlErrorMessage(payload, "Falha na autenticacao."),
+          extractGraphqlErrorMessage(payload, "Falha na autenticação."),
           {
             code: metadata.code,
             details: metadata.details,

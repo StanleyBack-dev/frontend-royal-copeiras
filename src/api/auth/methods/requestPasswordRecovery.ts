@@ -16,7 +16,7 @@ export async function requestPasswordRecovery(
   const parsedPayload = RequestPasswordRecoveryPayloadSchema.safeParse(payload);
 
   if (!parsedPayload.success) {
-    throw new Error("Dados de recuperacao de senha invalidos.");
+    throw new Error("Dados de recuperação de senha inválidos.");
   }
 
   try {
@@ -27,14 +27,14 @@ export async function requestPasswordRecovery(
     const parsedResponse = MutationBaseResponseSchema.safeParse(response.data);
 
     if (!parsedResponse.success) {
-      throw new Error("Resposta de recuperacao de senha invalida.");
+      throw new Error("Resposta de recuperação de senha inválida.");
     }
 
     return parsedResponse.data;
   } catch (error) {
     throw normalizeAuthHttpError(
       error,
-      "Nao foi possivel solicitar a recuperacao de senha.",
+      "Não foi possível solicitar a recuperação de senha.",
     );
   }
 }

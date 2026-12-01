@@ -20,7 +20,7 @@ export {
   type UserFormValues,
 } from "./model/form";
 export { normalizeUserFormValues } from "./model/formatters";
-export { filterUsersBySearch, getUserTableColumns } from "./model/listing";
+export { getUserTableColumns, renderUserActions } from "./model/listing";
 export {
   mapUserFormToCreatePayload,
   mapUserFormToCreateValidationInput,

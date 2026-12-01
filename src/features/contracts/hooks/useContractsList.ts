@@ -1,27 +1,20 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
+import { useRecordOptions } from "../../../hooks/list/useRecordOptions";
+import { toCustomerOption } from "../../customers/model/options";
+import { fetchCustomers } from "../../customers/services/customer.service";
 import type { Contract } from "../../../api/contracts/schema";
 import type { Budget } from "../../../api/budgets/schema";
 import type { Lead } from "../../../api/leads/schema";
-import {
-  filterContractsBySearch,
-  getContractTableColumns,
-} from "../model/listing";
+import { getContractTableColumns } from "../model/listing";
 
 export function useContractsList({
-  contracts,
   leads = [],
   budgets = [],
 }: {
-  contracts: Contract[];
   leads?: Lead[];
   budgets?: Budget[];
 }) {
-  const [search, setSearch] = useState("");
-
-  const filteredContracts = useMemo(
-    () => filterContractsBySearch(contracts, search),
-    [contracts, search],
-  );
+  const customerOptions = useRecordOptions(fetchCustomers, toCustomerOption);
 
   const columns = useMemo(() => {
     const resolveLeadName = (contract: Contract) => {
@@ -41,9 +34,7 @@ export function useContractsList({
   }, [leads, budgets]);
 
   return {
-    search,
-    setSearch,
-    filteredContracts,
+    customerOptions,
     columns,
   };
 }

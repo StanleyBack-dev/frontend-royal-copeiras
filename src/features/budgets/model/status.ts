@@ -29,3 +29,23 @@ export function getBudgetStatusLabel(status: Budget["status"]): string {
 export function getBudgetStatusTone(status: Budget["status"]): StatusBadgeTone {
   return BUDGET_STATUS_DISPLAY[status]?.tone || "neutral";
 }
+
+/**
+ * The status filter of the list, with the names the list shows: each option
+ * stands for every status under its name.
+ */
+export const budgetStatusFilterOptions = Object.entries(
+  BUDGET_STATUS_DISPLAY,
+).reduce<{ value: string; label: string }[]>((options, [status, display]) => {
+  const existing = options.find((option) => option.label === display.label);
+
+  if (!existing) {
+    return [...options, { value: status, label: display.label }];
+  }
+
+  existing.value += `,${status}`;
+  return options;
+}, []);
+
+/** Still being negotiated: what the list shows by default. */
+export const OPEN_BUDGET_STATUSES = "draft,generated,sent";

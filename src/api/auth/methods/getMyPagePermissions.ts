@@ -20,7 +20,7 @@ export async function getMyPagePermissions(): Promise<UserPagePermissionsRespons
   } catch (error) {
     throw normalizeAuthHttpError(
       error,
-      "Nao foi possivel carregar as permissões de páginas.",
+      "Não foi possível carregar as permissões de páginas.",
     );
   }
 }

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { EventSchema } from "../../../api/events/schema";
 import { getEvents } from "../../../api/events/methods/get-list";
 import { updateEventAssignment } from "../../../api/events/methods/update-assignment";
@@ -6,7 +6,6 @@ import { updateEvent } from "../../../api/events/methods/update-event";
 import { getHttpErrorMessage } from "../../../api/shared/http-error";
 import { useToast } from "../../../shared/toast/useToast";
 import {
-  filterEventsBySearch,
   getEventTableColumns,
   sortEventsByNearestDate,
   type EventItem,
@@ -17,39 +16,15 @@ import type {
   UpdateEventAssignmentPayload,
   UpdateEventPayload,
 } from "../../../api/events/schema";
-import { useNavigate } from "react-router-dom";
-import { eventRoutePaths } from "../../../router/navigation/paths";
 
 interface EventFilters {
-  status: string;
-  startDate: string;
-  endDate: string;
+  idCustomers: string;
+  idContracts: string;
 }
 
 type EventsHeaderTab = EventStatus | "" | "__upcoming__";
 
 const DEFAULT_LIMIT = 10;
-
-function parseEventDateToTimestamp(dateValue: string): number {
-  const trimmedValue = dateValue.trim();
-  const isoMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmedValue);
-  if (isoMatch) {
-    const year = Number(isoMatch[1]);
-    const monthIndex = Number(isoMatch[2]) - 1;
-    const day = Number(isoMatch[3]);
-    return new Date(year, monthIndex, day, 12, 0, 0, 0).getTime();
-  }
-
-  const brMatch = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(trimmedValue);
-  if (brMatch) {
-    const day = Number(brMatch[1]);
-    const monthIndex = Number(brMatch[2]) - 1;
-    const year = Number(brMatch[3]);
-    return new Date(year, monthIndex, day, 12, 0, 0, 0).getTime();
-  }
-
-  return Date.parse(trimmedValue);
-}
 
 export function useEvents() {
   const [items, setItems] = useState<EventItem[]>([]);
@@ -57,7 +32,9 @@ export function useEvents() {
     Set<string>
   >(new Set());
   const [loading, setLoading] = useState(false);
-  const [search, setSearch] = useState("");
+  const latestRequestRef = useRef(0);
+  const [openedEvent, setOpenedEvent] = useState<EventItem | null>(null);
+  const [missingEventId, setMissingEventId] = useState<string | null>(null);
   const [activeStatusTab, setActiveStatusTab] = useState<EventsHeaderTab>("");
   const [pagination, setPagination] = useState({
     total: 0,
@@ -67,33 +44,41 @@ export function useEvents() {
     hasNextPage: false,
   });
   const [filters, setFiltersState] = useState<EventFilters>({
-    status: "",
-    startDate: "",
-    endDate: "",
+    idCustomers: "",
+    idContracts: "",
   });
   const { showError, showSuccess } = useToast();
-  const navigate = useNavigate();
 
   const load = useCallback(async () => {
+    const request = ++latestRequestRef.current;
     setLoading(true);
     try {
       const response = await getEvents({
         page: pagination.currentPage,
         limit: pagination.limit,
+        idCustomers: filters.idCustomers || undefined,
+        idContracts: filters.idContracts || undefined,
+        upcoming: activeStatusTab === "__upcoming__" || undefined,
         status:
           activeStatusTab && activeStatusTab !== "__upcoming__"
             ? activeStatusTab
-            : filters.status || undefined,
-        startDate: filters.startDate || undefined,
-        endDate: filters.endDate || undefined,
+            : undefined,
       });
+
+      if (request !== latestRequestRef.current) return;
 
       const parsed = EventSchema.array().safeParse(response.items);
       if (!parsed.success) {
         throw new Error("Dados de eventos inválidos");
       }
 
-      setItems(sortEventsByNearestDate(parsed.data));
+      // Upcoming events already come with the nearest first.
+      setItems(
+        activeStatusTab === "__upcoming__"
+          ? parsed.data
+          : sortEventsByNearestDate(parsed.data),
+      );
+      setOpenedEvent(null);
       setPagination({
         total: response.total,
         currentPage: response.currentPage,
@@ -102,19 +87,19 @@ export function useEvents() {
         hasNextPage: response.hasNextPage,
       });
     } catch (error) {
+      if (request !== latestRequestRef.current) return;
       const message = getHttpErrorMessage(
         error,
         eventUiCopy.errors.loadFallback,
       );
       showError(eventUiCopy.errors.loadFallback, message);
     } finally {
-      setLoading(false);
+      if (request === latestRequestRef.current) setLoading(false);
     }
   }, [
     activeStatusTab,
-    filters.status,
-    filters.startDate,
-    filters.endDate,
+    filters.idCustomers,
+    filters.idContracts,
     pagination.currentPage,
     pagination.limit,
     showError,
@@ -124,53 +109,37 @@ export function useEvents() {
     void load();
   }, [load]);
 
-  const filteredItems = useMemo(() => {
-    const searchedItems = filterEventsBySearch(items, search);
+  // The detail page opens events outside the loaded page (a link, a refresh).
+  const loadEvent = useCallback(
+    async (idEvents: string) => {
+      setMissingEventId(null);
 
-    if (activeStatusTab !== "__upcoming__") {
-      return searchedItems;
-    }
+      try {
+        const response = await getEvents({ idEvents });
+        const parsed = EventSchema.array().safeParse(response.items);
+        const found = parsed.success ? parsed.data[0] : undefined;
 
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const todayTimestamp = today.getTime();
-
-    const upcomingItems = searchedItems.filter((item) => {
-      const parsedEventDates = (item.eventDates ?? [])
-        .map(parseEventDateToTimestamp)
-        .filter((value) => Number.isFinite(value));
-
-      if (parsedEventDates.length === 0) {
-        return false;
+        setOpenedEvent(found ?? null);
+        if (!found) setMissingEventId(idEvents);
+      } catch (error) {
+        setMissingEventId(idEvents);
+        const message = getHttpErrorMessage(
+          error,
+          eventUiCopy.errors.loadFallback,
+        );
+        showError(eventUiCopy.errors.loadFallback, message);
       }
+    },
+    [showError],
+  );
 
-      return parsedEventDates.some((eventDateTimestamp) => {
-        return eventDateTimestamp >= todayTimestamp;
-      });
-    });
-
-    return [...upcomingItems].sort((left, right) => {
-      const leftFutureDates = (left.eventDates ?? [])
-        .map(parseEventDateToTimestamp)
-        .filter((value) => Number.isFinite(value) && value >= todayTimestamp);
-      const rightFutureDates = (right.eventDates ?? [])
-        .map(parseEventDateToTimestamp)
-        .filter((value) => Number.isFinite(value) && value >= todayTimestamp);
-
-      const leftNextDate = leftFutureDates.length
-        ? Math.min(...leftFutureDates)
-        : Number.POSITIVE_INFINITY;
-      const rightNextDate = rightFutureDates.length
-        ? Math.min(...rightFutureDates)
-        : Number.POSITIVE_INFINITY;
-
-      if (leftNextDate !== rightNextDate) {
-        return leftNextDate - rightNextDate;
-      }
-
-      return Date.parse(right.createdAt) - Date.parse(left.createdAt);
-    });
-  }, [items, search, activeStatusTab]);
+  const allItems = useMemo(
+    () =>
+      openedEvent && !items.some((i) => i.idEvents === openedEvent.idEvents)
+        ? [...items, openedEvent]
+        : items,
+    [items, openedEvent],
+  );
 
   function setFilters(partial: Partial<EventFilters>) {
     setFiltersState((prev) => ({ ...prev, ...partial }));
@@ -178,7 +147,7 @@ export function useEvents() {
   }
 
   function clearFilters() {
-    setFiltersState({ status: "", startDate: "", endDate: "" });
+    setFiltersState({ idCustomers: "", idContracts: "" });
     setActiveStatusTab("");
     setPagination((prev) => ({ ...prev, currentPage: 1 }));
   }
@@ -318,24 +287,18 @@ export function useEvents() {
 
   const columns = useMemo(
     () =>
-      getEventTableColumns(
-        (item) => {
-          navigate(eventRoutePaths.detail(item.idEvents));
-        },
-        (item, status) => {
-          void handleUpdateEventStatus(item, status);
-        },
-        updatingEventStatusIds,
-      ),
-    [navigate, updatingEventStatusIds, handleUpdateEventStatus],
+      getEventTableColumns((item, status) => {
+        void handleUpdateEventStatus(item, status);
+      }, updatingEventStatusIds),
+    [updatingEventStatusIds, handleUpdateEventStatus],
   );
 
   return {
-    items: filteredItems,
-    allItems: items,
+    items,
+    allItems,
+    loadEvent,
+    missingEventId,
     loading,
-    search,
-    setSearch,
     filters,
     setFilters,
     clearFilters,

@@ -35,14 +35,14 @@ function ServiceRow({ service }: { service: ServiceLine }) {
   return (
     <div className="flex items-center justify-between gap-3 py-2 text-sm">
       <div className="min-w-0">
-        <p className="truncate font-medium text-[#2c1810]">
+        <p className="break-words font-medium text-fg">
           {getServiceLabel(service.serviceDescription ?? "", service.quantity)}
         </p>
-        <p className="text-xs text-[#9a7563]">
+        <p className="text-xs text-muted">
           {service.quantity} × {formatCurrencyBRL(service.unitPrice)}
         </p>
       </div>
-      <p className="shrink-0 font-semibold tabular-nums text-[#2c1810]">
+      <p className="shrink-0 font-semibold tabular-nums text-fg">
         {formatCurrencyBRL(service.totalPrice)}
       </p>
     </div>
@@ -57,7 +57,7 @@ export default function EventServicesStatement({
   discountTotal,
 }: EventServicesStatementProps) {
   if (services.length === 0) {
-    return <p className="text-sm text-[#7a4430]">{copy.empty}</p>;
+    return <p className="text-sm text-muted">{copy.empty}</p>;
   }
 
   const groups =
@@ -72,15 +72,15 @@ export default function EventServicesStatement({
 
   return (
     <div>
-      <div className="divide-y divide-[#f1e6de]">
+      <div className="divide-y divide-border">
         {groups.map((group, index) => (
           <div key={group.title || index} className="py-1">
             {group.title ? (
-              <p className="pt-2 text-[11px] font-semibold uppercase tracking-wider text-[#a16207]">
+              <p className="pt-2 text-[11px] font-semibold uppercase tracking-wider text-brand-ink">
                 {group.title}
               </p>
             ) : null}
-            <div className="divide-y divide-dashed divide-[#f1e6de]">
+            <div className="divide-y divide-dashed divide-border">
               {group.items.map((service) => (
                 <ServiceRow key={service.idBudgetItems} service={service} />
               ))}
@@ -89,15 +89,15 @@ export default function EventServicesStatement({
         ))}
       </div>
 
-      <div className="mt-2 space-y-1.5 rounded-xl bg-[#faf6f2] px-4 py-3 text-sm">
-        <div className="flex items-center justify-between text-[#7a4430]">
+      <div className="mt-2 space-y-1.5 rounded-lg bg-surface-muted px-4 py-3 text-sm">
+        <div className="flex items-center justify-between text-muted">
           <span>{copy.displacement}</span>
           <span className="tabular-nums">
             {formatCurrencyBRL(displacementFee)}
           </span>
         </div>
         {discountTotal > 0 ? (
-          <div className="flex items-center justify-between text-red-700">
+          <div className="flex items-center justify-between text-danger">
             <span>{copy.discount}</span>
             <span className="tabular-nums">
               - {formatCurrencyBRL(discountTotal)}

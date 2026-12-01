@@ -36,6 +36,7 @@ export const SignatureListItemSchema = z.object({
   idSignatures: z.string(),
   idContracts: z.string(),
   contractNumber: z.string().nullable().optional(),
+  clientName: z.string().nullable().optional(),
   contractStatus: z.string().nullable().optional(),
   provider: z.string(),
   envelopeId: z.string(),

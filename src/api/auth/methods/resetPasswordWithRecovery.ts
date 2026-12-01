@@ -17,7 +17,7 @@ export async function resetPasswordWithRecovery(
     ResetPasswordWithRecoveryPayloadSchema.safeParse(payload);
 
   if (!parsedPayload.success) {
-    throw new Error("Dados de redefinicao de senha invalidos.");
+    throw new Error("Dados de redefinição de senha inválidos.");
   }
 
   try {
@@ -28,11 +28,11 @@ export async function resetPasswordWithRecovery(
     const parsedResponse = MutationBaseResponseSchema.safeParse(response.data);
 
     if (!parsedResponse.success) {
-      throw new Error("Resposta de redefinicao de senha invalida.");
+      throw new Error("Resposta de redefinição de senha inválida.");
     }
 
     return parsedResponse.data;
   } catch (error) {
-    throw normalizeAuthHttpError(error, "Nao foi possivel redefinir a senha.");
+    throw normalizeAuthHttpError(error, "Não foi possível redefinir a senha.");
   }
 }

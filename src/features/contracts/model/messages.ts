@@ -3,7 +3,6 @@ export const contractUiCopy = {
     title: "Contratos",
     description:
       "Gerencie os contratos vinculados a orçamentos aprovados e acompanhe o ciclo de assinatura.",
-    searchPlaceholder: "Buscar por número ou orçamento",
     emptyMessage: "Nenhum contrato encontrado.",
     newAction: "Novo Contrato",
     columns: {
@@ -36,7 +35,7 @@ export const contractUiCopy = {
       signerEmail: "E-mail do signatário",
       signerDocument: "Documento do signatário",
       signerIp: "IP do signatário",
-      unknown: "Nao informado",
+      unknown: "Não informado",
       actions: {
         request: "Solicitar assinatura",
         refresh: "Atualizar status",

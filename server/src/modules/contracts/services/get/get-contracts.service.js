@@ -5,7 +5,7 @@ import {
 } from "../../../../shared/cache/in-memory-cache.js";
 import { config } from "../../../../config/env.js";
 import {
-  mapContractInputToGraphql,
+  mapContractListInputToGraphql,
   mapContractListResponseFromGraphql,
 } from "../shared/contract-enum-mapper.js";
 import { CONTRACT_CONTRACTOR_FIELDS } from "../shared/contract-graphql-fields.js";
@@ -48,7 +48,7 @@ export class GetContractsService {
       }
     `;
 
-    const mappedInput = mapContractInputToGraphql(input);
+    const mappedInput = mapContractListInputToGraphql(input);
     const cacheKey = buildCacheKey("contracts:list", userId, mappedInput);
 
     return getOrSetCache(

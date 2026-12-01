@@ -1,13 +1,11 @@
+import type { CustomerListQueryParams } from "../../../api/customers/methods/get";
 import { createCustomer } from "../../../api/customers/methods/create";
 import {
   getCustomerById,
   getCustomers,
 } from "../../../api/customers/methods/get";
 import { updateCustomer } from "../../../api/customers/methods/update";
-import type {
-  ListQueryParams,
-  PaginationMeta,
-} from "../../../api/shared/contracts";
+import type { PaginationMeta } from "../../../api/shared/contracts";
 import {
   CreateCustomerPayloadSchema,
   CustomerSchema,
@@ -28,7 +26,7 @@ export interface CustomersCollectionResult {
 }
 
 export async function fetchCustomers(
-  params: ListQueryParams = {},
+  params: CustomerListQueryParams = {},
 ): Promise<CustomersCollectionResult> {
   const response = await getCustomers(params);
   const parsed = CustomerSchema.array().safeParse(response.items);

@@ -1,7 +1,7 @@
-import Button from "@/components/atoms/Button";
 import GenericForm, {
   type FormField,
 } from "@/components/organisms/GenericForm";
+import { cn, inputClasses, Spinner } from "@/design-system";
 import ManagementPanelTemplate from "@/components/templates/management/ManagementPanelTemplate";
 import SectionCard from "@/components/organisms/SectionCard";
 import {
@@ -85,10 +85,10 @@ function toFormDate(value?: string) {
 function InfoField({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-xs font-semibold uppercase tracking-wide text-[#7a4430]">
+      <p className="text-xs font-semibold uppercase tracking-wide text-muted">
         {label}
       </p>
-      <p className="mt-1 text-sm text-[#2c1810]">{value}</p>
+      <p className="mt-1 text-sm text-fg">{value}</p>
     </div>
   );
 }
@@ -514,11 +514,8 @@ export default function PaymentForm({ mode }: { mode: "create" | "edit" }) {
         title={paymentUiCopy.form.editTitle}
         description={paymentUiCopy.form.notices.loadingPayment}
       >
-        <div className="flex h-64 items-center justify-center">
-          <div
-            className="h-8 w-8 animate-spin rounded-full border-2"
-            style={{ borderColor: "#C9A227", borderTopColor: "transparent" }}
-          />
+        <div className="grid h-64 place-items-center text-brand">
+          <Spinner />
         </div>
       </ManagementPanelTemplate>
     );
@@ -530,18 +527,6 @@ export default function PaymentForm({ mode }: { mode: "create" | "edit" }) {
         mode === "create"
           ? paymentUiCopy.form.createTitle
           : paymentUiCopy.form.editTitle
-      }
-      actions={
-        <div className="flex gap-2">
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={() => navigate(paymentRoutePaths.list)}
-            disabled={saving}
-          >
-            {paymentUiCopy.form.actions.back}
-          </Button>
-        </div>
       }
     >
       {(mode === "edit" || isPrefilledFromContract) &&
@@ -584,10 +569,10 @@ export default function PaymentForm({ mode }: { mode: "create" | "edit" }) {
                   has nothing to extract yet. */}
               {mode === "edit" && (
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[#7a4430]">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-muted">
                     Extrato dos valores
                   </p>
-                  <div className="mt-2 rounded-xl border border-[#e8d5c9] bg-white p-3">
+                  <div className="mt-2 rounded-lg border border-border bg-surface p-3">
                     {paymentItems.length > 0 ? (
                       <div className="space-y-2">
                         {paymentItems.map((item, index) => {
@@ -597,14 +582,14 @@ export default function PaymentForm({ mode }: { mode: "create" | "edit" }) {
                             <div key={index}>
                               <div className="flex items-start justify-between gap-3 text-sm">
                                 <div>
-                                  <p className="font-medium text-[#2c1810]">
+                                  <p className="font-medium text-fg">
                                     {
                                       paymentUiCopy.form.options.origins[
                                         item.origin as keyof typeof paymentUiCopy.form.options.origins
                                       ]
                                     }
                                   </p>
-                                  <p className="text-xs text-[#7a4430]">
+                                  <p className="text-xs text-muted">
                                     {
                                       paymentUiCopy.form.options.statuses[
                                         item.status as keyof typeof paymentUiCopy.form.options.statuses
@@ -612,7 +597,7 @@ export default function PaymentForm({ mode }: { mode: "create" | "edit" }) {
                                     }
                                   </p>
                                 </div>
-                                <p className="font-semibold text-[#2c1810]">
+                                <p className="font-semibold text-fg">
                                   {new Intl.NumberFormat("pt-BR", {
                                     style: "currency",
                                     currency: "BRL",
@@ -620,17 +605,17 @@ export default function PaymentForm({ mode }: { mode: "create" | "edit" }) {
                                 </p>
                               </div>
                               {index < paymentItems.length - 1 && (
-                                <div className="my-2 h-px w-full bg-[#e8d5c9]" />
+                                <div className="my-2 h-px w-full bg-surface-sunken" />
                               )}
                             </div>
                           );
                         })}
-                        <div className="my-2 h-px w-full bg-[#e8d5c9]" />
+                        <div className="my-2 h-px w-full bg-surface-sunken" />
                         <div className="flex items-center justify-between text-sm font-semibold">
-                          <p className="text-[#7a4430]">
+                          <p className="text-muted">
                             Total de valores previstos
                           </p>
-                          <p className="text-[#2c1810]">
+                          <p className="text-fg">
                             {new Intl.NumberFormat("pt-BR", {
                               style: "currency",
                               currency: "BRL",
@@ -646,7 +631,7 @@ export default function PaymentForm({ mode }: { mode: "create" | "edit" }) {
                         </div>
                       </div>
                     ) : (
-                      <p className="text-sm text-[#7a4430]">
+                      <p className="text-sm text-muted">
                         Nenhum item de pagamento adicionado.
                       </p>
                     )}
@@ -668,7 +653,7 @@ export default function PaymentForm({ mode }: { mode: "create" | "edit" }) {
       >
         <SectionCard title={paymentUiCopy.form.sections.itemsTitle}>
           <div>
-            <p className="mb-4 text-sm text-[#7a4430]">
+            <p className="mb-4 text-sm text-muted">
               {paymentUiCopy.form.sections.itemsDescription}
             </p>
           </div>
@@ -679,16 +664,15 @@ export default function PaymentForm({ mode }: { mode: "create" | "edit" }) {
             disableReferenceFields={mode === "edit"}
           />
 
-          <div className="mt-6 border-t border-[#e8d5c9] pt-6">
-            <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[#7a4430]">
+          <div className="mt-6 border-t border-border pt-6">
+            <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-muted">
               {paymentUiCopy.form.labels.notes}
             </label>
             <textarea
               value={values.notes}
               onChange={(e) => setValues({ ...values, notes: e.target.value })}
               placeholder={paymentUiCopy.form.placeholders.notes}
-              className="w-full rounded-lg border px-3 py-2.5 text-sm outline-none"
-              style={{ borderColor: "#e8d5c9" }}
+              className={cn(inputClasses, "!h-auto py-2.5")}
               rows={4}
               disabled={saving}
             />

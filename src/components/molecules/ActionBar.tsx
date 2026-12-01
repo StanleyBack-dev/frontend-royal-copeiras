@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { MoreVertical, X } from "lucide-react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { MoreHorizontal } from "lucide-react";
+import { Button, cn } from "@/design-system";
 
 export interface ActionBarAction {
   key: string;
@@ -17,32 +18,26 @@ interface ActionBarProps {
   className?: string;
 }
 
+// A record's next step and, behind "Mais ações", the others: a menu on larger
+// screens, a sheet at the foot of the phone.
 export default function ActionBar({
   primary,
   secondary = [],
-  className = "",
+  className,
 }: ActionBarProps) {
   const [open, setOpen] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const menuId = useId();
 
   useEffect(() => {
-    if (!open) {
-      return;
-    }
+    if (!open) return;
 
     function handlePointerDown(event: MouseEvent) {
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(event.target as Node)
-      ) {
-        setOpen(false);
-      }
+      if (!root.current?.contains(event.target as Node)) setOpen(false);
     }
 
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setOpen(false);
-      }
+      if (event.key === "Escape") setOpen(false);
     }
 
     document.addEventListener("mousedown", handlePointerDown);
@@ -57,92 +52,71 @@ export default function ActionBar({
     return null;
   }
 
-  function handleActionClick(action: ActionBarAction) {
-    setOpen(false);
-    action.onClick();
-  }
-
-  function renderMenuItem(action: ActionBarAction, size: "sm" | "lg") {
-    const toneClass =
-      action.tone === "danger" ? "text-[#c22727]" : "text-[#2C1810]";
-    const iconClass =
-      action.tone === "danger" ? "text-[#c22727]" : "text-[#C9A227]";
-
-    return (
-      <button
-        key={action.key}
-        type="button"
-        onClick={() => handleActionClick(action)}
-        disabled={action.disabled}
-        title={action.title}
-        className={`flex w-full items-center gap-3 text-left font-semibold transition hover:bg-[#f5ede8] disabled:cursor-not-allowed disabled:opacity-50 ${toneClass} ${
-          size === "lg" ? "px-5 py-3.5 text-sm" : "px-4 py-2.5 text-sm"
-        }`}
-      >
-        <span className={iconClass}>{action.icon}</span>
-        {action.label}
-      </button>
-    );
-  }
-
   return (
-    <div className={`flex items-center gap-2 ${className}`} ref={containerRef}>
+    <div ref={root} className={cn("flex items-center gap-2", className)}>
       {primary ? (
-        <button
-          type="button"
+        <Button
+          className="flex-1 sm:flex-none"
+          icon={primary.icon}
           onClick={primary.onClick}
           disabled={primary.disabled}
           title={primary.title}
-          className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-gradient-to-tr from-[#C9A227] to-[#a8811a] px-4 py-3 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none sm:px-6"
         >
-          {primary.icon}
           {primary.label}
-        </button>
+        </Button>
       ) : null}
 
       {secondary.length > 0 ? (
         <div className="relative">
-          <button
-            type="button"
-            onClick={() => setOpen((current) => !current)}
-            aria-haspopup="true"
+          <Button
+            variant="secondary"
+            icon={<MoreHorizontal aria-hidden className="size-4" />}
+            aria-haspopup="menu"
             aria-expanded={open}
-            title="Mais ações"
-            className="flex items-center justify-center rounded-lg border border-[#e8d5c9] p-3 text-[#7a4430] transition hover:bg-[#f5ede8]"
+            aria-controls={menuId}
+            onClick={() => setOpen((current) => !current)}
           >
-            <MoreVertical size={18} />
-          </button>
+            Mais ações
+          </Button>
 
           {open ? (
             <>
-              {/* Menu suspenso no desktop */}
-              <div className="absolute left-0 top-full z-20 mt-2 hidden w-56 overflow-hidden rounded-xl border border-[#e8d5c9] bg-white py-1 shadow-xl sm:block">
-                {secondary.map((action) => renderMenuItem(action, "sm"))}
-              </div>
-
-              {/* Bottom sheet no mobile */}
-              <div className="fixed inset-0 z-50 flex items-end sm:hidden">
-                <div
-                  className="absolute inset-0 bg-black/40 backdrop-blur-sm"
-                  onClick={() => setOpen(false)}
-                />
-                <div className="relative z-10 w-full rounded-t-2xl border border-[#e8d5c4] bg-white shadow-2xl">
-                  <div className="flex items-center justify-between border-b border-[#e8d5c9] px-4 py-3">
-                    <span className="text-sm font-bold text-[#2C1810]">
-                      Mais ações
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setOpen(false)}
-                      className="rounded-full p-1 text-[#7a4430] hover:bg-[#f5ede8]"
-                    >
-                      <X size={18} />
-                    </button>
-                  </div>
-                  <div className="pb-[max(0.5rem,env(safe-area-inset-bottom))]">
-                    {secondary.map((action) => renderMenuItem(action, "lg"))}
-                  </div>
-                </div>
+              <div
+                aria-hidden
+                onClick={() => setOpen(false)}
+                className="fixed inset-0 z-40 bg-black/55 backdrop-blur-sm sm:hidden"
+              />
+              <div
+                id={menuId}
+                role="menu"
+                className={cn(
+                  "z-50 overflow-hidden border border-border bg-surface shadow-pop",
+                  "fixed inset-x-0 bottom-0 rounded-t-xl pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2",
+                  "sm:absolute sm:inset-x-auto sm:bottom-auto sm:left-0 sm:top-full sm:mt-1.5 sm:w-64 sm:rounded-md sm:py-1",
+                )}
+              >
+                {secondary.map((action) => (
+                  <button
+                    key={action.key}
+                    type="button"
+                    role="menuitem"
+                    disabled={action.disabled}
+                    title={action.title}
+                    onClick={() => {
+                      setOpen(false);
+                      action.onClick();
+                    }}
+                    className={cn(
+                      "flex min-h-12 w-full items-center gap-3 px-5 text-left text-sm font-semibold transition-colors hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-10 sm:px-4",
+                      action.tone === "danger"
+                        ? "text-danger"
+                        : "text-fg [&>svg]:text-brand-ink",
+                    )}
+                  >
+                    {action.icon}
+                    {action.label}
+                  </button>
+                ))}
               </div>
             </>
           ) : null}

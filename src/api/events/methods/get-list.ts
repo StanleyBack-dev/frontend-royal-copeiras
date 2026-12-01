@@ -7,10 +7,11 @@ const API_BASE_URL = "/api/events";
 export interface EventListQueryParams {
   page?: number;
   limit?: number;
+  idEvents?: string;
   idContracts?: string;
+  idCustomers?: string;
+  upcoming?: boolean;
   status?: string;
-  startDate?: string;
-  endDate?: string;
 }
 
 export async function getEvents(params: EventListQueryParams = {}) {
