@@ -71,31 +71,6 @@ export default {
       colors: {
         ...Object.fromEntries(tokens.map((name) => [name, token(name)])),
         ring: "rgb(var(--brand) / 0.45)",
-        // Legacy scales, until every page uses the semantic tokens above.
-        gold: {
-          50: "#fdf8e7",
-          100: "#faefc3",
-          200: "#f5de87",
-          300: "#efc94b",
-          400: "#e8b422",
-          500: "#C9A227",
-          600: "#a8811a",
-          700: "#856015",
-          800: "#634816",
-          900: "#4a3514",
-        },
-        brown: {
-          50: "#f5ede8",
-          100: "#e8d5c9",
-          200: "#d4b09a",
-          300: "#b8836a",
-          400: "#9a5f45",
-          500: "#7a4430",
-          600: "#5c3020",
-          700: "#3D2314",
-          800: "#2C1810",
-          900: "#1a0e09",
-        },
       },
       borderColor: {
         DEFAULT: token("border"),

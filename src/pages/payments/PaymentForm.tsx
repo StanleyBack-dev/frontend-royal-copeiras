@@ -1,6 +1,7 @@
 import GenericForm, {
   type FormField,
 } from "@/components/organisms/GenericForm";
+import { cn, inputClasses, Spinner } from "@/design-system";
 import ManagementPanelTemplate from "@/components/templates/management/ManagementPanelTemplate";
 import SectionCard from "@/components/organisms/SectionCard";
 import {
@@ -513,11 +514,8 @@ export default function PaymentForm({ mode }: { mode: "create" | "edit" }) {
         title={paymentUiCopy.form.editTitle}
         description={paymentUiCopy.form.notices.loadingPayment}
       >
-        <div className="flex h-64 items-center justify-center">
-          <div
-            className="h-8 w-8 animate-spin rounded-full border-2"
-            style={{ borderColor: "#C9A227", borderTopColor: "transparent" }}
-          />
+        <div className="grid h-64 place-items-center text-brand">
+          <Spinner />
         </div>
       </ManagementPanelTemplate>
     );
@@ -574,7 +572,7 @@ export default function PaymentForm({ mode }: { mode: "create" | "edit" }) {
                   <p className="text-xs font-semibold uppercase tracking-wide text-muted">
                     Extrato dos valores
                   </p>
-                  <div className="mt-2 rounded-xl border border-border bg-white p-3">
+                  <div className="mt-2 rounded-lg border border-border bg-surface p-3">
                     {paymentItems.length > 0 ? (
                       <div className="space-y-2">
                         {paymentItems.map((item, index) => {
@@ -674,8 +672,7 @@ export default function PaymentForm({ mode }: { mode: "create" | "edit" }) {
               value={values.notes}
               onChange={(e) => setValues({ ...values, notes: e.target.value })}
               placeholder={paymentUiCopy.form.placeholders.notes}
-              className="w-full rounded-lg border px-3 py-2.5 text-sm outline-none"
-              style={{ borderColor: "#e8d5c9" }}
+              className={cn(inputClasses, "!h-auto py-2.5")}
               rows={4}
               disabled={saving}
             />

@@ -6,6 +6,7 @@ import AccordionSection from "@/components/molecules/AccordionSection";
 import GenericForm from "@/components/organisms/GenericForm";
 import Input from "@/components/atoms/Input";
 import Select from "@/components/atoms/Select";
+import { Notice } from "@/design-system";
 import ManagementPanelTemplate from "@/components/templates/management/ManagementPanelTemplate";
 import ConfirmDialog from "@/components/molecules/ConfirmDialog";
 import StatusBadge from "@/components/atoms/StatusBadge";
@@ -539,43 +540,32 @@ export default function BudgetForm({ mode }: { mode: "create" | "edit" }) {
         ) : null}
 
         {isSelectedLeadInactive ? (
-          <div className="rounded-xl border border-rose-300 bg-rose-50 px-4 py-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-rose-700">
-              Lead inativo
-            </p>
-            <p className="mt-1 text-sm text-rose-900">
+          <Notice tone="danger" title="Lead inativo">
+            <p>
               Não é possível criar ou gerar orçamento para lead inativo. Reative
               o lead ou selecione outro lead ativo.
             </p>
-          </div>
+          </Notice>
         ) : null}
 
         {isNonDraftLocked ? (
-          <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-amber-800">
-              Edição bloqueada
-            </p>
-            <p className="mt-1 text-sm text-amber-900">
-              {budgetUiCopy.form.notices.nonDraftLocked}
-            </p>
-          </div>
+          <Notice tone="warning" title="Edição bloqueada">
+            <p>{budgetUiCopy.form.notices.nonDraftLocked}</p>
+          </Notice>
         ) : null}
 
         {!isNonDraftLocked && editing?.idBudgets && !isFormReadyToSend ? (
-          <div className="rounded-xl border border-rose-300 bg-rose-50 px-4 py-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-rose-700">
-              Geração bloqueada
-            </p>
-            <p className="mt-1 text-sm text-rose-900">
+          <Notice tone="danger" title="Geração bloqueada">
+            <p>
               Preencha os campos obrigatórios para liberar o botão de gerar
               orçamento.
             </p>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-rose-900">
+            <ul className="mt-2 list-disc space-y-1 pl-5">
               {sendPendingMessages.map((message) => (
                 <li key={message}>{message}</li>
               ))}
             </ul>
-          </div>
+          </Notice>
         ) : null}
 
         {editing?.sentAt ? (
@@ -877,7 +867,7 @@ export default function BudgetForm({ mode }: { mode: "create" | "edit" }) {
               {eventDateValues.map((eventDate: string, index: number) => (
                 <div
                   key={`event-schedule-${index}`}
-                  className="rounded-2xl border border-border bg-white/70 p-4"
+                  className="rounded-lg border border-border bg-surface p-4"
                 >
                   <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted">
                     Dia {index + 1}
@@ -1115,7 +1105,7 @@ export default function BudgetForm({ mode }: { mode: "create" | "edit" }) {
               <p className="text-xs font-semibold uppercase tracking-wide text-muted">
                 Desconto
               </p>
-              <p className="mt-1 text-lg font-bold text-red-700">
+              <p className="mt-1 text-lg font-bold text-danger">
                 -{formatCurrency(totals.discountAmount)}
               </p>
             </div>
