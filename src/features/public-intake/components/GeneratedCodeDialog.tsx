@@ -79,20 +79,20 @@ export default function GeneratedCodeDialog({
         onClick={onClose}
       />
 
-      <div className="relative z-10 w-full max-w-lg rounded-2xl bg-white shadow-2xl border border-[#e8d5c4]">
+      <div className="relative z-10 w-full max-w-lg rounded-2xl bg-white shadow-2xl border border-border">
         <div className="flex items-start justify-between gap-4 p-6 pb-4">
           <div>
-            <h2 className="text-base font-bold text-[#2C1810]">
+            <h2 className="text-base font-bold text-fg">
               {publicIntakeUiCopy.generateDialog.title}
             </h2>
-            <p className="mt-1 text-sm text-[#5a3e35]">
+            <p className="mt-1 text-sm text-muted">
               {publicIntakeUiCopy.generateDialog.description}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="shrink-0 text-[#9a7060] hover:text-[#5a3e35]"
+            className="shrink-0 text-soft hover:text-muted"
             aria-label="Fechar"
           >
             <X size={18} />
@@ -101,27 +101,27 @@ export default function GeneratedCodeDialog({
 
         <div className="space-y-3 px-6 pb-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-[#7a4430]">
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted">
               {publicIntakeUiCopy.generateDialog.linkLabel}
             </p>
-            <p className="mt-1 break-all rounded-lg border border-[#e8d5c9] bg-[#faf6f2] px-3 py-2 text-sm text-[#2c1810]">
+            <p className="mt-1 break-all rounded-lg border border-border bg-surface-muted px-3 py-2 text-sm text-fg">
               {formUrl}
             </p>
           </div>
           <div className="flex gap-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-[#7a4430]">
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted">
                 {publicIntakeUiCopy.generateDialog.codeLabel}
               </p>
-              <p className="mt-1 font-mono text-2xl font-bold tracking-widest text-[#2c1810]">
+              <p className="mt-1 font-mono text-2xl font-bold tracking-widest text-fg">
                 {issued.code}
               </p>
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-[#7a4430]">
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted">
                 {publicIntakeUiCopy.generateDialog.expiresAtLabel}
               </p>
-              <p className="mt-1 text-sm text-[#2c1810]">
+              <p className="mt-1 text-sm text-fg">
                 {formatDateTimeDisplay(issued.expiresAt)}
               </p>
             </div>
@@ -140,7 +140,7 @@ export default function GeneratedCodeDialog({
           <button
             type="button"
             onClick={() => void handleCopy()}
-            className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-[#e8d5c9] px-4 py-2 text-sm font-semibold text-[#7a4430] transition-colors hover:bg-[#faf6f2]"
+            className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-semibold text-muted transition-colors hover:bg-surface-muted"
           >
             <Copy size={16} />
             {copied

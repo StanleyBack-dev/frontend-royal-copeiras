@@ -59,7 +59,7 @@ function Spinner() {
 
 function EmptyChartMessage({ message }: { message: string }) {
   return (
-    <div className="flex h-64 items-center justify-center text-center text-sm text-[#9a7060]">
+    <div className="flex h-64 items-center justify-center text-center text-sm text-soft">
       {message}
     </div>
   );
@@ -307,11 +307,11 @@ export default function Dashboard() {
           ) : (
             <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
               <div>
-                <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-[#7a4430]">
+                <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted">
                   Orçamentos aguardando
                 </p>
                 {attention.awaitingBudgets.length === 0 ? (
-                  <p className="text-sm text-[#9a7060]">
+                  <p className="text-sm text-soft">
                     Nada aguardando retorno agora.
                   </p>
                 ) : (
@@ -320,12 +320,12 @@ export default function Dashboard() {
                       <Link
                         key={budget.idBudgets}
                         to={budgetRoutePaths.edit(budget.idBudgets)}
-                        className="flex items-center justify-between gap-3 rounded-xl border border-[#e8d5c9] bg-[#faf6f2] px-4 py-3 text-sm transition-colors hover:border-[#7a4430]"
+                        className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface-muted px-4 py-3 text-sm transition-colors hover:border-brand"
                       >
-                        <span className="font-semibold text-[#2C1810]">
+                        <span className="font-semibold text-fg">
                           {budget.budgetNumber}
                         </span>
-                        <span className="text-[#7a4430]">
+                        <span className="text-muted">
                           {formatCurrency(budget.totalAmount)}
                         </span>
                       </Link>
@@ -334,7 +334,7 @@ export default function Dashboard() {
                     attention.awaitingBudgets.length ? (
                       <Link
                         to={budgetRoutePaths.list}
-                        className="block text-xs font-semibold text-[#7a4430] hover:underline"
+                        className="block text-xs font-semibold text-muted hover:underline"
                       >
                         Ver todos ({attention.awaitingBudgetsTotal})
                       </Link>
@@ -344,11 +344,11 @@ export default function Dashboard() {
               </div>
 
               <div>
-                <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-[#7a4430]">
+                <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted">
                   Contratos para assinar
                 </p>
                 {attention.pendingContracts.length === 0 ? (
-                  <p className="text-sm text-[#9a7060]">
+                  <p className="text-sm text-soft">
                     Nenhum contrato pendente agora.
                   </p>
                 ) : (
@@ -357,12 +357,12 @@ export default function Dashboard() {
                       <Link
                         key={contract.idContracts}
                         to={contractRoutePaths.edit(contract.idContracts)}
-                        className="flex items-center justify-between gap-3 rounded-xl border border-[#e8d5c9] bg-[#faf6f2] px-4 py-3 text-sm transition-colors hover:border-[#7a4430]"
+                        className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface-muted px-4 py-3 text-sm transition-colors hover:border-brand"
                       >
-                        <span className="font-semibold text-[#2C1810]">
+                        <span className="font-semibold text-fg">
                           {contract.contractNumber}
                         </span>
-                        <span className="text-[#7a4430]">
+                        <span className="text-muted">
                           {contract.budgetNumber}
                         </span>
                       </Link>
@@ -371,7 +371,7 @@ export default function Dashboard() {
                     attention.pendingContracts.length ? (
                       <Link
                         to={contractRoutePaths.list}
-                        className="block text-xs font-semibold text-[#7a4430] hover:underline"
+                        className="block text-xs font-semibold text-muted hover:underline"
                       >
                         Ver todos ({attention.pendingContractsTotal})
                       </Link>
@@ -381,11 +381,11 @@ export default function Dashboard() {
               </div>
 
               <div>
-                <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-[#7a4430]">
+                <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted">
                   Eventos nos próximos 7 dias
                 </p>
                 {attention.upcomingEvents.length === 0 ? (
-                  <p className="text-sm text-[#9a7060]">
+                  <p className="text-sm text-soft">
                     Nenhum evento nos próximos 7 dias.
                   </p>
                 ) : (
@@ -394,14 +394,14 @@ export default function Dashboard() {
                       <Link
                         key={event.idEvents}
                         to={eventRoutePaths.detail(event.idEvents)}
-                        className="flex items-center justify-between gap-3 rounded-xl border border-[#e8d5c9] bg-[#faf6f2] px-4 py-3 text-sm transition-colors hover:border-[#7a4430]"
+                        className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface-muted px-4 py-3 text-sm transition-colors hover:border-brand"
                       >
-                        <span className="font-semibold text-[#2C1810]">
+                        <span className="font-semibold text-fg">
                           {event.leadName ||
                             event.customerName ||
                             event.eventNumber}
                         </span>
-                        <span className="text-[#7a4430]">
+                        <span className="text-muted">
                           {event.eventDates?.[0]
                             ? formatDateDisplay(event.eventDates[0])
                             : "-"}
@@ -412,7 +412,7 @@ export default function Dashboard() {
                     attention.upcomingEvents.length ? (
                       <Link
                         to={eventRoutePaths.list}
-                        className="block text-xs font-semibold text-[#7a4430] hover:underline"
+                        className="block text-xs font-semibold text-muted hover:underline"
                       >
                         Ver todos ({attention.upcomingEventsTotal})
                       </Link>

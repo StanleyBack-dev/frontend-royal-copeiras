@@ -144,16 +144,16 @@ export default function EmployeeCreateModal({
           if (event.target === event.currentTarget && !saving) onClose();
         }}
       >
-        <div className="w-full max-w-2xl rounded-t-2xl border border-[#e8d5c4] bg-white shadow-2xl sm:rounded-2xl">
-          <div className="sticky top-0 z-10 flex items-start justify-between gap-4 rounded-t-2xl border-b border-[#f1e6de] bg-white px-5 py-4 sm:px-6">
+        <div className="w-full max-w-2xl rounded-t-2xl border border-border bg-white shadow-2xl sm:rounded-2xl">
+          <div className="sticky top-0 z-10 flex items-start justify-between gap-4 rounded-t-2xl border-b border-border bg-white px-5 py-4 sm:px-6">
             <div>
               <h2
                 id="employee-create-modal-title"
-                className="text-base font-bold text-[#2c1810]"
+                className="text-base font-bold text-fg"
               >
                 {employeeUiCopy.form.createTitle}
               </h2>
-              <p className="text-xs text-[#9a7563]">
+              <p className="text-xs text-soft">
                 {employeeUiCopy.form.createInlineDescription}
               </p>
             </div>
@@ -162,7 +162,7 @@ export default function EmployeeCreateModal({
               onClick={onClose}
               disabled={saving}
               aria-label="Fechar"
-              className="rounded-lg p-1.5 text-[#9a7563] transition-colors hover:bg-[#f5ede8] hover:text-[#2c1810] disabled:opacity-50"
+              className="rounded-lg p-1.5 text-soft transition-colors hover:bg-surface-muted hover:text-fg disabled:opacity-50"
             >
               <X size={18} />
             </button>

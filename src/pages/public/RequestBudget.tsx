@@ -734,10 +734,10 @@ export default function RequestBudget() {
                 isOpen={openSteps.address}
                 onToggle={() => toggleStep("address")}
               >
-                <div className="mb-3 flex items-start gap-2 rounded-lg border border-[#e8d5c9] bg-[#faf6f2] px-3 py-2">
+                <div className="mb-3 flex items-start gap-2 rounded-lg border border-border bg-surface-muted px-3 py-2">
                   <Info
                     size={16}
-                    className="mt-0.5 shrink-0 text-[#7a4430]"
+                    className="mt-0.5 shrink-0 text-muted"
                     aria-hidden
                   />
                   <p
@@ -779,7 +779,7 @@ export default function RequestBudget() {
                       disabled={addressNoNumber}
                       onChange={(event) => setAddressNumber(event.target.value)}
                     />
-                    <label className="mt-1 flex items-center gap-1.5 text-xs text-[#7a4430]">
+                    <label className="mt-1 flex items-center gap-1.5 text-xs text-muted">
                       <input
                         type="checkbox"
                         checked={addressNoNumber}

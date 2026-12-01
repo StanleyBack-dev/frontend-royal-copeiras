@@ -33,7 +33,11 @@ export interface UseLeadsResult {
   clearFilters: () => Promise<void>;
   nextPage: () => Promise<void>;
   prevPage: () => Promise<void>;
-  save: (formData: CreateLeadPayload, editing?: Lead | null) => Promise<void>;
+  /** Whether it was saved (a failure is already told to the person). */
+  save: (
+    formData: CreateLeadPayload,
+    editing?: Lead | null,
+  ) => Promise<boolean>;
   setLeads: React.Dispatch<React.SetStateAction<Lead[]>>;
 }
 
@@ -331,6 +335,7 @@ export function useLeads(): UseLeadsResult {
           limit: pagination.limit,
           ...filters,
         });
+        return true;
       } catch (err) {
         const message = getHttpErrorMessage(
           err,
@@ -338,6 +343,7 @@ export function useLeads(): UseLeadsResult {
         );
         setError(message);
         showError(leadUiCopy.errors.saveLeadFallback, message);
+        return false;
       } finally {
         setSaving(false);
       }

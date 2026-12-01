@@ -48,7 +48,8 @@ export default function LeadForm({ mode }: { mode: "create" | "edit" }) {
       return;
     }
 
-    await save(result.payload, editing);
+    if (!(await save(result.payload, editing))) return;
+
     navigate(leadRoutePaths.list);
   }
 

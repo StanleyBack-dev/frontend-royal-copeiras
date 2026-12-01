@@ -27,10 +27,11 @@ export interface UseEmployeesResult {
   setLimit: (limit: number) => Promise<void>;
   nextPage: () => Promise<void>;
   prevPage: () => Promise<void>;
+  /** Whether it was saved (a failure is already told to the person). */
   save: (
     formData: CreateEmployeePayload,
     editing?: Employee | null,
-  ) => Promise<void>;
+  ) => Promise<boolean>;
   setEmployees: React.Dispatch<React.SetStateAction<Employee[]>>;
 }
 
@@ -238,6 +239,7 @@ export function useEmployees(): UseEmployeesResult {
           limit: pagination.limit,
           idEmployees: currentRecord,
         });
+        return true;
       } catch (err) {
         const message = getHttpErrorMessage(
           err,
@@ -245,6 +247,7 @@ export function useEmployees(): UseEmployeesResult {
         );
         setError(message);
         showError(employeeUiCopy.errors.saveEmployeeFallback, message);
+        return false;
       } finally {
         setSaving(false);
       }

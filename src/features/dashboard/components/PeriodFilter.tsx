@@ -20,7 +20,7 @@ export default function PeriodFilter({
   onCustomEndDateChange,
 }: PeriodFilterProps) {
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-[#e8d5c9] bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-3 rounded-2xl border border-border bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex flex-wrap gap-2">
         {periodPresetOptions.map((option) => (
           <Button
@@ -43,7 +43,7 @@ export default function PeriodFilter({
             onChange={(event) => onCustomStartDateChange(event.target.value)}
             wrapperClassName="w-auto"
           />
-          <span className="text-sm text-[#7a4430]">até</span>
+          <span className="text-sm text-muted">até</span>
           <Input
             type="date"
             value={customEndDate}

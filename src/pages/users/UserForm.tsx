@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import UserFormTemplate from "@/components/templates/users/UserFormTemplate";
+import Button from "@/components/atoms/Button";
+import Checkbox from "@/components/atoms/Checkbox";
+import SectionCard from "@/components/organisms/SectionCard";
+import RecordFormTemplate from "@/components/templates/form/RecordFormTemplate";
 import LoadingOverlay from "@/components/molecules/LoadingOverlay";
 import {
   fetchUserPagePermissions,
@@ -150,7 +153,7 @@ export default function UserForm({ mode }: { mode: "create" | "edit" }) {
       return;
     }
 
-    await save(result.payload, editing);
+    if (!(await save(result.payload, editing))) return;
 
     if (editing?.idUsers && session?.user.idUsers === editing.idUsers) {
       try {
@@ -172,12 +175,12 @@ export default function UserForm({ mode }: { mode: "create" | "edit" }) {
     editing?.lockedUntil != null && new Date(editing.lockedUntil) > new Date();
 
   return (
-    <div className="space-y-4">
+    <>
       <LoadingOverlay
         open={mode === "edit" && !editing && loadingUser}
         label="Carregando usuário..."
       />
-      <UserFormTemplate<UserFormValues>
+      <RecordFormTemplate<UserFormValues>
         title={
           mode === "edit"
             ? userUiCopy.form.editTitle
@@ -199,68 +202,53 @@ export default function UserForm({ mode }: { mode: "create" | "edit" }) {
         errors={errors}
         saving={saving}
         onCancel={() => navigate(userRoutePaths.list)}
-      />
-      {isAdminMaster && (
-        <div className="rounded-xl border border-[#e8d5c9] bg-white px-4 py-4 text-sm text-[#7a4430] shadow-sm">
-          <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <span className="font-medium">
-              {userUiCopy.form.labels.pagePermissions}
-            </span>
-            <label className="flex items-center gap-2 text-xs sm:text-sm">
-              <input
-                type="checkbox"
-                checked={!!form.useGroupDefaults}
-                onChange={(event) =>
-                  handleGroupDefaultsToggle(event.currentTarget.checked)
-                }
-                disabled={saving}
-              />
-              {userUiCopy.form.labels.useGroupDefaults}
-            </label>
-          </div>
-
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3">
-            {pagePermissionOptions.map((option) => (
-              <label
-                key={option.key}
-                className="flex items-center gap-2 rounded border border-[#eadfd8] px-3 py-2"
-              >
-                <input
-                  type="checkbox"
+      >
+        {isAdminMaster ? (
+          <SectionCard title={userUiCopy.form.labels.pagePermissions}>
+            <Checkbox
+              label={userUiCopy.form.labels.useGroupDefaults}
+              checked={form.useGroupDefaults}
+              onChange={(event) =>
+                handleGroupDefaultsToggle(event.currentTarget.checked)
+              }
+              disabled={saving}
+            />
+            <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {pagePermissionOptions.map((option) => (
+                <Checkbox
+                  key={option.key}
+                  label={option.label}
                   checked={effectivePermissions.has(option.key)}
                   onChange={() => handlePermissionToggle(option.key)}
-                  disabled={saving || !!form.useGroupDefaults}
+                  disabled={saving || form.useGroupDefaults}
                 />
-                <span>{option.label}</span>
-              </label>
-            ))}
-          </div>
-        </div>
-      )}
-      {mode === "edit" && (
-        <div className="rounded-xl border border-[#e8d5c9] bg-white px-4 py-3 text-sm text-[#7a4430] shadow-sm">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-col gap-0.5">
-              <span>{userUiCopy.form.labels.unlockUser}</span>
-              {editing?.lockedUntil && (
-                <span className="text-xs text-[#9a7060]">
-                  {isLocked
-                    ? `Bloqueado até ${formatDateTimeDisplay(editing.lockedUntil)}`
-                    : "Não está bloqueado"}
-                </span>
-              )}
+              ))}
             </div>
-            <button
+          </SectionCard>
+        ) : null}
+        {mode === "edit" ? (
+          <SectionCard
+            title={userUiCopy.form.labels.unlockUser}
+            description={
+              editing?.lockedUntil
+                ? isLocked
+                  ? `Bloqueado até ${formatDateTimeDisplay(editing.lockedUntil)}`
+                  : "Não está bloqueado"
+                : undefined
+            }
+          >
+            <Button
               type="button"
-              disabled={saving || !isLocked}
-              onClick={handleUnlock}
-              className="rounded border border-[#d7b9a8] px-3 py-1.5 font-medium text-[#9a7060] transition-opacity hover:opacity-80 disabled:opacity-40"
+              variant="secondary"
+              disabled={!isLocked}
+              loading={saving}
+              onClick={() => void handleUnlock()}
             >
-              {saving ? "Aguarde..." : "Desbloquear"}
-            </button>
-          </div>
-        </div>
-      )}
-    </div>
+              Desbloquear
+            </Button>
+          </SectionCard>
+        ) : null}
+      </RecordFormTemplate>
+    </>
   );
 }

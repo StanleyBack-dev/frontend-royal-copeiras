@@ -161,7 +161,7 @@ export default function ResetRecoveredPassword() {
                   aria-label={
                     showNewPassword ? "Ocultar senha" : "Mostrar senha"
                   }
-                  className="flex items-center justify-center text-[#7a4430] hover:opacity-70 transition-opacity focus:outline-none"
+                  className="flex items-center justify-center text-muted hover:opacity-70 transition-opacity focus:outline-none"
                 >
                   {showNewPassword ? (
                     <EyeOffIcon size={18} />
@@ -187,7 +187,7 @@ export default function ResetRecoveredPassword() {
                   aria-label={
                     showConfirmPassword ? "Ocultar senha" : "Mostrar senha"
                   }
-                  className="flex items-center justify-center text-[#7a4430] hover:opacity-70 transition-opacity focus:outline-none"
+                  className="flex items-center justify-center text-muted hover:opacity-70 transition-opacity focus:outline-none"
                 >
                   {showConfirmPassword ? (
                     <EyeOffIcon size={18} />

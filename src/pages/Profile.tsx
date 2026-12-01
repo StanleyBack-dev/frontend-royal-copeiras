@@ -66,13 +66,13 @@ export default function Profile() {
           ) : null}
 
           {!canManage ? (
-            <div className="mb-4 rounded-xl border border-[#e8d5c9] bg-[#faf6f2] px-4 py-3 text-sm text-[#7a4430]">
+            <div className="mb-4 rounded-xl border border-border bg-surface-muted px-4 py-3 text-sm text-muted">
               Somente administradores podem editar os dados da empresa.
             </div>
           ) : null}
 
           {loading ? (
-            <p className="text-sm text-[#7a4430]">Carregando...</p>
+            <p className="text-sm text-muted">Carregando...</p>
           ) : (
             <div className="space-y-8">
               {COMPANY_PROFILE_FIELD_GROUPS.map((group) => (
@@ -81,11 +81,11 @@ export default function Profile() {
                   disabled={!canManage || saving}
                   className="border-0 p-0 m-0"
                 >
-                  <legend className="text-sm font-semibold text-[#2C1810]">
+                  <legend className="text-sm font-semibold text-fg">
                     {group.title}
                   </legend>
                   {group.description ? (
-                    <p className="mt-1 text-xs text-[#7a4430]">
+                    <p className="mt-1 text-xs text-muted">
                       {group.description}
                     </p>
                   ) : null}

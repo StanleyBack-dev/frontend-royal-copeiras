@@ -163,7 +163,7 @@ export default function Login() {
                   onClick={toggleShowPassword}
                   tabIndex={-1}
                   aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
-                  className="flex items-center justify-center text-[#7a4430] hover:opacity-70 transition-opacity focus:outline-none"
+                  className="flex items-center justify-center text-muted hover:opacity-70 transition-opacity focus:outline-none"
                 >
                   {showPassword ? (
                     <EyeOffIcon size={18} />
@@ -206,7 +206,7 @@ export default function Login() {
 
             <button
               type="button"
-              className="text-sm font-medium text-[#7a4430] hover:opacity-80 transition-opacity"
+              className="text-sm font-medium text-muted hover:opacity-80 transition-opacity"
               onClick={() => navigate(authRoutePaths.passwordRecovery)}
             >
               Esqueci minha senha

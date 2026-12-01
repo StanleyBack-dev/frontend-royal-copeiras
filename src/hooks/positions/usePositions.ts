@@ -27,10 +27,11 @@ export interface UsePositionsResult {
   setLimit: (limit: number) => Promise<void>;
   nextPage: () => Promise<void>;
   prevPage: () => Promise<void>;
+  /** Whether it was saved (a failure is already told to the person). */
   save: (
     formData: CreatePositionPayload,
     editing?: Position | null,
-  ) => Promise<void>;
+  ) => Promise<boolean>;
   setPositions: React.Dispatch<React.SetStateAction<Position[]>>;
 }
 
@@ -238,6 +239,7 @@ export function usePositions(): UsePositionsResult {
           limit: pagination.limit,
           idPositions: currentRecord,
         });
+        return true;
       } catch (err) {
         const message = getHttpErrorMessage(
           err,
@@ -245,6 +247,7 @@ export function usePositions(): UsePositionsResult {
         );
         setError(message);
         showError(positionUiCopy.errors.savePositionFallback, message);
+        return false;
       } finally {
         setSaving(false);
       }

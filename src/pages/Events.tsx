@@ -38,13 +38,13 @@ export default function Events() {
           ].map(([date, title, location]) => (
             <div
               key={title}
-              className="flex flex-col gap-2 rounded-xl border border-[#e8d5c9] bg-[#faf6f2] px-4 py-4 md:flex-row md:items-center md:justify-between"
+              className="flex flex-col gap-2 rounded-xl border border-border bg-surface-muted px-4 py-4 md:flex-row md:items-center md:justify-between"
             >
               <div>
-                <p className="text-sm font-semibold text-[#2C1810]">{title}</p>
-                <p className="text-sm text-[#7a4430]">{location}</p>
+                <p className="text-sm font-semibold text-fg">{title}</p>
+                <p className="text-sm text-muted">{location}</p>
               </div>
-              <span className="text-sm font-medium text-[#7a4430]">{date}</span>
+              <span className="text-sm font-medium text-muted">{date}</span>
             </div>
           ))}
         </div>
