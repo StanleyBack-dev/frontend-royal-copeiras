@@ -2,13 +2,18 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
-  Legend,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
 import type { PipelineTrendPoint } from "../model/aggregations";
+import {
+  chartAxisTick,
+  chartColors,
+  chartTooltipProps,
+} from "../model/chart-theme";
+import ChartLegend from "./ChartLegend";
 
 const SERIES_LABELS: Record<string, string> = {
   orcamentos: "Orçamentos criados",
@@ -20,38 +25,70 @@ export default function PipelineBarChart({
 }: {
   data: PipelineTrendPoint[];
 }) {
+  const totals = data.reduce(
+    (sum, point) => ({
+      budgets: sum.budgets + point.orcamentos,
+      contracts: sum.contracts + point.contratos,
+    }),
+    { budgets: 0, contracts: 0 },
+  );
+
   return (
-    <ResponsiveContainer width="100%" height={280}>
-      <BarChart data={data} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="#e8d5c9" />
-        <XAxis
-          dataKey="label"
-          tick={{ fontSize: 12, fill: "#7a4430" }}
-          axisLine={{ stroke: "#e8d5c9" }}
-          tickLine={false}
-        />
-        <YAxis
-          allowDecimals={false}
-          tick={{ fontSize: 12, fill: "#7a4430" }}
-          axisLine={false}
-          tickLine={false}
-          width={32}
-        />
-        <Tooltip
-          formatter={(value, name) => [
-            value,
-            SERIES_LABELS[String(name)] ?? String(name),
-          ]}
-          labelStyle={{ color: "#2c1810", fontWeight: 600 }}
-          contentStyle={{ borderRadius: 12, borderColor: "#e8d5c9" }}
-        />
-        <Legend
-          formatter={(value) => SERIES_LABELS[value] ?? value}
-          wrapperStyle={{ fontSize: 12 }}
-        />
-        <Bar dataKey="orcamentos" fill="#C9A227" radius={[6, 6, 0, 0]} />
-        <Bar dataKey="contratos" fill="#7a4430" radius={[6, 6, 0, 0]} />
-      </BarChart>
-    </ResponsiveContainer>
+    <>
+      <ChartLegend
+        items={[
+          {
+            label: SERIES_LABELS.orcamentos,
+            value: String(totals.budgets),
+            color: chartColors.budgets,
+          },
+          {
+            label: SERIES_LABELS.contratos,
+            value: String(totals.contracts),
+            color: chartColors.contracts,
+          },
+        ]}
+      />
+      <ResponsiveContainer width="100%" height={280}>
+        <BarChart
+          data={data}
+          margin={{ top: 8, right: 12, left: 0, bottom: 0 }}
+        >
+          <CartesianGrid vertical={false} stroke={chartColors.grid} />
+          <XAxis
+            dataKey="label"
+            tick={chartAxisTick}
+            axisLine={{ stroke: chartColors.grid }}
+            tickLine={false}
+          />
+          <YAxis
+            allowDecimals={false}
+            tick={chartAxisTick}
+            axisLine={false}
+            tickLine={false}
+            width={32}
+          />
+          <Tooltip
+            formatter={(value, name) => [
+              value,
+              SERIES_LABELS[String(name)] ?? String(name),
+            ]}
+            {...chartTooltipProps}
+          />
+          <Bar
+            dataKey="orcamentos"
+            fill={chartColors.budgets}
+            radius={[4, 4, 0, 0]}
+            maxBarSize={24}
+          />
+          <Bar
+            dataKey="contratos"
+            fill={chartColors.contracts}
+            radius={[4, 4, 0, 0]}
+            maxBarSize={24}
+          />
+        </BarChart>
+      </ResponsiveContainer>
+    </>
   );
 }

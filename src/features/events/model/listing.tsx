@@ -4,7 +4,6 @@ import {
   RowAction,
   type DataTableColumn,
   type RowActionsVariant,
-  type Tone,
 } from "../../../design-system";
 import type { Event, EventStatus } from "../../../api/events/schema";
 import { eventRoutePaths } from "../../../router/navigation/paths";
@@ -14,19 +13,12 @@ import {
   formatDateTimeDisplay,
 } from "../../../utils/format";
 import EventStatusSelect from "../components/EventStatusSelect";
-import { getEventStatusLabel, normalizeEventStatus } from "./constants";
+import { getEventStatusLabel, getEventStatusTone } from "./constants";
 import { eventUiCopy } from "./messages";
 
 export type EventItem = Event;
 
 const { columns } = eventUiCopy.list;
-
-const STATUS_TONES: Record<EventStatus, Tone> = {
-  scheduled: "info",
-  in_progress: "warning",
-  completed: "success",
-  canceled: "neutral",
-};
 
 function getEventOrderTimestamp(item: EventItem): number {
   const eventDates = item.eventDates ?? [];
@@ -122,15 +114,11 @@ export function getEventTableColumns(
       label: columns.status,
       desktop: "hidden",
       mobile: "control",
-      render: (item) => {
-        const status = normalizeEventStatus(item.status);
-
-        return (
-          <Badge tone={status ? STATUS_TONES[status] : "neutral"}>
-            {getEventStatusLabel(item.status)}
-          </Badge>
-        );
-      },
+      render: (item) => (
+        <Badge tone={getEventStatusTone(item.status)}>
+          {getEventStatusLabel(item.status)}
+        </Badge>
+      ),
     },
     {
       key: "statusChange",

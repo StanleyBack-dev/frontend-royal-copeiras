@@ -1,14 +1,9 @@
 import { fetchAllPages } from "@/api/shared/fetch-all-pages";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import {
-  ArrowLeft,
-  CalendarDays,
-  Clock,
-  MapPin,
-  Timer,
-  Users,
-} from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import { Badge, Card, cn, EmptyState, Spinner } from "@/design-system";
+import FormActionBar from "@/components/molecules/FormActionBar";
 import ManagementPanelTemplate from "@/components/templates/management/ManagementPanelTemplate";
 import SectionCard from "@/components/organisms/SectionCard";
 import Button from "@/components/atoms/Button";
@@ -19,7 +14,7 @@ import {
   eventUiCopy,
   getEventStatusLabel,
 } from "@/features/events";
-import { getEventStatusColors } from "@/features/events/model/constants";
+import { getEventStatusTone } from "@/features/events/model/constants";
 import { useToast } from "@/shared/toast/useToast";
 import { getEmployees } from "@/api/employees/methods/get";
 import type { Employee } from "@/api/employees/schema";
@@ -40,6 +35,7 @@ import {
   toCurrencyInputValue,
 } from "@/features/events/model/overtime";
 import {
+  formatCurrencyBRL,
   formatEventDayLong,
   formatEventDayShort,
 } from "@/features/events/model/formatters";
@@ -51,6 +47,7 @@ import EventAssignmentCard, {
   type EventAssignmentDraft,
   type EventAssignmentDraftErrors,
 } from "@/features/events/components/EventAssignmentCard";
+import EventDayCard from "@/features/events/components/EventDayCard";
 import EventFinancialSummary from "@/features/events/components/EventFinancialSummary";
 import EventServicesStatement from "@/features/events/components/EventServicesStatement";
 import { resolveAssignmentSlot } from "@/features/events/model/assignments";
@@ -179,11 +176,8 @@ export default function EventDetail() {
 
   if (loading || (!event && !isMissing)) {
     return (
-      <div className="flex h-64 items-center justify-center">
-        <div
-          className="h-8 w-8 animate-spin rounded-full border-2"
-          style={{ borderColor: "#7a4430", borderTopColor: "transparent" }}
-        />
+      <div className="grid h-64 place-items-center text-brand">
+        <Spinner />
       </div>
     );
   }
@@ -194,15 +188,14 @@ export default function EventDetail() {
         title={detailCopy.title}
         description={detailCopy.description}
       >
-        <div className="rounded-xl border border-border bg-surface-muted p-8 text-center text-sm text-muted">
-          Evento não encontrado.
-        </div>
+        <Card>
+          <EmptyState title="Evento não encontrado." />
+        </Card>
       </ManagementPanelTemplate>
     );
   }
 
   const eventId = event.idEvents;
-  const statusColors = getEventStatusColors(event.status);
 
   const draftAssignments = event.assignments ?? [];
   const detailedServices = [...(event.serviceBreakdown ?? [])].sort(
@@ -268,6 +261,7 @@ export default function EventDetail() {
     event.totalRevenue - Number(event.overtimeAmount || 0);
   const totalRevenue = servicesRevenue + overtimeRevenue;
   const totalCost = teamCost + overtimeCost + extraExpensesTotal;
+  const companyReceivable = totalRevenue - totalCost;
 
   // ── Pending changes ───────────────────────────────────────────────────────
   // An employee may work several days of the same event, but only one
@@ -560,17 +554,42 @@ export default function EventDetail() {
     }
   }
 
+  const saveButton = (
+    <Button
+      type="button"
+      variant="primary"
+      className="w-full"
+      onClick={() => {
+        void handleSave();
+      }}
+      loading={saving}
+      disabled={!hasPendingChanges}
+    >
+      {saving ? detailCopy.assignment.saving : detailCopy.summary.save}
+    </Button>
+  );
+  const saveStatus = (
+    <p
+      className={cn(
+        "text-xs xl:text-center",
+        hasPendingChanges ? "font-medium text-warning" : "text-muted",
+      )}
+    >
+      {hasPendingChanges
+        ? detailCopy.summary.pendingChanges
+        : detailCopy.summary.noChanges}
+    </p>
+  );
+
   return (
     <ManagementPanelTemplate
       title={
         event.eventNumber ? `Evento ${event.eventNumber}` : detailCopy.title
       }
       badge={
-        <span
-          className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${statusColors ? `${statusColors.bg} ${statusColors.text} ${statusColors.border}` : "border-border bg-surface-muted text-muted"}`}
-        >
+        <Badge tone={getEventStatusTone(event.status)}>
           {getEventStatusLabel(event.status)}
-        </span>
+        </Badge>
       }
       description={event.customerName || event.leadName || undefined}
       actions={
@@ -580,7 +599,7 @@ export default function EventDetail() {
           size="sm"
           onClick={() => navigate(eventRoutePaths.list)}
         >
-          <ArrowLeft size={14} className="mr-1.5" />
+          <ArrowLeft aria-hidden size={14} />
           Voltar para eventos
         </Button>
       }
@@ -588,7 +607,7 @@ export default function EventDetail() {
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="min-w-0 xl:col-start-1">
           <SectionCard title={detailCopy.infoSection}>
-            <dl className="grid grid-cols-2 gap-x-6 gap-y-4 lg:grid-cols-4">
+            <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
               <Fact
                 label={detailCopy.fields.customer}
                 value={event.customerName || event.leadName || "-"}
@@ -633,8 +652,8 @@ export default function EventDetail() {
             </div>
 
             {event.notes ? (
-              <div className="mt-4 rounded-xl bg-surface-muted px-4 py-3">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-soft">
+              <div className="mt-4 rounded-lg bg-surface-muted px-4 py-3">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
                   {detailCopy.fields.notes}
                 </p>
                 <p className="mt-1 whitespace-pre-line text-sm text-fg">
@@ -655,7 +674,7 @@ export default function EventDetail() {
               overtimeCost,
               extraExpenses: extraExpensesTotal,
               totalCost,
-              companyReceivable: totalRevenue - totalCost,
+              companyReceivable,
             }}
             overtimeLabel={
               overtimeMinutesDraft > 0
@@ -664,26 +683,8 @@ export default function EventDetail() {
             }
             footer={
               <div className="flex flex-col gap-2">
-                <Button
-                  type="button"
-                  variant="primary"
-                  className="w-full"
-                  onClick={() => {
-                    void handleSave();
-                  }}
-                  disabled={saving || !hasPendingChanges}
-                >
-                  {saving
-                    ? detailCopy.assignment.saving
-                    : detailCopy.summary.save}
-                </Button>
-                <p
-                  className={`text-center text-xs ${hasPendingChanges ? "text-amber-700" : "text-soft"}`}
-                >
-                  {hasPendingChanges
-                    ? detailCopy.summary.pendingChanges
-                    : detailCopy.summary.noChanges}
-                </p>
+                {saveButton}
+                {saveStatus}
               </div>
             }
           />
@@ -754,25 +755,23 @@ export default function EventDetail() {
             title={detailCopy.sections.team}
             action={
               activeAssignments.length > 0 ? (
-                <span
-                  className={`rounded-full px-3 py-1 text-xs font-semibold ${filledSlots === activeAssignments.length ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-800"}`}
+                <Badge
+                  tone={
+                    filledSlots === activeAssignments.length
+                      ? "success"
+                      : "warning"
+                  }
                 >
                   {detailCopy.sections.teamProgress
                     .replace("{done}", String(filledSlots))
                     .replace("{total}", String(activeAssignments.length))}
-                </span>
+                </Badge>
               ) : null
             }
           >
             {loadingEmployees ? (
-              <div className="flex h-16 items-center justify-center">
-                <div
-                  className="h-6 w-6 animate-spin rounded-full border-2"
-                  style={{
-                    borderColor: "#7a4430",
-                    borderTopColor: "transparent",
-                  }}
-                />
+              <div className="grid h-16 place-items-center text-brand">
+                <Spinner />
               </div>
             ) : draftAssignments.length === 0 ? (
               <p className="text-sm text-muted">{detailCopy.noAssignments}</p>
@@ -803,6 +802,19 @@ export default function EventDetail() {
         </div>
       </div>
 
+      {/* On smaller screens the summary scrolls away: saving stays in sight. */}
+      <div className="xl:hidden">
+        <FormActionBar>
+          <div className="flex min-w-0 flex-col justify-center">
+            <span className="truncate text-sm font-bold tabular-nums text-fg">
+              {formatCurrencyBRL(companyReceivable)}
+            </span>
+            {saveStatus}
+          </div>
+          {saveButton}
+        </FormActionBar>
+      </div>
+
       {creatingEmployeeFor ? (
         <EmployeeCreateModal
           initialValues={{
@@ -819,69 +831,10 @@ export default function EventDetail() {
 function Fact({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
-      <dt className="text-[11px] font-semibold uppercase tracking-wider text-soft">
+      <dt className="text-[11px] font-semibold uppercase tracking-wider text-muted">
         {label}
       </dt>
-      <dd className="mt-1 truncate text-sm font-medium text-fg">{value}</dd>
-    </div>
-  );
-}
-
-function EventDayCard({
-  title,
-  subtitle,
-  location,
-  arrival,
-  departure,
-  guests,
-  durationHours,
-}: {
-  title: string;
-  subtitle?: string;
-  location?: string;
-  arrival?: string;
-  departure?: string;
-  guests?: number;
-  durationHours?: number;
-}) {
-  return (
-    <div className="rounded-xl border border-border bg-surface-muted p-4">
-      <div className="flex items-start gap-2">
-        <CalendarDays size={16} className="mt-0.5 shrink-0 text-brand-ink" />
-        <div className="min-w-0">
-          <p className="text-sm font-semibold capitalize text-fg">{title}</p>
-          {subtitle ? (
-            <p className="text-xs capitalize text-soft">{subtitle}</p>
-          ) : null}
-        </div>
-      </div>
-      <div className="mt-3 grid grid-cols-2 gap-2 text-sm text-muted">
-        <DayDetail icon={<Clock size={14} />}>
-          {arrival || "-"} às {departure || "-"}
-        </DayDetail>
-        <DayDetail icon={<Timer size={14} />}>
-          {durationHours ? `${durationHours}h` : "-"}
-        </DayDetail>
-        <DayDetail icon={<Users size={14} />}>
-          {guests ?? "-"} convidados
-        </DayDetail>
-        <DayDetail icon={<MapPin size={14} />}>{location || "-"}</DayDetail>
-      </div>
-    </div>
-  );
-}
-
-function DayDetail({
-  icon,
-  children,
-}: {
-  icon: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <div className="flex min-w-0 items-center gap-1.5">
-      <span className="shrink-0 text-soft">{icon}</span>
-      <span className="truncate">{children}</span>
+      <dd className="mt-1 break-words text-sm font-medium text-fg">{value}</dd>
     </div>
   );
 }

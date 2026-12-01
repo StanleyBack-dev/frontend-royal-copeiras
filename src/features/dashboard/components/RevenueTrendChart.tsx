@@ -1,6 +1,5 @@
 import {
   CartesianGrid,
-  Legend,
   Line,
   LineChart,
   ResponsiveContainer,
@@ -8,18 +7,18 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { formatCurrency } from "@/utils/format";
 import type { RevenueTrendPoint } from "../model/aggregations";
-
-function formatCurrencyFull(value: number): string {
-  return new Intl.NumberFormat("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-  }).format(value);
-}
+import {
+  chartAxisTick,
+  chartColors,
+  chartTooltipProps,
+} from "../model/chart-theme";
+import ChartLegend from "./ChartLegend";
 
 function formatCurrencyShort(value: number): string {
   if (Math.abs(value) >= 1000) {
-    return `${(value / 1000).toFixed(1)}k`;
+    return `${(value / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} mil`;
   }
   return String(value);
 }
@@ -34,52 +33,74 @@ export default function RevenueTrendChart({
 }: {
   data: RevenueTrendPoint[];
 }) {
+  const totals = data.reduce(
+    (sum, point) => ({
+      gross: sum.gross + point.bruto,
+      net: sum.net + point.liquido,
+    }),
+    { gross: 0, net: 0 },
+  );
+
   return (
-    <ResponsiveContainer width="100%" height={280}>
-      <LineChart data={data} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="#e8d5c9" />
-        <XAxis
-          dataKey="label"
-          tick={{ fontSize: 12, fill: "#7a4430" }}
-          axisLine={{ stroke: "#e8d5c9" }}
-          tickLine={false}
-        />
-        <YAxis
-          tickFormatter={formatCurrencyShort}
-          tick={{ fontSize: 12, fill: "#7a4430" }}
-          axisLine={false}
-          tickLine={false}
-          width={48}
-        />
-        <Tooltip
-          formatter={(value, name) => [
-            formatCurrencyFull(Number(value ?? 0)),
-            SERIES_LABELS[String(name)] ?? String(name),
-          ]}
-          labelStyle={{ color: "#2c1810", fontWeight: 600 }}
-          contentStyle={{ borderRadius: 12, borderColor: "#e8d5c9" }}
-        />
-        <Legend
-          formatter={(value) => SERIES_LABELS[value] ?? value}
-          wrapperStyle={{ fontSize: 12 }}
-        />
-        <Line
-          type="monotone"
-          dataKey="bruto"
-          stroke="#C9A227"
-          strokeWidth={2.5}
-          dot={false}
-          activeDot={{ r: 5 }}
-        />
-        <Line
-          type="monotone"
-          dataKey="liquido"
-          stroke="#059669"
-          strokeWidth={2.5}
-          dot={false}
-          activeDot={{ r: 5 }}
-        />
-      </LineChart>
-    </ResponsiveContainer>
+    <>
+      <ChartLegend
+        items={[
+          {
+            label: SERIES_LABELS.bruto,
+            value: formatCurrency(totals.gross),
+            color: chartColors.gross,
+          },
+          {
+            label: SERIES_LABELS.liquido,
+            value: formatCurrency(totals.net),
+            color: chartColors.net,
+          },
+        ]}
+      />
+      <ResponsiveContainer width="100%" height={280}>
+        <LineChart
+          data={data}
+          margin={{ top: 8, right: 12, left: 0, bottom: 0 }}
+        >
+          <CartesianGrid vertical={false} stroke={chartColors.grid} />
+          <XAxis
+            dataKey="label"
+            tick={chartAxisTick}
+            axisLine={{ stroke: chartColors.grid }}
+            tickLine={false}
+          />
+          <YAxis
+            tickFormatter={formatCurrencyShort}
+            tick={chartAxisTick}
+            axisLine={false}
+            tickLine={false}
+            width={56}
+          />
+          <Tooltip
+            formatter={(value, name) => [
+              formatCurrency(Number(value ?? 0)),
+              SERIES_LABELS[String(name)] ?? String(name),
+            ]}
+            {...chartTooltipProps}
+          />
+          <Line
+            type="monotone"
+            dataKey="bruto"
+            stroke={chartColors.gross}
+            strokeWidth={2}
+            dot={false}
+            activeDot={{ r: 5 }}
+          />
+          <Line
+            type="monotone"
+            dataKey="liquido"
+            stroke={chartColors.net}
+            strokeWidth={2}
+            dot={false}
+            activeDot={{ r: 5 }}
+          />
+        </LineChart>
+      </ResponsiveContainer>
+    </>
   );
 }

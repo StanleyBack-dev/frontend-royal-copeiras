@@ -17,10 +17,10 @@ import {
 } from "./period";
 
 const STATUS_TONE_COLORS: Record<string, string> = {
-  neutral: "#64748b",
-  warning: "#d97706",
-  success: "#059669",
-  danger: "#e11d48",
+  neutral: "rgb(var(--soft))",
+  warning: "rgb(var(--brand))",
+  success: "rgb(var(--success))",
+  danger: "rgb(var(--danger))",
 };
 
 function roundCurrency(value: number): number {

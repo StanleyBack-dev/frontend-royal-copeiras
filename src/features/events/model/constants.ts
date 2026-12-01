@@ -1,4 +1,5 @@
 import type { EventStatus } from "../../../api/events/schema";
+import type { Tone } from "../../../design-system";
 
 export const EVENT_STATUS_LABELS: Record<EventStatus, string> = {
   scheduled: "Agendado",
@@ -7,30 +8,11 @@ export const EVENT_STATUS_LABELS: Record<EventStatus, string> = {
   canceled: "Cancelado",
 };
 
-export const EVENT_STATUS_COLORS: Record<
-  EventStatus,
-  { bg: string; text: string; border: string }
-> = {
-  scheduled: {
-    bg: "bg-blue-50",
-    text: "text-blue-700",
-    border: "border-blue-200",
-  },
-  in_progress: {
-    bg: "bg-amber-50",
-    text: "text-amber-800",
-    border: "border-amber-300",
-  },
-  completed: {
-    bg: "bg-emerald-100",
-    text: "text-emerald-800",
-    border: "border-emerald-300",
-  },
-  canceled: {
-    bg: "bg-sky-50",
-    text: "text-sky-700",
-    border: "border-sky-200",
-  },
+export const EVENT_STATUS_TONES: Record<EventStatus, Tone> = {
+  scheduled: "info",
+  in_progress: "warning",
+  completed: "success",
+  canceled: "neutral",
 };
 
 export const ALL_EVENT_STATUSES: EventStatus[] = [
@@ -61,8 +43,7 @@ export function getEventStatusLabel(status: string): string {
   return EVENT_STATUS_LABELS[normalizedStatus];
 }
 
-export function getEventStatusColors(status: string) {
+export function getEventStatusTone(status: string): Tone {
   const normalizedStatus = normalizeEventStatus(status);
-  if (!normalizedStatus) return undefined;
-  return EVENT_STATUS_COLORS[normalizedStatus];
+  return normalizedStatus ? EVENT_STATUS_TONES[normalizedStatus] : "neutral";
 }
