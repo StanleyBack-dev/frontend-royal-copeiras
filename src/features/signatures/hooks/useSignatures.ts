@@ -18,6 +18,7 @@ import { signatureUiCopy } from "../model/messages";
 interface SignatureFilters {
   status: string;
   idContracts: string;
+  idCustomers: string;
 }
 
 const DEFAULT_LIMIT = 10;
@@ -56,6 +57,7 @@ export function useSignatures() {
   const [filters, setFiltersState] = useState<SignatureFilters>({
     status: "",
     idContracts: "",
+    idCustomers: "",
   });
   const { showError, showSuccess } = useToast();
 
@@ -68,6 +70,7 @@ export function useSignatures() {
         limit: pagination.limit,
         status: filters.status || undefined,
         idContracts: filters.idContracts || undefined,
+        idCustomers: filters.idCustomers || undefined,
       });
       if (request !== latestRequestRef.current) return;
 
@@ -80,6 +83,8 @@ export function useSignatures() {
         idSignatures: entry.idSignatures,
         idContracts: entry.idContracts,
         contractNumber: entry.contractNumber || "-",
+        clientName: entry.clientName ?? undefined,
+        signerType: entry.signerType ?? undefined,
         contractStatus: (entry.contractStatus?.toLowerCase() ||
           "pending_signature") as Contract["status"],
         signatureProvider: entry.provider,
@@ -114,6 +119,7 @@ export function useSignatures() {
   }, [
     filters.status,
     filters.idContracts,
+    filters.idCustomers,
     pagination.currentPage,
     pagination.limit,
     showError,
@@ -137,7 +143,7 @@ export function useSignatures() {
   }, []);
 
   const clearFilters = useCallback(() => {
-    setFiltersState({ status: "", idContracts: "" });
+    setFiltersState({ status: "", idContracts: "", idCustomers: "" });
     setPagination((previous) => ({ ...previous, currentPage: 1 }));
   }, []);
 
