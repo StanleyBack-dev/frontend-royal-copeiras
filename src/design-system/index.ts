@@ -15,6 +15,7 @@ export {
 } from "./components/DataTable";
 export { EmptyState } from "./components/EmptyState";
 export { Modal } from "./components/Modal";
+export { Notice } from "./components/Notice";
 export { PageHeader } from "./components/PageHeader";
 export { Pagination } from "./components/Pagination";
 export { RowAction } from "./components/RowAction";

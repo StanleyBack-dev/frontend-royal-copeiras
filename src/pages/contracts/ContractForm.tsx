@@ -1,6 +1,6 @@
 import { updateContract } from "@/api/contracts/methods";
 import { getHttpErrorMessage } from "@/api/shared/http-error";
-import { Card } from "@/design-system";
+import { Card, Notice } from "@/design-system";
 import FormActionBar from "@/components/molecules/FormActionBar";
 import ActionBar, {
   type ActionBarAction,
@@ -1355,14 +1355,9 @@ export default function ContractForm({ mode }: { mode: "create" | "edit" }) {
     isNonDraftLocked || editing?.sentAt ? (
       <div className="space-y-4">
         {isNonDraftLocked ? (
-          <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-amber-800">
-              Edição bloqueada
-            </p>
-            <p className="mt-1 text-sm text-amber-900">
-              {contractUiCopy.form.notices.nonDraftLocked}
-            </p>
-          </div>
+          <Notice tone="warning" title="Edição bloqueada">
+            <p>{contractUiCopy.form.notices.nonDraftLocked}</p>
+          </Notice>
         ) : null}
 
         {editing?.sentAt ? (

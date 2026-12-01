@@ -1,4 +1,5 @@
 import Input from "@/components/atoms/Input";
+import { cn, inputClasses } from "@/design-system";
 import {
   paymentOriginOptions,
   paymentStatusOptions,
@@ -32,8 +33,6 @@ export default function PaymentItemsEditor({
 }: PaymentItemsEditorProps) {
   const fieldLabelClassName =
     "mb-1 block text-xs font-semibold uppercase tracking-wide text-muted";
-  const fieldControlClassName =
-    "w-full rounded-lg border px-3 py-2.5 text-sm outline-none";
 
   function formatCurrency(value: number) {
     return new Intl.NumberFormat("pt-BR", {
@@ -70,13 +69,7 @@ export default function PaymentItemsEditor({
                     {paymentUiCopy.form.labels.origin} *
                   </label>
                   <select
-                    className={fieldControlClassName}
-                    style={{
-                      borderColor: "#e8d5c9",
-                      color: "#2C1810",
-                      background:
-                        disabled || disableReferenceFields ? "#f5ede8" : "#fff",
-                    }}
+                    className={inputClasses}
                     value={item.origin}
                     onChange={(event) =>
                       onUpdateItem(index, { origin: event.target.value })
@@ -96,12 +89,7 @@ export default function PaymentItemsEditor({
                     {paymentUiCopy.form.labels.status} *
                   </label>
                   <select
-                    className={fieldControlClassName}
-                    style={{
-                      borderColor: "#e8d5c9",
-                      color: "#2C1810",
-                      background: disabled ? "#f5ede8" : "#fff",
-                    }}
+                    className={inputClasses}
                     value={item.status}
                     onChange={(event) =>
                       onUpdateItem(index, { status: event.target.value })
@@ -158,18 +146,17 @@ export default function PaymentItemsEditor({
                   {paymentUiCopy.form.sections.itemNotes}
                 </label>
                 <textarea
-                  className="w-full rounded-lg border border-border bg-white px-3 py-2.5 text-sm text-fg outline-none"
+                  className={cn(inputClasses, "!h-auto py-2.5")}
                   rows={2}
                   value={item.notes}
                   onChange={(event) =>
                     onUpdateItem(index, { notes: event.target.value })
                   }
                   disabled={disabled}
-                  style={{ background: disabled ? "#f5ede8" : "#fff" }}
                 />
               </div>
 
-              <div className="rounded-xl border border-border bg-white p-3">
+              <div className="rounded-lg border border-border bg-surface p-3">
                 <p className="text-xs font-semibold uppercase tracking-wide text-muted">
                   Extrato de valores
                 </p>
@@ -188,12 +175,6 @@ export default function PaymentItemsEditor({
                     placeholder={paymentUiCopy.form.placeholders.plannedAmount}
                     required
                     disabled={disabled || disableReferenceFields}
-                    style={{
-                      background:
-                        disabled || disableReferenceFields
-                          ? "#f5ede8"
-                          : undefined,
-                    }}
                   />
 
                   <div>

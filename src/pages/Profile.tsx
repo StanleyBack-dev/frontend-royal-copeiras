@@ -3,7 +3,7 @@ import Button from "@/components/atoms/Button";
 import Input from "@/components/atoms/Input";
 import Select from "@/components/atoms/Select";
 import SectionCard from "@/components/organisms/SectionCard";
-import { PageHeader } from "@/design-system";
+import { Notice, PageHeader } from "@/design-system";
 import { useAuthSession } from "@/features/auth";
 import {
   COMPANY_PROFILE_FIELD_GROUPS,
@@ -60,9 +60,9 @@ export default function Profile() {
           }
         >
           {error ? (
-            <div className="mb-4 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <Notice tone="danger" className="mb-4">
               {error}
-            </div>
+            </Notice>
           ) : null}
 
           {!canManage ? (

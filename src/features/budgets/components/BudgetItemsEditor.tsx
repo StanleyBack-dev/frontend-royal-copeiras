@@ -1,5 +1,6 @@
 import Button from "@/components/atoms/Button";
 import Input from "@/components/atoms/Input";
+import { inputClasses } from "@/design-system";
 import type { Position } from "@/api/positions/schema";
 import type { Supply } from "@/api/supplies/schema";
 import { formatSupplyUnit } from "@/features/supplies/model/units";
@@ -154,9 +155,9 @@ export default function BudgetItemsEditor({
           return (
             <div
               key={item.id || `budget-supply-${index}`}
-              className="rounded-2xl border border-border bg-[#f7f2fb] p-4"
+              className="rounded-2xl border border-brand-border bg-brand-soft p-4"
             >
-              <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#6b3fa0]">
+              <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-brand-ink">
                 Material / Insumo
               </div>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
@@ -165,12 +166,7 @@ export default function BudgetItemsEditor({
                     Material *
                   </label>
                   <select
-                    className="w-full px-3 py-2.5 rounded-lg text-sm border outline-none"
-                    style={{
-                      borderColor: "#e8d5c9",
-                      color: "#2C1810",
-                      background: disabled ? "#f5ede8" : "#fff",
-                    }}
+                    className={inputClasses}
                     value={item.idSupplies}
                     onChange={(event) => {
                       const nextId = event.target.value;
@@ -242,7 +238,7 @@ export default function BudgetItemsEditor({
                   <span className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">
                     Total do item
                   </span>
-                  <div className="rounded-lg border border-border bg-white px-3 py-2.5 text-sm text-fg">
+                  <div className="rounded-md border border-border bg-surface px-3 py-2.5 text-sm text-fg">
                     {formatCurrency(total)}
                   </div>
                 </div>
@@ -301,12 +297,7 @@ export default function BudgetItemsEditor({
                   Tipo de serviço *
                 </label>
                 <select
-                  className="w-full px-3 py-2.5 rounded-lg text-sm border outline-none"
-                  style={{
-                    borderColor: "#e8d5c9",
-                    color: "#2C1810",
-                    background: disabled ? "#f5ede8" : "#fff",
-                  }}
+                  className={inputClasses}
                   value={item.idPositions}
                   onChange={(event) => {
                     const nextPositionId = event.target.value;
@@ -416,7 +407,7 @@ export default function BudgetItemsEditor({
                               });
                             }}
                             disabled={isDisabled}
-                            className="accent-[#7a4430]"
+                            className="accent-brand"
                           />
                           {opt}
                         </label>
@@ -467,7 +458,7 @@ export default function BudgetItemsEditor({
                 <span className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">
                   Total do item
                 </span>
-                <div className="rounded-lg border border-border bg-white px-3 py-2.5 text-sm text-fg">
+                <div className="rounded-md border border-border bg-surface px-3 py-2.5 text-sm text-fg">
                   {formatCurrency(total)}
                 </div>
               </div>
@@ -475,7 +466,7 @@ export default function BudgetItemsEditor({
                 <label className="text-xs font-semibold uppercase tracking-wide mb-1 block text-muted">
                   Descrição (gerada automaticamente)
                 </label>
-                <div className="rounded-lg border border-border bg-white px-3 py-2.5 text-sm text-fg whitespace-pre-line min-h-[92px]">
+                <div className="rounded-md border border-border bg-surface px-3 py-2.5 text-sm text-fg whitespace-pre-line min-h-[92px]">
                   {buildDescriptionPreview(item)}
                 </div>
               </div>
