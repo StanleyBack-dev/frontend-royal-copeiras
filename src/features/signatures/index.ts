@@ -10,7 +10,6 @@ export {
   getContractStatusLabel,
   groupSignaturesByContract,
   getSignedCount,
-  getClientSigner,
   type SignatureItem,
   type SignatureContractGroup,
 } from "./model/listing";

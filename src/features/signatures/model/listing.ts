@@ -5,6 +5,7 @@ export interface SignatureItem {
   idSignatures: string;
   idContracts: string;
   contractNumber: string;
+  clientName?: string;
   contractStatus: Contract["status"];
   updatedAt: string;
   signatureStatus?: string;
@@ -21,6 +22,7 @@ export interface SignatureItem {
 export interface SignatureContractGroup {
   idContracts: string;
   contractNumber: string;
+  clientName?: string;
   contractStatus: Contract["status"];
   signatureProvider?: string;
   updatedAt: string;
@@ -30,21 +32,6 @@ export interface SignatureContractGroup {
 function isSignerSigned(signer: SignatureItem) {
   const status = (signer.signatureStatus || "").trim().toLowerCase();
   return status === "signed" || status === "completed";
-}
-
-/**
- * The client's own signer record — falls back to the first signer when
- * signerType isn't available (older records created before that field
- * existed), so the group always has a reasonable name to show.
- */
-export function getClientSigner(
-  group: Pick<SignatureContractGroup, "signers">,
-) {
-  return (
-    group.signers.find(
-      (signer) => (signer.signerType || "").toUpperCase() === "CLIENT",
-    ) || group.signers[0]
-  );
 }
 
 /**
@@ -65,6 +52,7 @@ export function groupSignaturesByContract(
       groups.set(item.idContracts, {
         idContracts: item.idContracts,
         contractNumber: item.contractNumber,
+        clientName: item.clientName,
         contractStatus: item.contractStatus,
         signatureProvider: item.signatureProvider,
         updatedAt: item.updatedAt,

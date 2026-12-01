@@ -5,7 +5,6 @@ import { contractRoutePaths } from "@/router/navigation/paths";
 import { formatDateTimeDisplay } from "@/utils/format";
 import { getContractStatusTone } from "../../contracts/model/status";
 import {
-  getClientSigner,
   getContractStatusLabel,
   getSignatureStatusLabel,
   getSignedCount,
@@ -100,8 +99,6 @@ function SignerCard({ signer }: { signer: SignatureItem }) {
 function ContractGroupRow({ group }: { group: SignatureContractGroup }) {
   const [open, setOpen] = useState(false);
   const signedCount = getSignedCount(group);
-  const clientSigner = getClientSigner(group);
-  const clientName = clientSigner?.signedByName || clientSigner?.signedByEmail;
 
   return (
     <li className="overflow-hidden rounded-lg border border-border bg-surface shadow-card">
@@ -121,7 +118,7 @@ function ContractGroupRow({ group }: { group: SignatureContractGroup }) {
           />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[15px] font-semibold text-fg">
-              {clientName || group.contractNumber}
+              {group.clientName || group.contractNumber}
             </span>
             <span className="mt-0.5 block truncate text-[13px] text-muted">
               {group.contractNumber} · {signedCount}/{group.signers.length}{" "}

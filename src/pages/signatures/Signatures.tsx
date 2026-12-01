@@ -2,6 +2,8 @@ import { useMemo } from "react";
 import { Combobox } from "@/design-system";
 import { toContractOption } from "@/features/contracts/model/options";
 import { fetchContracts } from "@/features/contracts/services/contract.service";
+import { toCustomerOption } from "@/features/customers/model/options";
+import { fetchCustomers } from "@/features/customers/services/customer.service";
 import { useRecordOptions } from "@/hooks/list/useRecordOptions";
 import ListFiltersPanel from "@/components/molecules/ListFiltersPanel";
 import ListPager from "@/components/molecules/ListPager";
@@ -30,6 +32,7 @@ export default function Signatures() {
 
   const groups = useMemo(() => groupSignaturesByContract(items), [items]);
 
+  const customerOptions = useRecordOptions(fetchCustomers, toCustomerOption);
   const contractOptions = useRecordOptions(fetchContracts, toContractOption);
 
   return (
@@ -38,9 +41,16 @@ export default function Signatures() {
       description={signatureUiCopy.list.description}
       filters={
         <ListFiltersPanel
-          hasActiveFilters={Boolean(filters.status || filters.idContracts)}
+          hasActiveFilters={Object.values(filters).some(Boolean)}
           onClear={clearFilters}
         >
+          <Combobox
+            label="Cliente"
+            placeholder="Todos os clientes"
+            options={customerOptions}
+            value={filters.idCustomers || null}
+            onSelect={(value) => setFilters({ idCustomers: value ?? "" })}
+          />
           <Combobox
             label="Contrato"
             placeholder="Todos os contratos"

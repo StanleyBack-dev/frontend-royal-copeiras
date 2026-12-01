@@ -6,6 +6,7 @@ export interface SignatureListQueryParams {
   page?: number;
   limit?: number;
   idContracts?: string;
+  idCustomers?: string;
   status?: string;
 }
 

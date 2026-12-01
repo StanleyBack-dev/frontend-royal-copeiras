@@ -12,6 +12,7 @@ export class GetSignaturesService {
             idSignatures
             idContracts
             contractNumber
+            clientName
             contractStatus
             provider
             envelopeId
