@@ -3,6 +3,7 @@ import type { ComponentType } from "react";
 import { useAuthSession } from "@/features/auth";
 import { Navigate, Route } from "react-router-dom";
 import AppLayout from "../AppLayout";
+import LegacyEditRedirect from "./LegacyEditRedirect";
 import {
   authRoutePaths,
   budgetRoutePaths,
@@ -157,7 +158,7 @@ export function AppShellRoutes({ userId }: AppShellRoutesProps) {
       />
       <Route
         path={leadRoutePaths.legacyEdit()}
-        element={<Navigate to={leadRoutePaths.edit()} replace />}
+        element={<LegacyEditRedirect to={leadRoutePaths.edit} />}
       />
       <Route element={<RequirePageAccessRoute view="budgets" />}>
         <Route
@@ -193,7 +194,7 @@ export function AppShellRoutes({ userId }: AppShellRoutesProps) {
       />
       <Route
         path={budgetRoutePaths.legacyEdit()}
-        element={<Navigate to={budgetRoutePaths.edit()} replace />}
+        element={<LegacyEditRedirect to={budgetRoutePaths.edit} />}
       />
       <Route element={<RequirePageAccessRoute view="contracts" />}>
         <Route
@@ -229,7 +230,7 @@ export function AppShellRoutes({ userId }: AppShellRoutesProps) {
       />
       <Route
         path={contractRoutePaths.legacyEdit()}
-        element={<Navigate to={contractRoutePaths.edit()} replace />}
+        element={<LegacyEditRedirect to={contractRoutePaths.edit} />}
       />
       <Route element={<RequirePageAccessRoute view="signatures" />}>
         <Route

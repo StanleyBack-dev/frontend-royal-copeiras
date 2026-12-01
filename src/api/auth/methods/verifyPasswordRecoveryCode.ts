@@ -14,7 +14,7 @@ export async function verifyPasswordRecoveryCode(
     VerifyPasswordRecoveryCodePayloadSchema.safeParse(payload);
 
   if (!parsedPayload.success) {
-    throw new Error("Dados do codigo de recuperacao invalidos.");
+    throw new Error("Dados do código de recuperação inválidos.");
   }
 
   try {
@@ -27,14 +27,14 @@ export async function verifyPasswordRecoveryCode(
     );
 
     if (!parsedResponse.success) {
-      throw new Error("Resposta de validacao do codigo invalida.");
+      throw new Error("Resposta de validação do código inválida.");
     }
 
     return parsedResponse.data;
   } catch (error) {
     throw normalizeAuthHttpError(
       error,
-      "Nao foi possivel validar o codigo de recuperacao.",
+      "Não foi possível validar o código de recuperação.",
     );
   }
 }

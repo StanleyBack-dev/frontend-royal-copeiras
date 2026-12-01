@@ -13,7 +13,7 @@ export async function login(
   const parsedPayload = LoginPayloadSchema.safeParse(payload);
 
   if (!parsedPayload.success) {
-    throw new Error("Dados de login invalidos.");
+    throw new Error("Dados de login inválidos.");
   }
 
   try {
@@ -24,11 +24,11 @@ export async function login(
     const parsedResponse = AuthSessionResponseSchema.safeParse(response.data);
 
     if (!parsedResponse.success) {
-      throw new Error("Resposta de autenticacao invalida.");
+      throw new Error("Resposta de autenticação inválida.");
     }
 
     return parsedResponse.data;
   } catch (error) {
-    throw normalizeAuthHttpError(error, "Nao foi possivel autenticar.");
+    throw normalizeAuthHttpError(error, "Não foi possível autenticar.");
   }
 }

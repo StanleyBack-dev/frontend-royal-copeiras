@@ -7,6 +7,7 @@ import { PositionsProviderOutlet } from "../../features/positions";
 import { SuppliesProviderOutlet } from "../../features/supplies";
 import { UsersProviderOutlet } from "../../features/users";
 import RequirePageAccessRoute from "../../features/auth/guards/RequirePageAccessRoute";
+import LegacyEditRedirect from "./LegacyEditRedirect";
 import {
   customerRoutePaths,
   employeeRoutePaths,
@@ -94,7 +95,7 @@ export function ManagementRoutes({ userId, loginPath }: ManagementRoutesProps) {
       />
       <Route
         path={customerRoutePaths.legacyEdit()}
-        element={<Navigate to={customerRoutePaths.edit()} replace />}
+        element={<LegacyEditRedirect to={customerRoutePaths.edit} />}
       />
 
       <Route element={<RequirePageAccessRoute view="employees" />}>
@@ -131,7 +132,7 @@ export function ManagementRoutes({ userId, loginPath }: ManagementRoutesProps) {
       />
       <Route
         path={employeeRoutePaths.legacyEdit()}
-        element={<Navigate to={employeeRoutePaths.edit()} replace />}
+        element={<LegacyEditRedirect to={employeeRoutePaths.edit} />}
       />
 
       <Route element={<RequirePageAccessRoute view="positions" />}>
@@ -168,7 +169,7 @@ export function ManagementRoutes({ userId, loginPath }: ManagementRoutesProps) {
       />
       <Route
         path={positionRoutePaths.legacyEdit()}
-        element={<Navigate to={positionRoutePaths.edit()} replace />}
+        element={<LegacyEditRedirect to={positionRoutePaths.edit} />}
       />
 
       <Route element={<RequirePageAccessRoute view="supplies" />}>
@@ -205,7 +206,7 @@ export function ManagementRoutes({ userId, loginPath }: ManagementRoutesProps) {
       />
       <Route
         path={supplyRoutePaths.legacyEdit()}
-        element={<Navigate to={supplyRoutePaths.edit()} replace />}
+        element={<LegacyEditRedirect to={supplyRoutePaths.edit} />}
       />
 
       <Route element={<RequirePageAccessRoute view="users" />}>
@@ -242,7 +243,7 @@ export function ManagementRoutes({ userId, loginPath }: ManagementRoutesProps) {
       />
       <Route
         path={userRoutePaths.legacyEdit()}
-        element={<Navigate to={userRoutePaths.edit()} replace />}
+        element={<LegacyEditRedirect to={userRoutePaths.edit} />}
       />
     </>
   );

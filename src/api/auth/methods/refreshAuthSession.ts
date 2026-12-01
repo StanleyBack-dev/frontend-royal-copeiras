@@ -8,11 +8,11 @@ export async function refreshAuthSession(): Promise<AuthSessionResponse> {
     const parsedResponse = AuthSessionResponseSchema.safeParse(response.data);
 
     if (!parsedResponse.success) {
-      throw new Error("Resposta de refresh de sessao invalida.");
+      throw new Error("Resposta de refresh de sessão inválida.");
     }
 
     return parsedResponse.data;
   } catch (error) {
-    throw normalizeAuthHttpError(error, "Nao foi possivel renovar a sessao.");
+    throw normalizeAuthHttpError(error, "Não foi possível renovar a sessão.");
   }
 }

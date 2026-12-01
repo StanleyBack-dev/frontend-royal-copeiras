@@ -53,7 +53,7 @@ export default function Login() {
         if (!session.authenticated) {
           showError(
             "Falha no login",
-            "Nao foi possivel autenticar com estas credenciais.",
+            "Não foi possível autenticar com estas credenciais.",
           );
           return;
         }
@@ -66,7 +66,7 @@ export default function Login() {
             variant: "info",
             title: "Alteracao de senha pendente",
             description:
-              "Seu usuario requer troca de senha no primeiro acesso.",
+              "Seu usuário requer troca de senha no primeiro acesso.",
           });
 
           navigate(authRoutePaths.firstAccessChangePassword, {
@@ -80,7 +80,7 @@ export default function Login() {
         const message =
           error instanceof AuthApiError || error instanceof Error
             ? error.message
-            : "Nao foi possivel realizar o login. Tente novamente.";
+            : "Não foi possível realizar o login. Tente novamente.";
 
         showError("Erro ao entrar", message);
       }

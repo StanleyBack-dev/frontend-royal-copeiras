@@ -46,15 +46,15 @@ export default function ForgotPassword() {
       setEmail(normalizedEmail);
       setStep("verify");
       showSuccess(
-        "Codigo enviado",
-        "Se o e-mail estiver cadastrado, enviamos um codigo de recuperacao.",
+        "Código enviado",
+        "Se o e-mail estiver cadastrado, enviamos um código de recuperação.",
       );
     } catch (error) {
       const message =
         error instanceof AuthApiError || error instanceof Error
           ? error.message
-          : "Nao foi possivel enviar o codigo de recuperacao.";
-      showError("Falha ao solicitar codigo", message);
+          : "Não foi possível enviar o código de recuperação.";
+      showError("Falha ao solicitar código", message);
     } finally {
       setRequesting(false);
     }
@@ -64,7 +64,7 @@ export default function ForgotPassword() {
     const normalizedCode = code.replace(/\D/g, "").slice(0, 5);
 
     if (normalizedCode.length !== 5) {
-      setCodeError("Informe o codigo de 5 digitos enviado por e-mail");
+      setCodeError("Informe o código de 5 digitos enviado por e-mail");
       return;
     }
 
@@ -79,7 +79,7 @@ export default function ForgotPassword() {
         recoveryToken: result.recoveryToken,
       });
       showSuccess(
-        "Codigo validado",
+        "Código validado",
         "Agora voce pode cadastrar sua nova senha.",
       );
       navigate(authRoutePaths.passwordRecoveryReset, { replace: true });
@@ -87,8 +87,8 @@ export default function ForgotPassword() {
       const message =
         error instanceof AuthApiError || error instanceof Error
           ? error.message
-          : "Nao foi possivel validar o codigo informado.";
-      showError("Codigo invalido", message);
+          : "Não foi possível validar o código informado.";
+      showError("Código inválido", message);
     } finally {
       setVerifying(false);
     }
@@ -124,8 +124,8 @@ export default function ForgotPassword() {
             }}
           >
             {step === "request"
-              ? "Informe seu e-mail para receber um codigo numerico de recuperacao."
-              : "Digite o codigo de 5 digitos enviado para o seu e-mail."}
+              ? "Informe seu e-mail para receber um código numérico de recuperação."
+              : "Digite o código de 5 digitos enviado para o seu e-mail."}
           </p>
         </div>
 
@@ -160,7 +160,7 @@ export default function ForgotPassword() {
                 loading={requesting}
                 className="w-full"
               >
-                Enviar codigo
+                Enviar código
               </Button>
             </form>
           ) : (
@@ -175,7 +175,7 @@ export default function ForgotPassword() {
               <Input label="E-mail" type="email" value={email} disabled />
 
               <Input
-                label="Codigo de verificacao"
+                label="Código de verificacao"
                 type="text"
                 inputMode="numeric"
                 placeholder="00000"
@@ -194,7 +194,7 @@ export default function ForgotPassword() {
                 loading={verifying}
                 className="w-full"
               >
-                Validar codigo
+                Validar código
               </Button>
 
               <button
@@ -206,7 +206,7 @@ export default function ForgotPassword() {
                   void handleRequestCode();
                 }}
               >
-                Reenviar codigo
+                Reenviar código
               </button>
             </form>
           )}

@@ -24,7 +24,7 @@ export async function loginWithPassword(
   const parsed = AuthSessionResponseSchema.safeParse(response);
 
   if (!parsed.success) {
-    throw new Error("Nao foi possivel validar a sessao de autenticacao.");
+    throw new Error("Não foi possível validar a sessão de autenticação.");
   }
 
   return parsed.data;

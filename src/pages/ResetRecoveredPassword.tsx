@@ -58,7 +58,7 @@ export default function ResetRecoveredPassword() {
     }
 
     if (confirmPassword !== newPassword) {
-      nextErrors.confirmPassword = "As senhas nao conferem";
+      nextErrors.confirmPassword = "As senhas não conferem";
     }
 
     if (Object.keys(nextErrors).length > 0) {
@@ -84,7 +84,7 @@ export default function ResetRecoveredPassword() {
       const message =
         error instanceof AuthApiError || error instanceof Error
           ? error.message
-          : "Nao foi possivel redefinir a senha.";
+          : "Não foi possível redefinir a senha.";
 
       if (
         error instanceof AuthApiError &&

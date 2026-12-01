@@ -7,7 +7,7 @@ export async function requestRecoveryCode(email: string) {
 
   if (!response.success) {
     throw new Error(
-      response.message || "Nao foi possivel solicitar a recuperacao de senha.",
+      response.message || "Não foi possível solicitar a recuperação de senha.",
     );
   }
 
@@ -18,7 +18,7 @@ export async function verifyRecoveryCode(email: string, code: string) {
   const response = await verifyPasswordRecoveryCode({ email, code });
 
   if (!response.success) {
-    throw new Error(response.message || "Nao foi possivel validar o codigo.");
+    throw new Error(response.message || "Não foi possível validar o código.");
   }
 
   return response.data;
@@ -34,7 +34,7 @@ export async function completePasswordRecovery(
   });
 
   if (!response.success) {
-    throw new Error(response.message || "Nao foi possivel redefinir a senha.");
+    throw new Error(response.message || "Não foi possível redefinir a senha.");
   }
 
   return response;

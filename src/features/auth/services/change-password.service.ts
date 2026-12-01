@@ -11,7 +11,7 @@ export async function changePasswordFirstAccess(
   const response = await changeMyPassword(payload);
 
   if (!response.success) {
-    throw new Error(response.message || "Nao foi possivel alterar sua senha.");
+    throw new Error(response.message || "Não foi possível alterar sua senha.");
   }
 
   return response;
