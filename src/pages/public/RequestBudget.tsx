@@ -4,8 +4,7 @@ import AccordionSection from "@/components/molecules/AccordionSection";
 import Button from "@/components/atoms/Button";
 import Input from "@/components/atoms/Input";
 import Select from "@/components/atoms/Select";
-import CrownIcon from "@/components/atoms/icons/CrownIcon";
-import { colors, typography } from "@/config";
+import AccessTemplate from "@/components/templates/access/AccessTemplate";
 import {
   verifyPublicIntakeCode,
   submitPublicIntake,
@@ -85,6 +84,23 @@ const emptyPublicSupplyItem: PublicBudgetItem = {
   ...emptyPublicBudgetItem,
   itemType: "SUPPLY",
 };
+
+const STEP_DESCRIPTIONS: Record<Step, string> = {
+  code: "Digite o código de 6 dígitos que você recebeu para liberar o formulário.",
+  form: "Conte pra gente sobre você e o seu evento.",
+  done: "Recebemos o seu pedido.",
+};
+
+/** On phones the wrong field may be far above the submit button. */
+function revealFirstError() {
+  requestAnimationFrame(() => {
+    const target = document.querySelector<HTMLElement>(
+      '[aria-invalid="true"], [role="alert"]',
+    );
+    target?.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (target?.matches("input, select")) target.focus({ preventScroll: true });
+  });
+}
 
 export default function RequestBudget() {
   const [step, setStep] = useState<Step>("code");
@@ -540,919 +556,821 @@ export default function RequestBudget() {
   }
 
   return (
-    <div
-      className="flex min-h-screen justify-center px-4 py-8 sm:px-6 md:items-center lg:px-8"
-      style={{ background: "#faf6f2" }}
+    <AccessTemplate
+      title="Solicitação de orçamento"
+      description={STEP_DESCRIPTIONS[step]}
+      wide={step === "form"}
     >
-      <div
-        className={`w-full ${
-          step === "form"
-            ? "max-w-lg md:max-w-3xl lg:max-w-5xl xl:max-w-6xl"
-            : "max-w-md md:max-w-lg"
-        }`}
-      >
-        <div className="mb-6 flex select-none flex-col items-center">
-          <div
-            className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl shadow-md"
-            style={{ background: "linear-gradient(135deg, #C9A227, #a8811a)" }}
-          >
-            <CrownIcon size={32} color="white" />
-          </div>
-          <h1
-            className="text-2xl font-bold tracking-tight"
-            style={{
-              color: colors.brown[800],
-              fontFamily: typography.fontFamily,
-            }}
-          >
-            Royal Copeiras
-          </h1>
-          <p
-            className="mt-1 text-sm"
-            style={{
-              color: colors.brown[500],
-              fontFamily: typography.fontFamily,
-            }}
-          >
-            Solicitação de orçamento
-          </p>
-        </div>
-
-        <div
-          className="rounded-2xl border bg-white px-4 py-6 shadow-md sm:px-6 md:px-8 md:py-8 lg:px-10 lg:py-10"
-          style={{ borderColor: colors.brown[100] }}
+      {step === "code" ? (
+        <form
+          onSubmit={(event) => void handleVerifyCode(event)}
+          noValidate
+          className="flex flex-col gap-5"
         >
-          {step === "code" ? (
-            <form
-              onSubmit={(event) => void handleVerifyCode(event)}
-              noValidate
-              className="flex flex-col gap-5"
-            >
-              <p className="text-sm" style={{ color: colors.brown[500] }}>
-                Digite o código de 6 dígitos que você recebeu para liberar o
-                formulário.
-              </p>
-              <Input
-                label="Código de acesso"
-                inputMode="numeric"
-                maxLength={6}
-                placeholder="000000"
-                value={code}
-                onChange={(event) => setCode(onlyDigits(event.target.value, 6))}
-                error={error || undefined}
-                autoFocus
-              />
-              <Button
-                type="submit"
-                variant="primary"
-                disabled={verifying || code.length !== 6}
-              >
-                {verifying ? "Verificando..." : "Continuar"}
-              </Button>
-            </form>
-          ) : null}
+          <Input
+            label="Código de acesso"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={6}
+            placeholder="000000"
+            value={code}
+            onChange={(event) => setCode(onlyDigits(event.target.value, 6))}
+            error={error || undefined}
+            autoFocus
+          />
+          <Button
+            type="submit"
+            variant="primary"
+            size="lg"
+            className="w-full"
+            loading={verifying}
+            disabled={code.length !== 6}
+          >
+            {verifying ? "Verificando..." : "Continuar"}
+          </Button>
+        </form>
+      ) : null}
 
-          {step === "form" ? (
-            <form
-              onSubmit={(event) => void handleSubmit(event)}
-              noValidate
-              className="flex flex-col gap-4"
-            >
-              <p className="text-sm" style={{ color: colors.brown[500] }}>
-                Conte pra gente sobre você e o seu evento.
-              </p>
-
-              <AccordionSection
-                title="Seus dados"
-                description="Como podemos te identificar e entrar em contato."
-                stepNumber={1}
-                hasError={Boolean(emailError || phoneError || documentError)}
-                isOpen={openSteps.contact}
-                onToggle={() => toggleStep("contact")}
-              >
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <div className="md:col-span-2">
-                    <Input
-                      label="Seu nome *"
-                      value={name}
-                      onChange={(event) => setName(event.target.value)}
-                      autoFocus
-                    />
-                  </div>
-                  <div className="md:col-span-2">
-                    <Input
-                      label="E-mail *"
-                      type="email"
-                      value={email}
-                      onChange={(event) => {
-                        setEmailError("");
-                        setEmail(event.target.value);
-                      }}
-                      error={emailError || undefined}
-                    />
-                  </div>
-                  <Select
-                    label="Tipo de telefone *"
-                    value={contactType}
-                    onChange={(event) =>
-                      handleContactTypeChange(event.target.value as ContactType)
-                    }
-                  >
-                    <option value="mobile">Celular</option>
-                    <option value="landline">Fixo</option>
-                  </Select>
-                  <Input
-                    label="Telefone / WhatsApp *"
-                    placeholder={
-                      contactType === "landline"
-                        ? "(11) 2345-6789"
-                        : "(11) 91234-5678"
-                    }
-                    inputMode="tel"
-                    maxLength={
-                      contactType === "landline"
-                        ? PHONE_MASK_LENGTH_LANDLINE
-                        : PHONE_MASK_LENGTH_MOBILE
-                    }
-                    value={phone}
-                    onChange={(event) => {
-                      setPhoneError("");
-                      setPhone(
-                        contactType === "landline"
-                          ? formatLandline(event.target.value)
-                          : formatPhone(event.target.value),
-                      );
-                    }}
-                    error={phoneError || undefined}
-                  />
-                  <Select
-                    label="Tipo de documento *"
-                    value={documentType}
-                    onChange={(event) =>
-                      handleDocumentTypeChange(
-                        event.target.value as DocumentType,
-                      )
-                    }
-                  >
-                    <option value="individual">Pessoa Física</option>
-                    <option value="company">Empresa</option>
-                  </Select>
-                  {documentType === "individual" ? (
-                    <Input
-                      label="CPF *"
-                      placeholder="123.456.789-09"
-                      inputMode="numeric"
-                      maxLength={CPF_MASK_LENGTH}
-                      value={cpf}
-                      onChange={(event) => {
-                        setDocumentError("");
-                        setCpf(formatCPF(event.target.value));
-                      }}
-                      error={documentError || undefined}
-                    />
-                  ) : (
-                    <Input
-                      label="CNPJ *"
-                      placeholder="12.345.678/0001-90"
-                      inputMode="numeric"
-                      maxLength={CNPJ_MASK_LENGTH}
-                      value={cnpj}
-                      onChange={(event) => {
-                        setDocumentError("");
-                        setCnpj(formatCNPJ(event.target.value));
-                      }}
-                      error={documentError || undefined}
-                    />
-                  )}
-                </div>
-              </AccordionSection>
-
-              <AccordionSection
-                title="Endereço do responsável"
-                description="Opcional. Usamos estes dados apenas para emitir o contrato caso o orçamento seja aprovado."
-                stepNumber={2}
-                isOpen={openSteps.address}
-                onToggle={() => toggleStep("address")}
-              >
-                <div className="mb-3 flex items-start gap-2 rounded-lg border border-border bg-surface-muted px-3 py-2">
-                  <Info
-                    size={16}
-                    className="mt-0.5 shrink-0 text-muted"
-                    aria-hidden
-                  />
-                  <p
-                    className="text-xs"
-                    style={{ color: colors.brown[500] }}
-                    title="O endereço é necessário para gerar o instrumento de contrato de prestação de serviços após a aprovação do orçamento. Nenhum campo é obrigatório."
-                  >
-                    Coletamos o endereço somente para elaborar o contrato de
-                    prestação de serviços após a aprovação do orçamento. Todos
-                    os campos são opcionais.
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                  <Input
-                    label="CEP"
-                    value={addressZipCode}
-                    inputMode="numeric"
-                    maxLength={9}
-                    placeholder="00000-000"
-                    onChange={(event) =>
-                      setAddressZipCode(formatCEP(event.target.value))
-                    }
-                  />
-                  <Input
-                    label="Logradouro"
-                    value={addressStreet}
-                    maxLength={160}
-                    placeholder="Rua 6"
-                    wrapperClassName="sm:col-span-2"
-                    onChange={(event) => setAddressStreet(event.target.value)}
-                  />
-                  <div>
-                    <Input
-                      label="Número"
-                      value={addressNumber}
-                      maxLength={20}
-                      placeholder="123"
-                      disabled={addressNoNumber}
-                      onChange={(event) => setAddressNumber(event.target.value)}
-                    />
-                    <label className="mt-1 flex items-center gap-1.5 text-xs text-muted">
-                      <input
-                        type="checkbox"
-                        checked={addressNoNumber}
-                        onChange={(event) => {
-                          setAddressNoNumber(event.target.checked);
-                          setAddressNumber(event.target.checked ? "S/N" : "");
-                        }}
-                      />
-                      Sem número
-                    </label>
-                  </div>
-                  <Input
-                    label="Complemento"
-                    value={addressComplement}
-                    maxLength={120}
-                    placeholder="Quadra 22 Lote 03"
-                    onChange={(event) =>
-                      setAddressComplement(event.target.value)
-                    }
-                  />
-                  <Input
-                    label="Bairro/Distrito"
-                    value={addressNeighborhood}
-                    maxLength={120}
-                    placeholder="Polo Empresarial"
-                    onChange={(event) =>
-                      setAddressNeighborhood(event.target.value)
-                    }
-                  />
-                  <Input
-                    label="Município"
-                    value={addressCity}
-                    maxLength={80}
-                    placeholder="Aparecida de Goiânia"
-                    onChange={(event) => setAddressCity(event.target.value)}
-                  />
-                  <Select
-                    label="UF"
-                    value={addressState}
-                    onChange={(event) => setAddressState(event.target.value)}
-                  >
-                    <option value="">Selecione a UF</option>
-                    {BRAZILIAN_STATE_OPTIONS.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </Select>
-                </div>
-              </AccordionSection>
-
-              <AccordionSection
-                title="Sobre o evento"
-                description="Datas, local, convidados e serviços de cada dia do evento."
-                stepNumber={3}
-                hasError={Boolean(
-                  eventScheduleError ||
-                  durationError ||
-                  eventLocationError ||
-                  guestCountError ||
-                  itemsError,
-                )}
-                isOpen={openSteps.event}
-                onToggle={() => toggleStep("event")}
-              >
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <Select
-                    label="Período do evento *"
-                    value={eventDateMode}
-                    onChange={(event) =>
-                      handleEventDateModeChange(
-                        event.target.value as EventDateMode,
-                      )
-                    }
-                  >
-                    <option value="single">Dia único</option>
-                    <option value="multiple">Mais de um dia</option>
-                  </Select>
-
-                  {eventDateMode === "multiple" ? (
-                    <Select
-                      label="Quantidade de dias *"
-                      value={eventDaysCount}
-                      onChange={(event) =>
-                        handleEventDaysCountChange(event.target.value)
-                      }
-                    >
-                      {Array.from(
-                        { length: BUDGET_EVENT_MAX_DAYS - 1 },
-                        (_, index) => index + 2,
-                      ).map((days) => (
-                        <option key={days} value={String(days)}>
-                          {days} dias
-                        </option>
-                      ))}
-                    </Select>
-                  ) : null}
-
-                  <div className="flex flex-col gap-3 md:col-span-2">
-                    {eventDateValues.map((eventDateValue, index) => (
-                      <div
-                        key={`event-schedule-${index}`}
-                        className="rounded-2xl border p-4"
-                        style={{ borderColor: colors.brown[100] }}
-                      >
-                        <p
-                          className="mb-3 text-xs font-semibold uppercase tracking-wide"
-                          style={{ color: colors.brown[500] }}
-                        >
-                          Dia {index + 1}
-                        </p>
-                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                          <Input
-                            label={`Data ${index + 1} *`}
-                            type="date"
-                            value={eventDateValue}
-                            onChange={(event) =>
-                              updateEventDate(index, event.target.value)
-                            }
-                            error={
-                              index === 0
-                                ? eventScheduleError || undefined
-                                : undefined
-                            }
-                          />
-                          <Input
-                            label={`Início do evento ${index + 1} *`}
-                            type="time"
-                            value={eventArrivalTimeValues[index] || ""}
-                            onChange={(event) =>
-                              updateEventArrivalTime(index, event.target.value)
-                            }
-                          />
-                          <Input
-                            label={`Fim do evento ${index + 1} *`}
-                            type="time"
-                            value={eventDepartureTimeValues[index] || ""}
-                            onChange={(event) =>
-                              updateEventDepartureTime(
-                                index,
-                                event.target.value,
-                              )
-                            }
-                          />
-                        </div>
-                        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                          <Input
-                            label={`Local do evento ${index + 1} *`}
-                            value={eventLocationValues[index] || ""}
-                            onChange={(event) =>
-                              updateEventLocation(index, event.target.value)
-                            }
-                            error={
-                              index === 0
-                                ? eventLocationError || undefined
-                                : undefined
-                            }
-                          />
-                          <Input
-                            label={`Convidados ${index + 1} *`}
-                            type="number"
-                            min={1}
-                            value={guestCountValues[index] || ""}
-                            onChange={(event) =>
-                              updateGuestCount(index, event.target.value)
-                            }
-                            error={
-                              index === 0
-                                ? guestCountError || undefined
-                                : undefined
-                            }
-                          />
-                          <div>
-                            <Select
-                              label={`Duração ${index + 1} *`}
-                              value={durationHoursValues[index] || ""}
-                              onChange={(event) =>
-                                updateDurationHours(index, event.target.value)
-                              }
-                            >
-                              <option value="">Selecione a duração</option>
-                              {budgetDurationOptions.map((option) => (
-                                <option key={option.value} value={option.value}>
-                                  {option.label}
-                                </option>
-                              ))}
-                            </Select>
-                            {index === 0 && durationError ? (
-                              <p className="mt-1 text-xs text-red-600">
-                                {durationError}
-                              </p>
-                            ) : null}
-                          </div>
-                        </div>
-
-                        <div
-                          className="mt-4 border-t pt-3"
-                          style={{ borderColor: colors.brown[100] }}
-                        >
-                          <div className="mb-3 flex items-start justify-between gap-3">
-                            <div>
-                              <p
-                                className="text-xs font-semibold uppercase tracking-wide"
-                                style={{ color: colors.brown[500] }}
-                              >
-                                {eventDayCount > 1
-                                  ? `Serviços — Dia ${index + 1} *`
-                                  : "Serviços desejados *"}
-                              </p>
-                              <p
-                                className="text-sm"
-                                style={{ color: colors.brown[500] }}
-                              >
-                                Selecione os tipos de serviço e a quantidade
-                                necessária.
-                              </p>
-                            </div>
-                            <div className="flex flex-wrap gap-2">
-                              <Button
-                                type="button"
-                                variant="secondary"
-                                style={{
-                                  background: "#f0e0bb",
-                                  color: "#6b4a2b",
-                                }}
-                                onClick={() => addItem(index)}
-                                disabled={
-                                  items.filter(
-                                    (dayItem) =>
-                                      dayItem.eventDateIndex === index &&
-                                      dayItem.itemType !== "SUPPLY",
-                                  ).length >= TOTAL_SERVICE_COMBOS
-                                }
-                              >
-                                Adicionar serviço
-                              </Button>
-                              <Button
-                                type="button"
-                                variant="secondary"
-                                style={{
-                                  background: "#e7dcf3",
-                                  color: "#4b3a66",
-                                }}
-                                onClick={() => addSupplyItem(index)}
-                                disabled={supplies.length === 0}
-                                title={
-                                  supplies.length === 0
-                                    ? "Nenhum material disponível no catálogo"
-                                    : undefined
-                                }
-                              >
-                                Adicionar material
-                              </Button>
-                            </div>
-                          </div>
-
-                          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                            {items
-                              .map((item, globalIndex) => ({
-                                item,
-                                globalIndex,
-                              }))
-                              .filter(
-                                ({ item }) => item.eventDateIndex === index,
-                              )
-                              .map(({ item, globalIndex }) => {
-                                const dayItemCount = items.filter(
-                                  (dayItem) => dayItem.eventDateIndex === index,
-                                ).length;
-
-                                if (item.itemType === "SUPPLY") {
-                                  const usedSupplyIds = new Set(
-                                    items
-                                      .filter(
-                                        (other, i) =>
-                                          i !== globalIndex &&
-                                          other.itemType === "SUPPLY" &&
-                                          other.eventDateIndex === index,
-                                      )
-                                      .map((other) => other.idSupplies)
-                                      .filter(Boolean),
-                                  );
-                                  const supplyOptions = supplies.filter(
-                                    (supply) =>
-                                      supply.idSupplies === item.idSupplies ||
-                                      !usedSupplyIds.has(supply.idSupplies),
-                                  );
-
-                                  return (
-                                    <div
-                                      key={`budget-item-${globalIndex}`}
-                                      className="rounded-2xl border p-4"
-                                      style={{
-                                        borderColor: colors.brown[100],
-                                      }}
-                                    >
-                                      <Select
-                                        label="Material *"
-                                        value={item.idSupplies}
-                                        onChange={(event) => {
-                                          const supply = supplies.find(
-                                            (candidate) =>
-                                              candidate.idSupplies ===
-                                              event.target.value,
-                                          );
-                                          updateItem(globalIndex, {
-                                            idSupplies: event.target.value,
-                                            description: supply?.name ?? "",
-                                            unit: supply?.defaultUnit ?? "",
-                                          });
-                                        }}
-                                      >
-                                        <option value="">
-                                          {supplies.length
-                                            ? "Selecione um material"
-                                            : "Nenhum material disponível"}
-                                        </option>
-                                        {supplyOptions.map((supply) => (
-                                          <option
-                                            key={supply.idSupplies}
-                                            value={supply.idSupplies}
-                                          >
-                                            {supply.name}
-                                          </option>
-                                        ))}
-                                      </Select>
-                                      <div className="mt-3 grid grid-cols-2 gap-3">
-                                        <Input
-                                          label="Unidade"
-                                          value={formatSupplyUnit(item.unit)}
-                                          readOnly
-                                          disabled
-                                          placeholder="Definida no material"
-                                        />
-                                        <Input
-                                          label="Quantidade *"
-                                          type="number"
-                                          min={1}
-                                          step={1}
-                                          value={item.quantity}
-                                          onChange={(event) =>
-                                            updateItem(globalIndex, {
-                                              quantity: event.target.value,
-                                            })
-                                          }
-                                        />
-                                      </div>
-                                      <div className="mt-3 flex justify-end">
-                                        <Button
-                                          type="button"
-                                          variant="secondary"
-                                          onClick={() =>
-                                            removeItem(globalIndex)
-                                          }
-                                          disabled={dayItemCount <= 1}
-                                        >
-                                          Remover
-                                        </Button>
-                                      </div>
-                                    </div>
-                                  );
-                                }
-
-                                const otherCombos = new Set(
-                                  items
-                                    .filter(
-                                      (other, i) =>
-                                        i !== globalIndex &&
-                                        other.eventDateIndex === index,
-                                    )
-                                    .map((other) =>
-                                      other.serviceType && other.gender
-                                        ? serviceComboKey(
-                                            other.serviceType,
-                                            other.gender,
-                                          )
-                                        : null,
-                                    )
-                                    .filter(Boolean) as string[],
-                                );
-                                const isTypeAvailable = (
-                                  type: BudgetServiceType,
-                                ) =>
-                                  serviceGenderOptions.some(
-                                    (gender) =>
-                                      !otherCombos.has(
-                                        serviceComboKey(type, gender),
-                                      ),
-                                  );
-
-                                return (
-                                  <div
-                                    key={`budget-item-${globalIndex}`}
-                                    className="rounded-2xl border p-4"
-                                    style={{ borderColor: colors.brown[100] }}
-                                  >
-                                    <Select
-                                      label="Tipo de serviço *"
-                                      value={item.serviceType}
-                                      onChange={(event) => {
-                                        const nextType = event.target.value as
-                                          | BudgetServiceType
-                                          | "";
-                                        const preferredGender: ServiceGenderOption =
-                                          "Masculino";
-                                        const nextGender =
-                                          nextType &&
-                                          !otherCombos.has(
-                                            serviceComboKey(
-                                              nextType,
-                                              preferredGender,
-                                            ),
-                                          )
-                                            ? preferredGender
-                                            : nextType
-                                              ? (serviceGenderOptions.find(
-                                                  (gender) =>
-                                                    !otherCombos.has(
-                                                      serviceComboKey(
-                                                        nextType,
-                                                        gender,
-                                                      ),
-                                                    ),
-                                                ) ?? "")
-                                              : "";
-                                        updateItem(globalIndex, {
-                                          serviceType: nextType,
-                                          gender: nextGender,
-                                        });
-                                      }}
-                                    >
-                                      <option value="">
-                                        Selecione o tipo de serviço
-                                      </option>
-                                      {budgetServiceTypeOptions
-                                        .filter(
-                                          (type) =>
-                                            type === item.serviceType ||
-                                            isTypeAvailable(type),
-                                        )
-                                        .map((type) => (
-                                          <option key={type} value={type}>
-                                            {type}
-                                          </option>
-                                        ))}
-                                    </Select>
-
-                                    {item.serviceType ? (
-                                      <div className="mt-2 flex gap-4">
-                                        {serviceGenderOptions.map(
-                                          (genderOption) => {
-                                            const isTaken = otherCombos.has(
-                                              serviceComboKey(
-                                                item.serviceType,
-                                                genderOption,
-                                              ),
-                                            );
-                                            return (
-                                              <label
-                                                key={genderOption}
-                                                className="flex cursor-pointer items-center gap-1.5 text-sm"
-                                                style={{
-                                                  color: colors.brown[800],
-                                                  opacity: isTaken ? 0.4 : 1,
-                                                  pointerEvents: isTaken
-                                                    ? "none"
-                                                    : "auto",
-                                                }}
-                                              >
-                                                <input
-                                                  type="radio"
-                                                  name={`item-gender-${globalIndex}`}
-                                                  value={genderOption}
-                                                  checked={
-                                                    item.gender === genderOption
-                                                  }
-                                                  onChange={() =>
-                                                    updateItem(globalIndex, {
-                                                      gender: genderOption,
-                                                    })
-                                                  }
-                                                  disabled={isTaken}
-                                                />
-                                                {genderOption}
-                                              </label>
-                                            );
-                                          },
-                                        )}
-                                      </div>
-                                    ) : null}
-
-                                    <div className="mt-3">
-                                      <Input
-                                        label="Quantidade *"
-                                        type="number"
-                                        min={1}
-                                        step={1}
-                                        value={item.quantity}
-                                        onChange={(event) =>
-                                          updateItem(globalIndex, {
-                                            quantity: event.target.value,
-                                          })
-                                        }
-                                      />
-                                    </div>
-
-                                    <div className="mt-3 flex justify-end">
-                                      <Button
-                                        type="button"
-                                        variant="secondary"
-                                        onClick={() => removeItem(globalIndex)}
-                                        disabled={dayItemCount <= 1}
-                                      >
-                                        Remover
-                                      </Button>
-                                    </div>
-                                  </div>
-                                );
-                              })}
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {itemsError ? (
-                  <p className="text-sm text-red-600">{itemsError}</p>
-                ) : null}
-              </AccordionSection>
-
-              {items.some(
-                (item) =>
-                  (item.serviceType && item.gender) ||
-                  (item.itemType === "SUPPLY" && item.idSupplies),
-              ) ? (
-                <div
-                  className="rounded-2xl border p-4"
-                  style={{
-                    borderColor: colors.brown[100],
-                    background: "#faf6f2",
+      {step === "form" ? (
+        <form
+          onSubmit={(event) => void handleSubmit(event).then(revealFirstError)}
+          noValidate
+          className="flex flex-col gap-4"
+        >
+          <AccordionSection
+            title="Seus dados"
+            description="Como podemos te identificar e entrar em contato."
+            stepNumber={1}
+            hasError={Boolean(emailError || phoneError || documentError)}
+            isOpen={
+              openSteps.contact ||
+              Boolean(emailError || phoneError || documentError)
+            }
+            onToggle={() => toggleStep("contact")}
+          >
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div className="md:col-span-2">
+                <Input
+                  label="Seu nome *"
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                  autoFocus
+                />
+              </div>
+              <div className="md:col-span-2">
+                <Input
+                  label="E-mail *"
+                  type="email"
+                  value={email}
+                  onChange={(event) => {
+                    setEmailError("");
+                    setEmail(event.target.value);
                   }}
+                  error={emailError || undefined}
+                />
+              </div>
+              <Select
+                label="Tipo de telefone *"
+                value={contactType}
+                onChange={(event) =>
+                  handleContactTypeChange(event.target.value as ContactType)
+                }
+              >
+                <option value="mobile">Celular</option>
+                <option value="landline">Fixo</option>
+              </Select>
+              <Input
+                label="Telefone / WhatsApp *"
+                placeholder={
+                  contactType === "landline"
+                    ? "(11) 2345-6789"
+                    : "(11) 91234-5678"
+                }
+                inputMode="tel"
+                maxLength={
+                  contactType === "landline"
+                    ? PHONE_MASK_LENGTH_LANDLINE
+                    : PHONE_MASK_LENGTH_MOBILE
+                }
+                value={phone}
+                onChange={(event) => {
+                  setPhoneError("");
+                  setPhone(
+                    contactType === "landline"
+                      ? formatLandline(event.target.value)
+                      : formatPhone(event.target.value),
+                  );
+                }}
+                error={phoneError || undefined}
+              />
+              <Select
+                label="Tipo de documento *"
+                value={documentType}
+                onChange={(event) =>
+                  handleDocumentTypeChange(event.target.value as DocumentType)
+                }
+              >
+                <option value="individual">Pessoa Física</option>
+                <option value="company">Empresa</option>
+              </Select>
+              {documentType === "individual" ? (
+                <Input
+                  label="CPF *"
+                  placeholder="123.456.789-09"
+                  inputMode="numeric"
+                  maxLength={CPF_MASK_LENGTH}
+                  value={cpf}
+                  onChange={(event) => {
+                    setDocumentError("");
+                    setCpf(formatCPF(event.target.value));
+                  }}
+                  error={documentError || undefined}
+                />
+              ) : (
+                <Input
+                  label="CNPJ *"
+                  placeholder="12.345.678/0001-90"
+                  inputMode="numeric"
+                  maxLength={CNPJ_MASK_LENGTH}
+                  value={cnpj}
+                  onChange={(event) => {
+                    setDocumentError("");
+                    setCnpj(formatCNPJ(event.target.value));
+                  }}
+                  error={documentError || undefined}
+                />
+              )}
+            </div>
+          </AccordionSection>
+
+          <AccordionSection
+            title="Endereço do responsável"
+            description="Opcional. Usamos estes dados apenas para emitir o contrato caso o orçamento seja aprovado."
+            stepNumber={2}
+            isOpen={openSteps.address}
+            onToggle={() => toggleStep("address")}
+          >
+            <div className="mb-3 flex items-start gap-2 rounded-md border border-border bg-surface-muted px-3 py-2">
+              <Info
+                size={16}
+                className="mt-0.5 shrink-0 text-muted"
+                aria-hidden
+              />
+              <p
+                className="text-xs text-muted"
+                title="O endereço é necessário para gerar o instrumento de contrato de prestação de serviços após a aprovação do orçamento. Nenhum campo é obrigatório."
+              >
+                Coletamos o endereço somente para elaborar o contrato de
+                prestação de serviços após a aprovação do orçamento. Todos os
+                campos são opcionais.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              <Input
+                label="CEP"
+                value={addressZipCode}
+                inputMode="numeric"
+                maxLength={9}
+                placeholder="00000-000"
+                onChange={(event) =>
+                  setAddressZipCode(formatCEP(event.target.value))
+                }
+              />
+              <Input
+                label="Logradouro"
+                value={addressStreet}
+                maxLength={160}
+                placeholder="Rua 6"
+                wrapperClassName="sm:col-span-2"
+                onChange={(event) => setAddressStreet(event.target.value)}
+              />
+              <div>
+                <Input
+                  label="Número"
+                  value={addressNumber}
+                  maxLength={20}
+                  placeholder="123"
+                  disabled={addressNoNumber}
+                  onChange={(event) => setAddressNumber(event.target.value)}
+                />
+                <label className="mt-1 flex min-h-9 items-center gap-2 text-[13px] text-muted">
+                  <input
+                    type="checkbox"
+                    checked={addressNoNumber}
+                    onChange={(event) => {
+                      setAddressNoNumber(event.target.checked);
+                      setAddressNumber(event.target.checked ? "S/N" : "");
+                    }}
+                  />
+                  Sem número
+                </label>
+              </div>
+              <Input
+                label="Complemento"
+                value={addressComplement}
+                maxLength={120}
+                placeholder="Quadra 22 Lote 03"
+                onChange={(event) => setAddressComplement(event.target.value)}
+              />
+              <Input
+                label="Bairro/Distrito"
+                value={addressNeighborhood}
+                maxLength={120}
+                placeholder="Polo Empresarial"
+                onChange={(event) => setAddressNeighborhood(event.target.value)}
+              />
+              <Input
+                label="Município"
+                value={addressCity}
+                maxLength={80}
+                placeholder="Aparecida de Goiânia"
+                onChange={(event) => setAddressCity(event.target.value)}
+              />
+              <Select
+                label="UF"
+                value={addressState}
+                onChange={(event) => setAddressState(event.target.value)}
+              >
+                <option value="">Selecione a UF</option>
+                {BRAZILIAN_STATE_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </Select>
+            </div>
+          </AccordionSection>
+
+          <AccordionSection
+            title="Sobre o evento"
+            description="Datas, local, convidados e serviços de cada dia do evento."
+            stepNumber={3}
+            hasError={Boolean(
+              eventScheduleError ||
+              durationError ||
+              eventLocationError ||
+              guestCountError ||
+              itemsError,
+            )}
+            isOpen={
+              openSteps.event ||
+              Boolean(
+                eventScheduleError ||
+                durationError ||
+                eventLocationError ||
+                guestCountError ||
+                itemsError,
+              )
+            }
+            onToggle={() => toggleStep("event")}
+          >
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <Select
+                label="Período do evento *"
+                value={eventDateMode}
+                onChange={(event) =>
+                  handleEventDateModeChange(event.target.value as EventDateMode)
+                }
+              >
+                <option value="single">Dia único</option>
+                <option value="multiple">Mais de um dia</option>
+              </Select>
+
+              {eventDateMode === "multiple" ? (
+                <Select
+                  label="Quantidade de dias *"
+                  value={eventDaysCount}
+                  onChange={(event) =>
+                    handleEventDaysCountChange(event.target.value)
+                  }
                 >
-                  <p
-                    className="mb-2 text-xs font-semibold uppercase tracking-wide"
-                    style={{ color: colors.brown[500] }}
+                  {Array.from(
+                    { length: BUDGET_EVENT_MAX_DAYS - 1 },
+                    (_, index) => index + 2,
+                  ).map((days) => (
+                    <option key={days} value={String(days)}>
+                      {days} dias
+                    </option>
+                  ))}
+                </Select>
+              ) : null}
+
+              <div className="flex flex-col gap-3 md:col-span-2">
+                {eventDateValues.map((eventDateValue, index) => (
+                  <div
+                    key={`event-schedule-${index}`}
+                    className="rounded-lg border p-3.5 sm:p-4 border-border"
                   >
-                    Resumo do pedido
-                  </p>
-
-                  {items.some((item) => item.serviceType && item.gender) ? (
-                    <>
-                      <p
-                        className="mb-1 text-xs font-semibold"
-                        style={{ color: colors.brown[500] }}
-                      >
-                        Serviços
-                      </p>
-                      <div className="flex flex-col gap-1">
-                        {items
-                          .filter((item) => item.serviceType && item.gender)
-                          .map((item, index) => (
-                            <div
-                              key={`summary-service-${index}`}
-                              className="flex items-center justify-between text-sm"
-                              style={{ color: colors.brown[800] }}
-                            >
-                              <span>
-                                {eventDayCount > 1
-                                  ? `Dia ${item.eventDateIndex + 1} — `
-                                  : ""}
-                                {item.serviceType} ({item.gender})
-                              </span>
-                              <span className="font-semibold">
-                                {item.quantity || 0}
-                              </span>
-                            </div>
+                    <p className="mb-3 text-[13px] font-semibold text-muted">
+                      Dia {index + 1}
+                    </p>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                      <Input
+                        label={`Data ${index + 1} *`}
+                        type="date"
+                        value={eventDateValue}
+                        onChange={(event) =>
+                          updateEventDate(index, event.target.value)
+                        }
+                        error={
+                          index === 0
+                            ? eventScheduleError || undefined
+                            : undefined
+                        }
+                      />
+                      <Input
+                        label={`Início do evento ${index + 1} *`}
+                        type="time"
+                        value={eventArrivalTimeValues[index] || ""}
+                        onChange={(event) =>
+                          updateEventArrivalTime(index, event.target.value)
+                        }
+                      />
+                      <Input
+                        label={`Fim do evento ${index + 1} *`}
+                        type="time"
+                        value={eventDepartureTimeValues[index] || ""}
+                        onChange={(event) =>
+                          updateEventDepartureTime(index, event.target.value)
+                        }
+                      />
+                    </div>
+                    <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                      <Input
+                        label={`Local do evento ${index + 1} *`}
+                        value={eventLocationValues[index] || ""}
+                        onChange={(event) =>
+                          updateEventLocation(index, event.target.value)
+                        }
+                        error={
+                          index === 0
+                            ? eventLocationError || undefined
+                            : undefined
+                        }
+                      />
+                      <Input
+                        label={`Convidados ${index + 1} *`}
+                        type="number"
+                        min={1}
+                        value={guestCountValues[index] || ""}
+                        onChange={(event) =>
+                          updateGuestCount(index, event.target.value)
+                        }
+                        error={
+                          index === 0 ? guestCountError || undefined : undefined
+                        }
+                      />
+                      <div>
+                        <Select
+                          label={`Duração ${index + 1} *`}
+                          value={durationHoursValues[index] || ""}
+                          onChange={(event) =>
+                            updateDurationHours(index, event.target.value)
+                          }
+                        >
+                          <option value="">Selecione a duração</option>
+                          {budgetDurationOptions.map((option) => (
+                            <option key={option.value} value={option.value}>
+                              {option.label}
+                            </option>
                           ))}
+                        </Select>
+                        {index === 0 && durationError ? (
+                          <p className="mt-1 text-xs font-medium text-danger">
+                            {durationError}
+                          </p>
+                        ) : null}
                       </div>
-                      <div
-                        className="mt-2 flex items-center justify-between border-t pt-2 text-sm font-semibold"
-                        style={{
-                          borderColor: colors.brown[100],
-                          color: colors.brown[800],
-                        }}
-                      >
-                        <span>Total de profissionais</span>
-                        <span>
-                          {items.reduce(
-                            (sum, item) =>
-                              item.serviceType && item.gender
-                                ? sum + (Number(item.quantity) || 0)
-                                : sum,
-                            0,
-                          )}
-                        </span>
-                      </div>
-                    </>
-                  ) : null}
+                    </div>
 
-                  {items.some(
-                    (item) => item.itemType === "SUPPLY" && item.idSupplies,
-                  ) ? (
-                    <>
-                      <p
-                        className="mb-1 mt-3 text-xs font-semibold"
-                        style={{ color: colors.brown[500] }}
-                      >
-                        Materiais
-                      </p>
-                      <div className="flex flex-col gap-1">
+                    <div className="mt-4 border-t pt-3 border-border">
+                      <div className="mb-3 flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+                        <div>
+                          <p className="text-[13px] font-semibold text-muted">
+                            {eventDayCount > 1
+                              ? `Serviços — Dia ${index + 1} *`
+                              : "Serviços desejados *"}
+                          </p>
+                          <p className="text-sm text-muted">
+                            Selecione os tipos de serviço e a quantidade
+                            necessária.
+                          </p>
+                        </div>
+                        <div className="grid grid-cols-1 gap-2 sm:flex sm:shrink-0">
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            onClick={() => addItem(index)}
+                            disabled={
+                              items.filter(
+                                (dayItem) =>
+                                  dayItem.eventDateIndex === index &&
+                                  dayItem.itemType !== "SUPPLY",
+                              ).length >= TOTAL_SERVICE_COMBOS
+                            }
+                          >
+                            Adicionar serviço
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            onClick={() => addSupplyItem(index)}
+                            disabled={supplies.length === 0}
+                            title={
+                              supplies.length === 0
+                                ? "Nenhum material disponível no catálogo"
+                                : undefined
+                            }
+                          >
+                            Adicionar material
+                          </Button>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
                         {items
-                          .filter(
-                            (item) =>
-                              item.itemType === "SUPPLY" && item.idSupplies,
-                          )
-                          .map((item, index) => {
-                            const supply = supplies.find(
-                              (candidate) =>
-                                candidate.idSupplies === item.idSupplies,
+                          .map((item, globalIndex) => ({
+                            item,
+                            globalIndex,
+                          }))
+                          .filter(({ item }) => item.eventDateIndex === index)
+                          .map(({ item, globalIndex }) => {
+                            const dayItemCount = items.filter(
+                              (dayItem) => dayItem.eventDateIndex === index,
+                            ).length;
+
+                            if (item.itemType === "SUPPLY") {
+                              const usedSupplyIds = new Set(
+                                items
+                                  .filter(
+                                    (other, i) =>
+                                      i !== globalIndex &&
+                                      other.itemType === "SUPPLY" &&
+                                      other.eventDateIndex === index,
+                                  )
+                                  .map((other) => other.idSupplies)
+                                  .filter(Boolean),
+                              );
+                              const supplyOptions = supplies.filter(
+                                (supply) =>
+                                  supply.idSupplies === item.idSupplies ||
+                                  !usedSupplyIds.has(supply.idSupplies),
+                              );
+
+                              return (
+                                <div
+                                  key={`budget-item-${globalIndex}`}
+                                  className="rounded-lg border p-3.5 sm:p-4 border-border"
+                                >
+                                  <Select
+                                    label="Material *"
+                                    value={item.idSupplies}
+                                    onChange={(event) => {
+                                      const supply = supplies.find(
+                                        (candidate) =>
+                                          candidate.idSupplies ===
+                                          event.target.value,
+                                      );
+                                      updateItem(globalIndex, {
+                                        idSupplies: event.target.value,
+                                        description: supply?.name ?? "",
+                                        unit: supply?.defaultUnit ?? "",
+                                      });
+                                    }}
+                                  >
+                                    <option value="">
+                                      {supplies.length
+                                        ? "Selecione um material"
+                                        : "Nenhum material disponível"}
+                                    </option>
+                                    {supplyOptions.map((supply) => (
+                                      <option
+                                        key={supply.idSupplies}
+                                        value={supply.idSupplies}
+                                      >
+                                        {supply.name}
+                                      </option>
+                                    ))}
+                                  </Select>
+                                  <div className="mt-3 grid grid-cols-2 gap-3">
+                                    <Input
+                                      label="Unidade"
+                                      value={formatSupplyUnit(item.unit)}
+                                      readOnly
+                                      disabled
+                                      placeholder="Definida no material"
+                                    />
+                                    <Input
+                                      label="Quantidade *"
+                                      type="number"
+                                      min={1}
+                                      step={1}
+                                      value={item.quantity}
+                                      onChange={(event) =>
+                                        updateItem(globalIndex, {
+                                          quantity: event.target.value,
+                                        })
+                                      }
+                                    />
+                                  </div>
+                                  <div className="mt-3 flex justify-end">
+                                    <Button
+                                      type="button"
+                                      variant="secondary"
+                                      onClick={() => removeItem(globalIndex)}
+                                      disabled={dayItemCount <= 1}
+                                    >
+                                      Remover
+                                    </Button>
+                                  </div>
+                                </div>
+                              );
+                            }
+
+                            const otherCombos = new Set(
+                              items
+                                .filter(
+                                  (other, i) =>
+                                    i !== globalIndex &&
+                                    other.eventDateIndex === index,
+                                )
+                                .map((other) =>
+                                  other.serviceType && other.gender
+                                    ? serviceComboKey(
+                                        other.serviceType,
+                                        other.gender,
+                                      )
+                                    : null,
+                                )
+                                .filter(Boolean) as string[],
                             );
-                            const unitLabel = formatSupplyUnit(
-                              supply?.defaultUnit ?? item.unit,
-                            );
+                            const isTypeAvailable = (type: BudgetServiceType) =>
+                              serviceGenderOptions.some(
+                                (gender) =>
+                                  !otherCombos.has(
+                                    serviceComboKey(type, gender),
+                                  ),
+                              );
+
                             return (
                               <div
-                                key={`summary-supply-${index}`}
-                                className="flex items-center justify-between text-sm"
-                                style={{ color: colors.brown[800] }}
+                                key={`budget-item-${globalIndex}`}
+                                className="rounded-lg border p-3.5 sm:p-4 border-border"
                               >
-                                <span>
-                                  {eventDayCount > 1
-                                    ? `Dia ${item.eventDateIndex + 1} — `
-                                    : ""}
-                                  {supply?.name ?? item.description}
-                                  {unitLabel ? ` (${unitLabel})` : ""}
-                                </span>
-                                <span className="font-semibold">
-                                  {item.quantity || 0}
-                                </span>
+                                <Select
+                                  label="Tipo de serviço *"
+                                  value={item.serviceType}
+                                  onChange={(event) => {
+                                    const nextType = event.target.value as
+                                      | BudgetServiceType
+                                      | "";
+                                    const preferredGender: ServiceGenderOption =
+                                      "Masculino";
+                                    const nextGender =
+                                      nextType &&
+                                      !otherCombos.has(
+                                        serviceComboKey(
+                                          nextType,
+                                          preferredGender,
+                                        ),
+                                      )
+                                        ? preferredGender
+                                        : nextType
+                                          ? (serviceGenderOptions.find(
+                                              (gender) =>
+                                                !otherCombos.has(
+                                                  serviceComboKey(
+                                                    nextType,
+                                                    gender,
+                                                  ),
+                                                ),
+                                            ) ?? "")
+                                          : "";
+                                    updateItem(globalIndex, {
+                                      serviceType: nextType,
+                                      gender: nextGender,
+                                    });
+                                  }}
+                                >
+                                  <option value="">
+                                    Selecione o tipo de serviço
+                                  </option>
+                                  {budgetServiceTypeOptions
+                                    .filter(
+                                      (type) =>
+                                        type === item.serviceType ||
+                                        isTypeAvailable(type),
+                                    )
+                                    .map((type) => (
+                                      <option key={type} value={type}>
+                                        {type}
+                                      </option>
+                                    ))}
+                                </Select>
+
+                                {item.serviceType ? (
+                                  <div className="mt-2 flex gap-4">
+                                    {serviceGenderOptions.map(
+                                      (genderOption) => {
+                                        const isTaken = otherCombos.has(
+                                          serviceComboKey(
+                                            item.serviceType,
+                                            genderOption,
+                                          ),
+                                        );
+                                        return (
+                                          <label
+                                            key={genderOption}
+                                            className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-fg has-[:disabled]:pointer-events-none has-[:disabled]:opacity-40"
+                                          >
+                                            <input
+                                              type="radio"
+                                              name={`item-gender-${globalIndex}`}
+                                              value={genderOption}
+                                              checked={
+                                                item.gender === genderOption
+                                              }
+                                              onChange={() =>
+                                                updateItem(globalIndex, {
+                                                  gender: genderOption,
+                                                })
+                                              }
+                                              disabled={isTaken}
+                                            />
+                                            {genderOption}
+                                          </label>
+                                        );
+                                      },
+                                    )}
+                                  </div>
+                                ) : null}
+
+                                <div className="mt-3">
+                                  <Input
+                                    label="Quantidade *"
+                                    type="number"
+                                    min={1}
+                                    step={1}
+                                    value={item.quantity}
+                                    onChange={(event) =>
+                                      updateItem(globalIndex, {
+                                        quantity: event.target.value,
+                                      })
+                                    }
+                                  />
+                                </div>
+
+                                <div className="mt-3 flex justify-end">
+                                  <Button
+                                    type="button"
+                                    variant="secondary"
+                                    onClick={() => removeItem(globalIndex)}
+                                    disabled={dayItemCount <= 1}
+                                  >
+                                    Remover
+                                  </Button>
+                                </div>
                               </div>
                             );
                           })}
                       </div>
-                    </>
-                  ) : null}
-                </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {itemsError ? (
+              <p role="alert" className="mt-3 text-sm font-medium text-danger">
+                {itemsError}
+              </p>
+            ) : null}
+          </AccordionSection>
+
+          {items.some(
+            (item) =>
+              (item.serviceType && item.gender) ||
+              (item.itemType === "SUPPLY" && item.idSupplies),
+          ) ? (
+            <div className="rounded-lg border p-3.5 sm:p-4 bg-surface-muted">
+              <p className="mb-2 text-[13px] font-semibold text-muted">
+                Resumo do pedido
+              </p>
+
+              {items.some((item) => item.serviceType && item.gender) ? (
+                <>
+                  <p className="mb-1 text-xs font-semibold text-muted">
+                    Serviços
+                  </p>
+                  <div className="flex flex-col gap-1">
+                    {items
+                      .filter((item) => item.serviceType && item.gender)
+                      .map((item, index) => (
+                        <div
+                          key={`summary-service-${index}`}
+                          className="flex items-start justify-between gap-3 text-sm text-fg"
+                        >
+                          <span>
+                            {eventDayCount > 1
+                              ? `Dia ${item.eventDateIndex + 1} — `
+                              : ""}
+                            {item.serviceType} ({item.gender})
+                          </span>
+                          <span className="font-semibold">
+                            {item.quantity || 0}
+                          </span>
+                        </div>
+                      ))}
+                  </div>
+                  <div className="mt-2 flex items-center justify-between border-t pt-2 text-sm font-semibold text-fg">
+                    <span>Total de profissionais</span>
+                    <span>
+                      {items.reduce(
+                        (sum, item) =>
+                          item.serviceType && item.gender
+                            ? sum + (Number(item.quantity) || 0)
+                            : sum,
+                        0,
+                      )}
+                    </span>
+                  </div>
+                </>
               ) : null}
 
-              {error ? <p className="text-sm text-red-600">{error}</p> : null}
-              <Button type="submit" variant="primary" disabled={submitting}>
-                {submitting ? "Enviando..." : "Enviar informações"}
-              </Button>
-            </form>
-          ) : null}
-
-          {step === "done" ? (
-            <div className="flex flex-col items-center gap-3 text-center">
-              <CheckCircle2 size={40} className="text-green-600" />
-              <p
-                className="text-base font-semibold"
-                style={{ color: colors.brown[800] }}
-              >
-                Informações recebidas!
-              </p>
-              <p className="text-sm" style={{ color: colors.brown[500] }}>
-                Obrigado! Vamos analisar os detalhes do seu evento e entrar em
-                contato em breve com o orçamento.
-              </p>
+              {items.some(
+                (item) => item.itemType === "SUPPLY" && item.idSupplies,
+              ) ? (
+                <>
+                  <p className="mb-1 mt-3 text-xs font-semibold text-muted">
+                    Materiais
+                  </p>
+                  <div className="flex flex-col gap-1">
+                    {items
+                      .filter(
+                        (item) => item.itemType === "SUPPLY" && item.idSupplies,
+                      )
+                      .map((item, index) => {
+                        const supply = supplies.find(
+                          (candidate) =>
+                            candidate.idSupplies === item.idSupplies,
+                        );
+                        const unitLabel = formatSupplyUnit(
+                          supply?.defaultUnit ?? item.unit,
+                        );
+                        return (
+                          <div
+                            key={`summary-supply-${index}`}
+                            className="flex items-start justify-between gap-3 text-sm text-fg"
+                          >
+                            <span>
+                              {eventDayCount > 1
+                                ? `Dia ${item.eventDateIndex + 1} — `
+                                : ""}
+                              {supply?.name ?? item.description}
+                              {unitLabel ? ` (${unitLabel})` : ""}
+                            </span>
+                            <span className="font-semibold">
+                              {item.quantity || 0}
+                            </span>
+                          </div>
+                        );
+                      })}
+                  </div>
+                </>
+              ) : null}
             </div>
           ) : null}
+
+          {error ? (
+            <p role="alert" className="mt-3 text-sm font-medium text-danger">
+              {error}
+            </p>
+          ) : null}
+          <Button
+            type="submit"
+            variant="primary"
+            size="lg"
+            className="w-full"
+            loading={submitting}
+          >
+            {submitting ? "Enviando..." : "Enviar informações"}
+          </Button>
+        </form>
+      ) : null}
+
+      {step === "done" ? (
+        <div className="flex flex-col items-center gap-3 text-center">
+          <CheckCircle2 aria-hidden className="size-12 text-success" />
+          <p className="text-base font-semibold text-fg">
+            Informações recebidas!
+          </p>
+          <p className="text-sm text-muted">
+            Obrigado! Vamos analisar os detalhes do seu evento e entrar em
+            contato em breve com o orçamento.
+          </p>
         </div>
-      </div>
-    </div>
+      ) : null}
+    </AccessTemplate>
   );
 }
