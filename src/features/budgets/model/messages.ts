@@ -10,6 +10,7 @@ export const budgetUiCopy = {
       lead: "Lead",
       status: "Status",
       createdAt: "Criação",
+      eventDates: "Data(s) do evento",
       eventLocation: "Local",
       totalAmount: "Total",
       validUntil: "Validade",

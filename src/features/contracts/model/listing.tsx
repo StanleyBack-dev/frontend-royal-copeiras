@@ -11,7 +11,7 @@ import {
   budgetRoutePaths,
   contractRoutePaths,
 } from "@/router/navigation/paths";
-import { formatDateTimeDisplay } from "@/utils/format";
+import { formatDateTimeDisplay, formatEventDates } from "@/utils/format";
 import { contractUiCopy } from "./messages";
 import { getContractStatusLabel, getContractStatusTone } from "./status";
 
@@ -81,6 +81,12 @@ export function getContractTableColumns(
       label: columns.validUntil,
       render: (contract) =>
         contract.validUntil ? formatDateTimeDisplay(contract.validUntil) : "-",
+    },
+    {
+      key: "eventDates",
+      label: columns.eventDates,
+      desktop: "detail",
+      render: (contract) => formatEventDates(contract.eventDates),
     },
     {
       key: "createdAt",

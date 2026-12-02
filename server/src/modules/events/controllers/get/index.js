@@ -33,6 +33,8 @@ export function getEventsController() {
           idCustomers: req.query.idCustomers || undefined,
           status: mappedStatus,
           upcoming: req.query.upcoming === "true" || undefined,
+          eventDateFrom: req.query.eventDateFrom || undefined,
+          eventDateTo: req.query.eventDateTo || undefined,
           startDate: req.query.startDate || undefined,
           endDate: req.query.endDate || undefined,
         },

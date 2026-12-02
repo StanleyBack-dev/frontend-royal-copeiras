@@ -6,7 +6,12 @@ import { useRecordOptions } from "@/hooks/list/useRecordOptions";
 import ListFiltersPanel from "@/components/molecules/ListFiltersPanel";
 import ListPager from "@/components/molecules/ListPager";
 import ListPageTemplate from "@/components/templates/list/ListPageTemplate";
+import Input from "@/components/atoms/Input";
 import { Combobox, DataTable } from "@/design-system";
+import {
+  eventPeriodOptions,
+  type EventPeriod,
+} from "@/features/events/model/period";
 import {
   renderEventActions,
   useEventsContext,
@@ -52,7 +57,10 @@ export default function Events() {
       filters={
         <ListFiltersPanel
           hasActiveFilters={Boolean(
-            activeStatusTab || filters.idCustomers || filters.idContracts,
+            activeStatusTab ||
+            filters.idCustomers ||
+            filters.idContracts ||
+            filters.period,
           )}
           onClear={clearFilters}
         >
@@ -65,6 +73,23 @@ export default function Events() {
               setActiveStatusTab((value ?? "") as EventsHeaderTab)
             }
           />
+          <Combobox
+            label="Período do evento"
+            placeholder="Todas as datas"
+            options={eventPeriodOptions}
+            value={filters.period || null}
+            onSelect={(value) =>
+              setFilters({ period: (value ?? "") as EventPeriod })
+            }
+          />
+          {filters.period === "month" ? (
+            <Input
+              type="month"
+              label="Mês do evento"
+              value={filters.month}
+              onChange={(event) => setFilters({ month: event.target.value })}
+            />
+          ) : null}
           <Combobox
             label="Cliente"
             placeholder="Todos os clientes"

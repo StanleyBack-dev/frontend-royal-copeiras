@@ -214,6 +214,12 @@ export function formatDateDisplay(value?: string): string {
   }).format(parsedDate);
 }
 
+/** The event days (YYYY-MM-DD) as "dd/mm/aaaa, dd/mm/aaaa", or "-". */
+export function formatEventDates(dates?: string[] | null): string {
+  if (!dates || dates.length === 0) return "-";
+  return dates.map((date) => formatDateDisplay(date) || date).join(", ");
+}
+
 export function formatDateTimeDisplay(value?: string): string {
   if (!value) return "";
 
