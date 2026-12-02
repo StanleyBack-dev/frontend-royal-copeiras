@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.0.1](https://github.com/StanleyBack-dev/frontend-royal-copeiras/compare/v2.0.0...v2.0.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* **signatures:** show only the contracts pending signature ([44eb1e7](https://github.com/StanleyBack-dev/frontend-royal-copeiras/commit/44eb1e7f3075eba0dfba14be30bdedbd72b45c1a))
+* **signatures:** show only the contracts pending signature ([c9dc6e1](https://github.com/StanleyBack-dev/frontend-royal-copeiras/commit/c9dc6e19e2cafcf16872b40b461314a9e31233ab))
+
 ## [2.0.0](https://github.com/StanleyBack-dev/frontend-royal-copeiras/compare/v1.52.0...v2.0.0) (2026-12-01)
 
 
