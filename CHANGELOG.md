@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.0](https://github.com/StanleyBack-dev/frontend-royal-copeiras/compare/v2.0.1...v2.1.0) (2026-12-02)
+
+
+### Features
+
+* **events:** show the event days and filter the events by period ([a985aad](https://github.com/StanleyBack-dev/frontend-royal-copeiras/commit/a985aad9d83858d7241654717ca60fdd758791a5))
+
 ## [2.0.1](https://github.com/StanleyBack-dev/frontend-royal-copeiras/compare/v2.0.0...v2.0.1) (2026-12-02)
 
 
