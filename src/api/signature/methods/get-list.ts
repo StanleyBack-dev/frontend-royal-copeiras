@@ -8,6 +8,8 @@ export interface SignatureListQueryParams {
   idContracts?: string;
   idCustomers?: string;
   status?: string;
+  /** Only the contracts in this status, with all of their signers. */
+  contractStatus?: string;
 }
 
 export async function getSignatures(params: SignatureListQueryParams = {}) {
