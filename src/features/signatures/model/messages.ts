@@ -2,8 +2,8 @@ export const signatureUiCopy = {
   list: {
     title: "Assinaturas",
     description:
-      "Acompanhe solicitações de assinatura digital vinculadas aos contratos.",
-    emptyMessage: "Nenhuma assinatura encontrada.",
+      "Contratos aguardando assinatura digital. Os assinados ou encerrados saem da lista.",
+    emptyMessage: "Nenhum contrato aguardando assinatura.",
     columns: {
       contractNumber: "Contrato",
       signer: "Signatário",
