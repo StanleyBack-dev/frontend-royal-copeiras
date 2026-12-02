@@ -69,6 +69,8 @@ export function useSignatures() {
         page: pagination.currentPage,
         limit: pagination.limit,
         status: filters.status || undefined,
+        // The screen is a to-do list: signed or closed contracts leave it.
+        contractStatus: "pending_signature",
         idContracts: filters.idContracts || undefined,
         idCustomers: filters.idCustomers || undefined,
       });
@@ -190,6 +192,8 @@ export function useSignatures() {
           ),
         );
         showSuccess(signatureUiCopy.success.refreshed);
+        // No longer pending: it leaves the list.
+        if (nextContractStatus !== "pending_signature") void load();
       } catch (error) {
         const message = getHttpErrorMessage(
           error,
@@ -200,7 +204,7 @@ export function useSignatures() {
         setUpdatingRowId(null);
       }
     },
-    [showError, showSuccess],
+    [load, showError, showSuccess],
   );
 
   const cancelRequest = useCallback(
@@ -224,6 +228,7 @@ export function useSignatures() {
           ),
         );
         showSuccess(signatureUiCopy.success.cancelled);
+        void load();
       } catch (error) {
         const message = getHttpErrorMessage(
           error,
@@ -234,7 +239,7 @@ export function useSignatures() {
         setUpdatingRowId(null);
       }
     },
-    [showError, showSuccess],
+    [load, showError, showSuccess],
   );
 
   return {
