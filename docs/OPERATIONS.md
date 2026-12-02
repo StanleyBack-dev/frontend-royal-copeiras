@@ -18,14 +18,16 @@ this app depends on it. The version is in the sidebar.
 
 ## Secrets
 
-| Where             | Names                                                                                                  |
-| ----------------- | ------------------------------------------------------------------------------------------------------ |
-| GitHub → Actions  | `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, `API_URL`, `CRON_SECRET`, `RELEASE_PLEASE_TOKEN` |
-| Vercel Production | `BACKEND_GRAPHQL_URL` and the other variables read by `server/src/config/env.js`                       |
+| Where             | Names                                                                                                                 |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------- |
+| GitHub → Actions  | `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, `API_URL`, `CRON_SECRET`, `RELEASE_PLEASE_TOKEN`, `SONAR_TOKEN` |
+| Vercel Production | `BACKEND_GRAPHQL_URL` and the other variables read by `server/src/config/env.js`                                      |
 
 `API_URL` and `CRON_SECRET` are the backend's, only to send the alert of a
 failed deploy. `RELEASE_PLEASE_TOKEN` **expires**: without it CI does not start
 on the release pull request.
+`SONAR_TOKEN` is a token of SonarQube Cloud (My Account → Security), used by
+`.github/workflows/sonar.yml`. The analysis is not a required check yet.
 
 ## Protected branches
 

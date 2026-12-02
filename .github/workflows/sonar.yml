@@ -1,0 +1,34 @@
+name: Sonar
+
+# Quality and security analysis at SonarQube Cloud. Apart from ci.yml on
+# purpose: every job there is a required check, and the quality gate starts as
+# advice; it becomes required once it is stable.
+on:
+  pull_request:
+    branches: [master, "project/**"]
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sonar-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  sonar:
+    name: sonar
+    # Release PRs only bump the version. A fork gets no SONAR_TOKEN.
+    if: ${{ !startsWith(github.head_ref, 'release-please--') && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # The blame of every line tells new code from old.
+          fetch-depth: 0
+      # Pinned to a commit: the step gets the token. v8.5.1.
+      - uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
