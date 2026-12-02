@@ -11,6 +11,7 @@ import {
   type EventItem,
 } from "../model/listing";
 import { eventUiCopy } from "../model/messages";
+import { resolveEventPeriod, type EventPeriod } from "../model/period";
 import type {
   EventStatus,
   UpdateEventAssignmentPayload,
@@ -20,7 +21,17 @@ import type {
 interface EventFilters {
   idCustomers: string;
   idContracts: string;
+  period: EventPeriod;
+  /** YYYY-MM, when the period is "month". */
+  month: string;
 }
+
+const EMPTY_FILTERS: EventFilters = {
+  idCustomers: "",
+  idContracts: "",
+  period: "",
+  month: "",
+};
 
 type EventsHeaderTab = EventStatus | "" | "__upcoming__";
 
@@ -43,17 +54,17 @@ export function useEvents() {
     totalPages: 0,
     hasNextPage: false,
   });
-  const [filters, setFiltersState] = useState<EventFilters>({
-    idCustomers: "",
-    idContracts: "",
-  });
+  const [filters, setFiltersState] = useState<EventFilters>(EMPTY_FILTERS);
   const { showError, showSuccess } = useToast();
 
   const load = useCallback(async () => {
     const request = ++latestRequestRef.current;
     setLoading(true);
     try {
+      const eventDays = resolveEventPeriod(filters.period, filters.month);
       const response = await getEvents({
+        eventDateFrom: eventDays?.from,
+        eventDateTo: eventDays?.to,
         page: pagination.currentPage,
         limit: pagination.limit,
         idCustomers: filters.idCustomers || undefined,
@@ -100,6 +111,8 @@ export function useEvents() {
     activeStatusTab,
     filters.idCustomers,
     filters.idContracts,
+    filters.period,
+    filters.month,
     pagination.currentPage,
     pagination.limit,
     showError,
@@ -147,7 +160,7 @@ export function useEvents() {
   }
 
   function clearFilters() {
-    setFiltersState({ idCustomers: "", idContracts: "" });
+    setFiltersState(EMPTY_FILTERS);
     setActiveStatusTab("");
     setPagination((prev) => ({ ...prev, currentPage: 1 }));
   }

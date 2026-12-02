@@ -12,6 +12,9 @@ export interface EventListQueryParams {
   idCustomers?: string;
   upcoming?: boolean;
   status?: string;
+  /** Only events with a day (YYYY-MM-DD) inside this period. */
+  eventDateFrom?: string;
+  eventDateTo?: string;
 }
 
 export async function getEvents(params: EventListQueryParams = {}) {

@@ -11,7 +11,11 @@ import {
   budgetRoutePaths,
   contractRoutePaths,
 } from "../../../router/navigation/paths";
-import { formatCurrency, formatDateTimeDisplay } from "../../../utils/format";
+import {
+  formatCurrency,
+  formatDateTimeDisplay,
+  formatEventDates,
+} from "../../../utils/format";
 import BudgetPreviewAction from "../components/BudgetPreviewAction";
 import { budgetUiCopy } from "./messages";
 import { getBudgetStatusLabel, getBudgetStatusTone } from "./status";
@@ -111,6 +115,12 @@ export function getBudgetTableColumns(
       key: "validUntil",
       label: columns.validUntil,
       render: (budget) => formatDateTimeDisplay(budget.validUntil),
+    },
+    {
+      key: "eventDates",
+      label: columns.eventDates,
+      desktop: "detail",
+      render: (budget) => formatEventDates(budget.eventDates),
     },
     {
       key: "eventLocation",

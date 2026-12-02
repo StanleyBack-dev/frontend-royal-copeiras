@@ -9,7 +9,7 @@ import type { Event, EventStatus } from "../../../api/events/schema";
 import { eventRoutePaths } from "../../../router/navigation/paths";
 import {
   formatCurrency,
-  formatDateDisplay,
+  formatEventDates,
   formatDateTimeDisplay,
 } from "../../../utils/format";
 import EventStatusSelect from "../components/EventStatusSelect";
@@ -44,11 +44,6 @@ export function sortEventsByNearestDate(items: EventItem[]): EventItem[] {
 
     return Date.parse(right.createdAt) - Date.parse(left.createdAt);
   });
-}
-
-function formatEventDates(dates?: string[] | null): string {
-  if (!dates || dates.length === 0) return "-";
-  return dates.map((date) => formatDateDisplay(date) || date).join(", ");
 }
 
 function getCustomerName(item: EventItem) {

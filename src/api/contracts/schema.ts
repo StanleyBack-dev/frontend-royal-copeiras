@@ -68,6 +68,11 @@ export const ContractSchema = z.object({
     (value) => (value == null ? undefined : value),
     ContractPartySchema.optional(),
   ),
+  /** The event days of its budget (YYYY-MM-DD). */
+  eventDates: z.preprocess(
+    (value) => (value == null ? undefined : value),
+    z.array(z.string()).optional(),
+  ),
   createdAt: z.string(),
   updatedAt: z.string(),
 });

@@ -36,6 +36,7 @@ export class GetContractsService {
             sentAt
             notes
             ${CONTRACT_CONTRACTOR_FIELDS}
+            eventDates
             createdAt
             updatedAt
           }

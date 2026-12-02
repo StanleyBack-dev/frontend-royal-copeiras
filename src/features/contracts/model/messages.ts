@@ -11,6 +11,7 @@ export const contractUiCopy = {
       budgetNumber: "Orçamento",
       status: "Status",
       createdAt: "Criação",
+      eventDates: "Data(s) do evento",
       signatureStatus: "Assinatura",
       signedAt: "Assinado em",
       issueDate: "Emissão",
