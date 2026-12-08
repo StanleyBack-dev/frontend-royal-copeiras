@@ -1,7 +1,4 @@
 import { useMemo } from "react";
-import { useRecordOptions } from "../../../hooks/list/useRecordOptions";
-import { toCustomerOption } from "../../customers/model/options";
-import { fetchCustomers } from "../../customers/services/customer.service";
 import type { Contract } from "../../../api/contracts/schema";
 import type { Budget } from "../../../api/budgets/schema";
 import type { Lead } from "../../../api/leads/schema";
@@ -14,8 +11,6 @@ export function useContractsList({
   leads?: Lead[];
   budgets?: Budget[];
 }) {
-  const customerOptions = useRecordOptions(fetchCustomers, toCustomerOption);
-
   const columns = useMemo(() => {
     const resolveLeadName = (contract: Contract) => {
       const idLeads =
@@ -34,7 +29,6 @@ export function useContractsList({
   }, [leads, budgets]);
 
   return {
-    customerOptions,
     columns,
   };
 }

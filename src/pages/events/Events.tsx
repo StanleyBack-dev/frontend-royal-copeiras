@@ -1,8 +1,4 @@
-import { toContractOption } from "@/features/contracts/model/options";
-import { fetchContracts } from "@/features/contracts/services/contract.service";
-import { toCustomerOption } from "@/features/customers/model/options";
-import { fetchCustomers } from "@/features/customers/services/customer.service";
-import { useRecordOptions } from "@/hooks/list/useRecordOptions";
+import { useListFilterOptions } from "@/hooks/list/useListFilterOptions";
 import ListFiltersPanel from "@/components/molecules/ListFiltersPanel";
 import ListPager from "@/components/molecules/ListPager";
 import ListPageTemplate from "@/components/templates/list/ListPageTemplate";
@@ -47,8 +43,8 @@ export default function Events() {
     })),
   ];
 
-  const customerOptions = useRecordOptions(fetchCustomers, toCustomerOption);
-  const contractOptions = useRecordOptions(fetchContracts, toContractOption);
+  const { customers: customerOptions, contracts: contractOptions } =
+    useListFilterOptions("events");
 
   return (
     <ListPageTemplate
