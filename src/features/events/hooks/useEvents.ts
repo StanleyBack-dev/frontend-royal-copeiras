@@ -19,6 +19,7 @@ import type {
 } from "../../../api/events/schema";
 
 interface EventFilters {
+  idEvents: string;
   idCustomers: string;
   idContracts: string;
   period: EventPeriod;
@@ -27,6 +28,7 @@ interface EventFilters {
 }
 
 const EMPTY_FILTERS: EventFilters = {
+  idEvents: "",
   idCustomers: "",
   idContracts: "",
   period: "",
@@ -67,6 +69,7 @@ export function useEvents() {
         eventDateTo: eventDays?.to,
         page: pagination.currentPage,
         limit: pagination.limit,
+        idEvents: filters.idEvents || undefined,
         idCustomers: filters.idCustomers || undefined,
         idContracts: filters.idContracts || undefined,
         upcoming: activeStatusTab === "__upcoming__" || undefined,
@@ -109,6 +112,7 @@ export function useEvents() {
     }
   }, [
     activeStatusTab,
+    filters.idEvents,
     filters.idCustomers,
     filters.idContracts,
     filters.period,

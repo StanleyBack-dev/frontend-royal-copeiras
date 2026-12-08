@@ -43,8 +43,11 @@ export default function Events() {
     })),
   ];
 
-  const { customers: customerOptions, contracts: contractOptions } =
-    useListFilterOptions("events");
+  const {
+    events: eventOptions,
+    customers: customerOptions,
+    contracts: contractOptions,
+  } = useListFilterOptions("events");
 
   return (
     <ListPageTemplate
@@ -54,6 +57,7 @@ export default function Events() {
         <ListFiltersPanel
           hasActiveFilters={Boolean(
             activeStatusTab ||
+            filters.idEvents ||
             filters.idCustomers ||
             filters.idContracts ||
             filters.period,
@@ -86,6 +90,13 @@ export default function Events() {
               onChange={(event) => setFilters({ month: event.target.value })}
             />
           ) : null}
+          <Combobox
+            label="Evento"
+            placeholder="Todos os eventos"
+            options={eventOptions}
+            value={filters.idEvents || null}
+            onSelect={(value) => setFilters({ idEvents: value ?? "" })}
+          />
           <Combobox
             label="Cliente"
             placeholder="Todos os clientes"

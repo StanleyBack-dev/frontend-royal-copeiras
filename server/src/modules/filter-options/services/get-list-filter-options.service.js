@@ -9,6 +9,7 @@ export class GetListFilterOptionsService {
           customers { value label description }
           budgets { value label description }
           contracts { value label description }
+          events { value label description }
         }
       }
     `;

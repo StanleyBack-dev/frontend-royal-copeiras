@@ -19,6 +19,7 @@ export const ListFilterOptionsSchema = z.object({
   customers: z.array(FilterOptionSchema),
   budgets: z.array(FilterOptionSchema),
   contracts: z.array(FilterOptionSchema),
+  events: z.array(FilterOptionSchema).default([]),
 });
 
 export type ListFilterOptions = z.infer<typeof ListFilterOptionsSchema>;

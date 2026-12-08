@@ -93,6 +93,13 @@ export default function Budgets() {
           onClear={() => void clearFilters()}
         >
           <Combobox
+            label="Orçamento"
+            placeholder="Todos os orçamentos"
+            options={filterOptions.budgets}
+            value={filters.idBudgets || null}
+            onSelect={(value) => void setFilters({ idBudgets: value ?? "" })}
+          />
+          <Combobox
             label="Lead"
             placeholder="Todos os leads"
             options={filterOptions.leads}
