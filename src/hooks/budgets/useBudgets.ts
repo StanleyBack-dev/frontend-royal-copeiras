@@ -16,12 +16,10 @@ import { getListStatus } from "../../shared/lists/status-filter";
 import { budgetUiCopy } from "../../features/budgets/model/messages";
 import { useToast } from "../../shared/toast/useToast";
 
-interface BudgetFilters {
-  status: string;
-  idBudgets: string;
-  idLeads: string;
-  idContracts: string;
-}
+/** The filters of the list, each kept in the URL under its own name. */
+const FILTER_KEYS = ["status", "idBudgets", "idLeads", "idContracts"] as const;
+
+type BudgetFilters = Record<(typeof FILTER_KEYS)[number], string>;
 
 export interface UseBudgetsResult {
   budgets: Budget[];
@@ -65,12 +63,9 @@ function toPositiveInt(value: string | null, fallback: number) {
 }
 
 function readFilters(searchParams: URLSearchParams): BudgetFilters {
-  return {
-    status: searchParams.get("status") || "",
-    idBudgets: searchParams.get("idBudgets") || "",
-    idLeads: searchParams.get("idLeads") || "",
-    idContracts: searchParams.get("idContracts") || "",
-  };
+  return Object.fromEntries(
+    FILTER_KEYS.map((key) => [key, searchParams.get(key) || ""]),
+  ) as BudgetFilters;
 }
 
 function applyOptionalSearchParam(
@@ -272,10 +267,9 @@ export function useBudgets(): UseBudgetsResult {
 
         next.set("page", "1");
         next.set("limit", String(currentLimit));
-        applyOptionalSearchParam(next, "status", merged.status);
-        applyOptionalSearchParam(next, "idBudgets", merged.idBudgets);
-        applyOptionalSearchParam(next, "idLeads", merged.idLeads);
-        applyOptionalSearchParam(next, "idContracts", merged.idContracts);
+        for (const key of FILTER_KEYS) {
+          applyOptionalSearchParam(next, key, merged[key]);
+        }
         return next;
       });
     },
@@ -283,12 +277,7 @@ export function useBudgets(): UseBudgetsResult {
   );
 
   const clearFilters = useCallback(async () => {
-    await setFilters({
-      status: "",
-      idBudgets: "",
-      idLeads: "",
-      idContracts: "",
-    });
+    await setFilters(readFilters(new URLSearchParams()));
   }, [setFilters]);
 
   const nextPage = useCallback(async () => {

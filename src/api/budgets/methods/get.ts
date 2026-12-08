@@ -7,6 +7,7 @@ const API_BASE_URL = "/api/budgets";
 
 export interface BudgetListQueryParams extends ListQueryParams {
   status?: string;
+  idBudgets?: string;
   idLeads?: string;
   idContracts?: string;
 }
