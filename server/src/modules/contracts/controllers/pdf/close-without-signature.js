@@ -22,7 +22,10 @@ export function closeContractWithoutSignatureController() {
         },
       );
 
+      // Activating the contract also creates its customer and payments.
       invalidateCacheByPrefix(`contracts:list:${auth.userId}:`);
+      invalidateCacheByPrefix(`customers:list:${auth.userId}:`);
+      invalidateCacheByPrefix(`payments:list:v2:${auth.userId}:`);
       res.json(data);
     } catch (error) {
       const statusCode = error instanceof HttpError ? error.statusCode : 500;

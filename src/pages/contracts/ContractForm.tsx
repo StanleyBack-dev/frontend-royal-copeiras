@@ -1294,6 +1294,22 @@ export default function ContractForm({ mode }: { mode: "create" | "edit" }) {
       "Registrar pagamento com lead, orçamento, contrato e evento já vinculados",
   };
 
+  const closeWithoutSignatureAction: ActionBarAction = {
+    key: "close-without-signature",
+    label: pdfActions.closingWithoutSignature
+      ? "Encerrando..."
+      : "Encerrar sem assinatura",
+    icon: <Archive size={18} />,
+    onClick: () => setConfirmCloseWithoutSignature(true),
+    disabled: !session?.user.idUsers || pdfActions.closingWithoutSignature,
+    title: "Encerrar sem gerar assinaturas",
+    tone: "danger",
+  };
+  // Sent long ago and never signed, or its envelope expired or was refused:
+  // it can still be closed so its customer, event and payments exist.
+  const isUnsignedAfterSending =
+    editing?.status === "expired" || editing?.status === "rejected";
+
   let primaryAction: ActionBarAction | undefined;
   const secondaryActions: ActionBarAction[] = [];
 
@@ -1306,6 +1322,7 @@ export default function ContractForm({ mode }: { mode: "create" | "edit" }) {
         emailAction,
         whatsappAction,
         revertToDraftAction,
+        closeWithoutSignatureAction,
         cancelAction,
       );
     } else if (!isNonDraftLocked || isGenerated) {
@@ -1329,17 +1346,7 @@ export default function ContractForm({ mode }: { mode: "create" | "edit" }) {
           ? "Enviar para assinatura online"
           : "Lead sem e-mail cadastrado",
       };
-      secondaryActions.push({
-        key: "close-without-signature",
-        label: pdfActions.closingWithoutSignature
-          ? "Encerrando..."
-          : "Encerrar sem assinatura",
-        icon: <Archive size={18} />,
-        onClick: () => setConfirmCloseWithoutSignature(true),
-        disabled: !session?.user.idUsers || pdfActions.closingWithoutSignature,
-        title: "Encerrar sem gerar assinaturas",
-        tone: "danger",
-      });
+      secondaryActions.push(closeWithoutSignatureAction);
 
       if (isGenerated) {
         secondaryActions.push(revertToDraftAction);
@@ -1348,6 +1355,9 @@ export default function ContractForm({ mode }: { mode: "create" | "edit" }) {
       secondaryActions.push(cancelAction);
     } else {
       secondaryActions.push(previewAction);
+      if (isUnsignedAfterSending) {
+        secondaryActions.push(closeWithoutSignatureAction);
+      }
     }
   }
 
@@ -1463,8 +1473,9 @@ export default function ContractForm({ mode }: { mode: "create" | "edit" }) {
             Você está prestes a encerrar este contrato sem gerar assinaturas.
             <br />
             <br />
-            Essa ação é irreversível e criará automaticamente o cliente e o
-            evento vinculados ao contrato.
+            Essa ação é irreversível e criará automaticamente o cliente, o
+            evento e os pagamentos vinculados ao contrato. Se ele estiver
+            aguardando assinatura, o envio na Assinafy será cancelado.
             <br />
             <br />
             Deseja continuar?

@@ -79,6 +79,19 @@ function pickCurrentEnvelope(signers: SignatureItem[]): SignatureItem[] {
 }
 
 /**
+ * A contract still pending whose shown envelope was signed by everyone: it was
+ * sent more than once and the webhook only listened to the latest envelope.
+ * The backend checks it again before confirming.
+ */
+export function canConfirmSignature(group: SignatureContractGroup): boolean {
+  return (
+    group.contractStatus === "pending_signature" &&
+    group.signers.length > 0 &&
+    group.signers.every(isSignerSigned)
+  );
+}
+
+/**
  * A contract can have more than one signatory (e.g. contratante and
  * contratada each sign their own copy), which the API returns as one
  * SignatureItem per signer. Grouping by contract turns that into one row

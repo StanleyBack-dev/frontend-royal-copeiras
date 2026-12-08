@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { updateContract } from "../../../api/contracts/methods";
+import {
+  confirmContractSignature,
+  updateContract,
+} from "../../../api/contracts/methods";
 import type { Contract } from "../../../api/contracts/schema";
 import { SignatureListItemSchema } from "../../../api/signature/schema";
 import {
@@ -236,6 +239,26 @@ export function useSignatures() {
     [load, showError, showSuccess],
   );
 
+  const confirmSignature = useCallback(
+    async (idContracts: string) => {
+      setUpdatingRowId(idContracts);
+      try {
+        await confirmContractSignature(idContracts);
+        showSuccess(signatureUiCopy.success.confirmed);
+        void load();
+      } catch (error) {
+        const message = getHttpErrorMessage(
+          error,
+          signatureUiCopy.errors.updateFallback,
+        );
+        showError(signatureUiCopy.errors.updateFallback, message);
+      } finally {
+        setUpdatingRowId(null);
+      }
+    },
+    [load, showError, showSuccess],
+  );
+
   return {
     items,
     loading,
@@ -250,5 +273,6 @@ export function useSignatures() {
     load,
     refreshStatus,
     cancelRequest,
+    confirmSignature,
   };
 }

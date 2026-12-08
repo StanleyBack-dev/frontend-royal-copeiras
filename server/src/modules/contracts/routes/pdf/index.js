@@ -3,6 +3,7 @@ import { generateContractPreviewController } from "../../controllers/pdf/preview
 import { sendContractEmailController } from "../../controllers/pdf/send-email.js";
 import { sendContractSignatureRequestController } from "../../controllers/pdf/send-signature-request.js";
 import { closeContractWithoutSignatureController } from "../../controllers/pdf/close-without-signature.js";
+import { confirmContractSignatureController } from "../../controllers/pdf/confirm-signature.js";
 
 const router = Router();
 router.post("/pdf/preview", generateContractPreviewController());
@@ -12,5 +13,6 @@ router.post(
   "/:id/close-without-signature",
   closeContractWithoutSignatureController(),
 );
+router.post("/:id/confirm-signature", confirmContractSignatureController());
 
 export default router;

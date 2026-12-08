@@ -1,10 +1,18 @@
 import { useState, type ReactNode } from "react";
-import { Check, ChevronRight, Copy, ScrollText } from "lucide-react";
+import {
+  BadgeCheck,
+  Check,
+  ChevronRight,
+  Copy,
+  ScrollText,
+} from "lucide-react";
 import { Badge, cn, RowAction, type Tone } from "@/design-system";
 import { contractRoutePaths } from "@/router/navigation/paths";
 import { formatDateTimeDisplay } from "@/utils/format";
 import { getContractStatusTone } from "../../contracts/model/status";
+import { signatureUiCopy } from "../model/messages";
 import {
+  canConfirmSignature,
   getContractStatusLabel,
   getSignatureStatusLabel,
   getSignedCount,
@@ -96,7 +104,17 @@ function SignerCard({ signer }: { signer: SignatureItem }) {
   );
 }
 
-function ContractGroupRow({ group }: { group: SignatureContractGroup }) {
+interface ContractGroupRowProps {
+  group: SignatureContractGroup;
+  busy: boolean;
+  onConfirmSignature: (group: SignatureContractGroup) => void;
+}
+
+function ContractGroupRow({
+  group,
+  busy,
+  onConfirmSignature,
+}: ContractGroupRowProps) {
   const [open, setOpen] = useState(false);
   const signedCount = getSignedCount(group);
 
@@ -145,6 +163,15 @@ function ContractGroupRow({ group }: { group: SignatureContractGroup }) {
           icon={<ScrollText aria-hidden />}
           to={contractRoutePaths.edit(group.idContracts)}
         />
+        {canConfirmSignature(group) ? (
+          <RowAction
+            variant="bar"
+            label={signatureUiCopy.confirm.action}
+            icon={<BadgeCheck aria-hidden />}
+            onClick={() => onConfirmSignature(group)}
+            loading={busy}
+          />
+        ) : null}
       </div>
     </li>
   );
@@ -152,15 +179,24 @@ function ContractGroupRow({ group }: { group: SignatureContractGroup }) {
 
 interface SignatureGroupListProps {
   groups: SignatureContractGroup[];
+  updatingContractId: string | null;
+  onConfirmSignature: (group: SignatureContractGroup) => void;
 }
 
 export default function SignatureGroupList({
   groups,
+  updatingContractId,
+  onConfirmSignature,
 }: SignatureGroupListProps) {
   return (
     <ul className="flex flex-col gap-2.5 md:p-2.5">
       {groups.map((group) => (
-        <ContractGroupRow key={group.idContracts} group={group} />
+        <ContractGroupRow
+          key={group.idContracts}
+          group={group}
+          busy={updatingContractId === group.idContracts}
+          onConfirmSignature={onConfirmSignature}
+        />
       ))}
     </ul>
   );
