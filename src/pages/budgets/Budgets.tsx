@@ -10,8 +10,7 @@ import ListPager from "@/components/molecules/ListPager";
 import ListPageTemplate from "@/components/templates/list/ListPageTemplate";
 import { Combobox, DataTable } from "@/design-system";
 import NewRecordLink from "@/components/molecules/NewRecordLink";
-import { toContractOption } from "@/features/contracts/model/options";
-import { toLeadOption } from "@/features/leads/model/listing";
+import { useListFilterOptions } from "@/hooks/list/useListFilterOptions";
 import { useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { budgetRoutePaths } from "@/router";
@@ -65,6 +64,8 @@ export default function Budgets() {
     null,
   );
 
+  const filterOptions = useListFilterOptions("budgets");
+
   const { columns } = useBudgetsList({
     leads,
     contracts,
@@ -94,14 +95,14 @@ export default function Budgets() {
           <Combobox
             label="Lead"
             placeholder="Todos os leads"
-            options={leads.map(toLeadOption)}
+            options={filterOptions.leads}
             value={filters.idLeads || null}
             onSelect={(value) => void setFilters({ idLeads: value ?? "" })}
           />
           <Combobox
             label="Contrato"
             placeholder="Todos os contratos"
-            options={(contracts ?? []).map(toContractOption)}
+            options={filterOptions.contracts}
             value={filters.idContracts || null}
             onSelect={(value) => void setFilters({ idContracts: value ?? "" })}
           />

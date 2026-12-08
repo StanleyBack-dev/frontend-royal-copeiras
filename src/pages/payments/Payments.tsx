@@ -11,8 +11,7 @@ import {
 } from "@/features/payments";
 import { usePaymentsContext } from "@/features/payments/context/usePaymentsContext";
 import { fetchLeads } from "@/features/leads/services/lead.service";
-import { toLeadOption } from "@/features/leads/model/listing";
-import { toContractOption } from "@/features/contracts/model/options";
+import { useListFilterOptions } from "@/hooks/list/useListFilterOptions";
 import type { Lead } from "@/api/leads/schema";
 import {
   OPEN_PAYMENT_STATUSES,
@@ -57,6 +56,8 @@ export default function Payments() {
     };
   }, []);
 
+  const filterOptions = useListFilterOptions("payments");
+
   const { columns } = usePaymentsList({
     budgets,
     contracts,
@@ -82,24 +83,21 @@ export default function Payments() {
           <Combobox
             label="Lead"
             placeholder="Todos os leads"
-            options={leads.map(toLeadOption)}
+            options={filterOptions.leads}
             value={filters.idLeads || null}
             onSelect={(value) => void setFilters({ idLeads: value ?? "" })}
           />
           <Combobox
             label="Contrato"
             placeholder="Todos os contratos"
-            options={contracts.map(toContractOption)}
+            options={filterOptions.contracts}
             value={filters.idContracts || null}
             onSelect={(value) => void setFilters({ idContracts: value ?? "" })}
           />
           <Combobox
             label="Orçamento"
             placeholder="Todos os orçamentos"
-            options={budgets.map((budget) => ({
-              value: budget.idBudgets,
-              label: budget.budgetNumber,
-            }))}
+            options={filterOptions.budgets}
             value={filters.idBudgets || null}
             onSelect={(value) => void setFilters({ idBudgets: value ?? "" })}
           />
