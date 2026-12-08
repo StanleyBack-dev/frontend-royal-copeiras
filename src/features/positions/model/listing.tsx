@@ -10,7 +10,7 @@ import { positionRoutePaths } from "../../../router/navigation/paths";
 import { formatDateTimeDisplay } from "../../../utils/format";
 import { positionUiCopy } from "./messages";
 
-const { columns } = positionUiCopy.listing;
+const { columns, values } = positionUiCopy.listing;
 
 export function renderPositionActions(
   position: Position,
@@ -41,6 +41,12 @@ export function getPositionTableColumns(): DataTableColumn<Position>[] {
       label: columns.isActive,
       mobile: "control",
       render: (position) => <ActiveBadge active={position.isActive} />,
+    },
+    {
+      key: "allocatesStaff",
+      label: columns.allocatesStaff,
+      render: (position) =>
+        position.allocatesStaff ? values.active : values.inactive,
     },
     {
       key: "createdAt",

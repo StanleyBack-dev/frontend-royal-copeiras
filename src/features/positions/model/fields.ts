@@ -32,5 +32,12 @@ export function getPositionFormFields(
       label: positionUiCopy.form.labels.isActive,
       type: "checkbox",
     },
+    {
+      // Off for billed services that are not people (bathroom kits, bins...):
+      // their budget lines get no staffing slot on the event.
+      name: "allocatesStaff",
+      label: positionUiCopy.form.labels.allocatesStaff,
+      type: "checkbox",
+    },
   ];
 }

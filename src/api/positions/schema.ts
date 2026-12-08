@@ -7,6 +7,7 @@ export const PositionSchema = z.object({
   idPositions: z.string(),
   name: z.string().trim().min(1).max(POSITION_NAME_MAX_LENGTH),
   isActive: z.boolean(),
+  allocatesStaff: z.boolean().default(true),
   createdAt: z.string(),
   updatedAt: z.string(),
 });
@@ -24,6 +25,7 @@ export const CreatePositionPayloadSchema = z.object({
       `Nome deve ter no máximo ${POSITION_NAME_MAX_LENGTH} caracteres`,
     ),
   isActive: z.boolean().optional(),
+  allocatesStaff: z.boolean().optional(),
 });
 
 export const UpdatePositionPayloadSchema =

@@ -11,9 +11,13 @@ import {
 } from "@/features/payments";
 import { usePaymentsContext } from "@/features/payments/context/usePaymentsContext";
 import { fetchLeads } from "@/features/leads/services/lead.service";
-import { toLeadOption } from "@/features/leads/model/listing";
-import { toContractOption } from "@/features/contracts/model/options";
+import { useListFilterOptions } from "@/hooks/list/useListFilterOptions";
 import type { Lead } from "@/api/leads/schema";
+import {
+  OPEN_PAYMENT_STATUSES,
+  paymentStatusFilterOptions,
+} from "@/features/payments/model/status";
+import { ALL_STATUSES, getStatusFilter } from "@/shared/lists/status-filter";
 
 export default function Payments() {
   const {
@@ -52,6 +56,8 @@ export default function Payments() {
     };
   }, []);
 
+  const filterOptions = useListFilterOptions("payments");
+
   const { columns } = usePaymentsList({
     budgets,
     contracts,
@@ -60,16 +66,9 @@ export default function Payments() {
   });
 
   const statusOptions = [
-    {
-      value: "pendente",
-      label: paymentUiCopy.form.options.statuses.pendente,
-    },
-    { value: "parcial", label: paymentUiCopy.form.options.statuses.parcial },
-    { value: "pago", label: paymentUiCopy.form.options.statuses.pago },
-    {
-      value: "cancelado",
-      label: paymentUiCopy.form.options.statuses.cancelado,
-    },
+    { value: OPEN_PAYMENT_STATUSES, label: "Em aberto" },
+    { value: ALL_STATUSES, label: "Todos os status" },
+    ...paymentStatusFilterOptions,
   ];
 
   return (
@@ -84,33 +83,31 @@ export default function Payments() {
           <Combobox
             label="Lead"
             placeholder="Todos os leads"
-            options={leads.map(toLeadOption)}
+            options={filterOptions.leads}
             value={filters.idLeads || null}
             onSelect={(value) => void setFilters({ idLeads: value ?? "" })}
           />
           <Combobox
             label="Contrato"
             placeholder="Todos os contratos"
-            options={contracts.map(toContractOption)}
+            options={filterOptions.contracts}
             value={filters.idContracts || null}
             onSelect={(value) => void setFilters({ idContracts: value ?? "" })}
           />
           <Combobox
             label="Orçamento"
             placeholder="Todos os orçamentos"
-            options={budgets.map((budget) => ({
-              value: budget.idBudgets,
-              label: budget.budgetNumber,
-            }))}
+            options={filterOptions.budgets}
             value={filters.idBudgets || null}
             onSelect={(value) => void setFilters({ idBudgets: value ?? "" })}
           />
           <Combobox
             label="Status"
-            placeholder="Todos os status"
+            placeholder="Em aberto"
             options={statusOptions}
-            value={filters.status || null}
+            value={getStatusFilter(filters, OPEN_PAYMENT_STATUSES)}
             onSelect={(value) => void setFilters({ status: value ?? "" })}
+            clearable={false}
           />
         </ListFiltersPanel>
       }

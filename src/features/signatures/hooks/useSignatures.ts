@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { updateContract } from "../../../api/contracts/methods";
-import type { Contract } from "../../../api/contracts/schema";
 import {
-  SignatureListItemSchema,
-  signatureStatusOptions,
-} from "../../../api/signature/schema";
+  confirmContractSignature,
+  updateContract,
+} from "../../../api/contracts/methods";
+import type { Contract } from "../../../api/contracts/schema";
+import { SignatureListItemSchema } from "../../../api/signature/schema";
 import {
   cancelSignatureRequest,
   getSignatureStatus,
@@ -14,6 +14,8 @@ import { getHttpErrorMessage } from "../../../api/shared/http-error";
 import { useToast } from "../../../shared/toast/useToast";
 import type { SignatureItem } from "../model/listing";
 import { signatureUiCopy } from "../model/messages";
+import { PENDING_SIGNATURE_CONTRACT_STATUS } from "../model/status";
+import { getListStatus } from "../../../shared/lists/status-filter";
 
 interface SignatureFilters {
   status: string;
@@ -68,9 +70,11 @@ export function useSignatures() {
       const response = await getSignatures({
         page: pagination.currentPage,
         limit: pagination.limit,
-        status: filters.status || undefined,
-        // The screen is a to-do list: signed or closed contracts leave it.
-        contractStatus: "pending_signature",
+        // The screen is a to-do list: signed or closed contracts leave it,
+        // unless their status is chosen.
+        contractStatus:
+          getListStatus(filters, PENDING_SIGNATURE_CONTRACT_STATUS) ||
+          undefined,
         idContracts: filters.idContracts || undefined,
         idCustomers: filters.idCustomers || undefined,
       });
@@ -119,14 +123,7 @@ export function useSignatures() {
     } finally {
       if (request === latestRequestRef.current) setLoading(false);
     }
-  }, [
-    filters.status,
-    filters.idContracts,
-    filters.idCustomers,
-    pagination.currentPage,
-    pagination.limit,
-    showError,
-  ]);
+  }, [filters, pagination.currentPage, pagination.limit, showError]);
 
   useEffect(() => {
     void load();
@@ -192,8 +189,8 @@ export function useSignatures() {
           ),
         );
         showSuccess(signatureUiCopy.success.refreshed);
-        // No longer pending: it leaves the list.
-        if (nextContractStatus !== "pending_signature") void load();
+        // Its status changed: it may leave the list.
+        if (nextContractStatus !== item.contractStatus) void load();
       } catch (error) {
         const message = getHttpErrorMessage(
           error,
@@ -242,6 +239,26 @@ export function useSignatures() {
     [load, showError, showSuccess],
   );
 
+  const confirmSignature = useCallback(
+    async (idContracts: string) => {
+      setUpdatingRowId(idContracts);
+      try {
+        await confirmContractSignature(idContracts);
+        showSuccess(signatureUiCopy.success.confirmed);
+        void load();
+      } catch (error) {
+        const message = getHttpErrorMessage(
+          error,
+          signatureUiCopy.errors.updateFallback,
+        );
+        showError(signatureUiCopy.errors.updateFallback, message);
+      } finally {
+        setUpdatingRowId(null);
+      }
+    },
+    [load, showError, showSuccess],
+  );
+
   return {
     items,
     loading,
@@ -253,9 +270,9 @@ export function useSignatures() {
     clearFilters,
     nextPage,
     prevPage,
-    statusOptions: signatureStatusOptions,
     load,
     refreshStatus,
     cancelRequest,
+    confirmSignature,
   };
 }

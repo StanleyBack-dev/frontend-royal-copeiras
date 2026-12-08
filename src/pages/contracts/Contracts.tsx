@@ -3,7 +3,7 @@ import {
   contractStatusFilterOptions,
   PENDING_CONTRACT_STATUSES,
 } from "@/features/contracts/model/status";
-import { toLeadOption } from "@/features/leads/model/listing";
+import { useListFilterOptions } from "@/hooks/list/useListFilterOptions";
 import ListFiltersPanel from "@/components/molecules/ListFiltersPanel";
 import ListPager from "@/components/molecules/ListPager";
 import ListPageTemplate from "@/components/templates/list/ListPageTemplate";
@@ -31,10 +31,12 @@ export default function Contracts() {
     nextPage,
     prevPage,
   } = useContractsContext();
-  const { columns, customerOptions } = useContractsList({
+  const { columns } = useContractsList({
     leads,
     budgets,
   });
+
+  const filterOptions = useListFilterOptions("contracts");
 
   const statusOptions = [
     { value: PENDING_CONTRACT_STATUSES, label: "Pendentes" },
@@ -72,26 +74,30 @@ export default function Contracts() {
             clearable={false}
           />
           <Combobox
+            label="Contrato"
+            placeholder="Todos os contratos"
+            options={filterOptions.contracts}
+            value={filters.idContracts || null}
+            onSelect={(value) => void setFilters({ idContracts: value ?? "" })}
+          />
+          <Combobox
             label="Lead"
             placeholder="Todos os leads"
-            options={leads.map(toLeadOption)}
+            options={filterOptions.leads}
             value={filters.idLeads || null}
             onSelect={(value) => void setFilters({ idLeads: value ?? "" })}
           />
           <Combobox
             label="Cliente"
             placeholder="Todos os clientes"
-            options={customerOptions}
+            options={filterOptions.customers}
             value={filters.idCustomers || null}
             onSelect={(value) => void setFilters({ idCustomers: value ?? "" })}
           />
           <Combobox
             label="Orçamento"
             placeholder="Todos os orçamentos"
-            options={budgets.map((budget) => ({
-              value: budget.idBudgets,
-              label: budget.budgetNumber,
-            }))}
+            options={filterOptions.budgets}
             value={filters.idBudgets || null}
             onSelect={(value) => void setFilters({ idBudgets: value ?? "" })}
           />

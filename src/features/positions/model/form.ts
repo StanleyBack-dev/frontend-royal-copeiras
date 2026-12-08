@@ -12,6 +12,7 @@ export const positionFormSchema = z.object({
     .min(POSITION_NAME_MIN_LENGTH, positionValidationMessages.nameMin)
     .max(POSITION_NAME_MAX_LENGTH, positionValidationMessages.nameMax),
   isActive: z.boolean(),
+  allocatesStaff: z.boolean(),
 });
 
 export type PositionFormValues = z.infer<typeof positionFormSchema> & {
@@ -22,4 +23,5 @@ export const emptyPositionFormValues: PositionFormValues = {
   name: "",
   createdAt: "",
   isActive: true,
+  allocatesStaff: true,
 };
