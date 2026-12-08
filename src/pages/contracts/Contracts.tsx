@@ -4,6 +4,9 @@ import {
   PENDING_CONTRACT_STATUSES,
 } from "@/features/contracts/model/status";
 import { toLeadOption } from "@/features/leads/model/listing";
+import { toContractOption } from "@/features/contracts/model/options";
+import { fetchContracts } from "@/features/contracts/services/contract.service";
+import { useRecordOptions } from "@/hooks/list/useRecordOptions";
 import ListFiltersPanel from "@/components/molecules/ListFiltersPanel";
 import ListPager from "@/components/molecules/ListPager";
 import ListPageTemplate from "@/components/templates/list/ListPageTemplate";
@@ -35,6 +38,8 @@ export default function Contracts() {
     leads,
     budgets,
   });
+
+  const contractOptions = useRecordOptions(fetchContracts, toContractOption);
 
   const statusOptions = [
     { value: PENDING_CONTRACT_STATUSES, label: "Pendentes" },
@@ -70,6 +75,13 @@ export default function Contracts() {
               })
             }
             clearable={false}
+          />
+          <Combobox
+            label="Contrato"
+            placeholder="Todos os contratos"
+            options={contractOptions}
+            value={filters.idContracts || null}
+            onSelect={(value) => void setFilters({ idContracts: value ?? "" })}
           />
           <Combobox
             label="Lead"
