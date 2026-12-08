@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.3.0](https://github.com/StanleyBack-dev/frontend-royal-copeiras/compare/v2.2.0...v2.3.0) (2026-12-08)
+
+
+### Features
+
+* **lists:** filter budgets by budget and events by event ([f9b59e0](https://github.com/StanleyBack-dev/frontend-royal-copeiras/commit/f9b59e04067cc8eb6990eec71cd96d4c4d125793))
+* **lists:** filter budgets by budget and events by event ([a3b2f67](https://github.com/StanleyBack-dev/frontend-royal-copeiras/commit/a3b2f679dbcce91f1297f6e9ee1084d8458c5864))
+
+
+### Bug Fixes
+
+* **budgets:** type the budget filter and derive the filters from one list ([7dc957b](https://github.com/StanleyBack-dev/frontend-royal-copeiras/commit/7dc957ba4aea4395808addeaf65c01afe0894bbd))
+
 ## [2.2.0](https://github.com/StanleyBack-dev/frontend-royal-copeiras/compare/v2.1.0...v2.2.0) (2026-12-08)
 
 
