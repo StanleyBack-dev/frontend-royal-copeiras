@@ -2,7 +2,7 @@ export const paymentUiCopy = {
   list: {
     title: "Pagamentos",
     description:
-      "Controle pagamentos pendentes e liquidados de orçamentos e contratos com rastreabilidade financeira.",
+      "Pagamentos pendentes e parciais de orçamentos e contratos. Os pagos e cancelados ficam no filtro de status.",
     emptyMessage: "Nenhum pagamento encontrado.",
     newAction: "Novo pagamento",
     columns: {

@@ -11,9 +11,13 @@ import ListPageTemplate from "@/components/templates/list/ListPageTemplate";
 import {
   useSignaturesContext,
   signatureUiCopy,
-  getSignatureStatusLabel,
   groupSignaturesByContract,
 } from "@/features/signatures";
+import {
+  PENDING_SIGNATURE_CONTRACT_STATUS,
+  signatureContractStatusFilterOptions,
+} from "@/features/signatures/model/status";
+import { ALL_STATUSES, getStatusFilter } from "@/shared/lists/status-filter";
 import SignatureGroupList from "@/features/signatures/components/SignatureGroupList";
 
 export default function Signatures() {
@@ -27,8 +31,13 @@ export default function Signatures() {
     clearFilters,
     nextPage,
     prevPage,
-    statusOptions,
   } = useSignaturesContext();
+
+  const statusOptions = [
+    { value: PENDING_SIGNATURE_CONTRACT_STATUS, label: "Pendentes" },
+    { value: ALL_STATUSES, label: "Todos os status" },
+    ...signatureContractStatusFilterOptions,
+  ];
 
   const groups = useMemo(() => groupSignaturesByContract(items), [items]);
 
@@ -60,13 +69,11 @@ export default function Signatures() {
           />
           <Combobox
             label="Status"
-            placeholder="Todos os status"
-            options={statusOptions.map((status) => ({
-              value: status,
-              label: getSignatureStatusLabel(status),
-            }))}
-            value={filters.status || null}
+            placeholder="Pendentes"
+            options={statusOptions}
+            value={getStatusFilter(filters, PENDING_SIGNATURE_CONTRACT_STATUS)}
             onSelect={(value) => setFilters({ status: value ?? "" })}
+            clearable={false}
           />
         </ListFiltersPanel>
       }

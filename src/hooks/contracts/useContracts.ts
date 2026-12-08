@@ -23,6 +23,7 @@ import { useToast } from "../../shared/toast/useToast";
 
 interface ContractFilters {
   status: string;
+  idContracts: string;
   idBudgets: string;
   idLeads: string;
   idCustomers: string;
@@ -73,6 +74,7 @@ function toPositiveInt(value: string | null, fallback: number) {
 function readFilters(searchParams: URLSearchParams): ContractFilters {
   return {
     status: searchParams.get("status") || "",
+    idContracts: searchParams.get("idContracts") || "",
     idBudgets: searchParams.get("idBudgets") || "",
     idLeads: searchParams.get("idLeads") || "",
     idCustomers: searchParams.get("idCustomers") || "",
@@ -160,6 +162,7 @@ export function useContracts(): UseContractsResult {
           page: requestedPage,
           limit: requestedLimit,
           status: params.status,
+          idContracts: params.idContracts,
           idBudgets: params.idBudgets,
           idLeads: params.idLeads,
           idCustomers: params.idCustomers,
@@ -296,6 +299,7 @@ export function useContracts(): UseContractsResult {
         next.set("page", "1");
         next.set("limit", String(currentLimit));
         applyOptionalSearchParam(next, "status", merged.status);
+        applyOptionalSearchParam(next, "idContracts", merged.idContracts);
         applyOptionalSearchParam(next, "idBudgets", merged.idBudgets);
         applyOptionalSearchParam(next, "idLeads", merged.idLeads);
         applyOptionalSearchParam(next, "idCustomers", merged.idCustomers);
@@ -308,6 +312,7 @@ export function useContracts(): UseContractsResult {
   const clearFilters = useCallback(async () => {
     await setFilters({
       status: "",
+      idContracts: "",
       idBudgets: "",
       idLeads: "",
       idCustomers: "",

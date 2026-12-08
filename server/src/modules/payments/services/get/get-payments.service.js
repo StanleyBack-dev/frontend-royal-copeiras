@@ -4,9 +4,11 @@ import {
   getOrSetCache,
 } from "../../../../shared/cache/in-memory-cache.js";
 import { config } from "../../../../config/env.js";
+import { mapPaymentListInputToGraphql } from "../shared/payment-list-input.js";
 
 export class GetPaymentsService {
-  async findAll(userId, input = {}, context = {}) {
+  async findAll(userId, rawInput = {}, context = {}) {
+    const input = mapPaymentListInputToGraphql(rawInput);
     const query = `
       query GetPayments($input: GetPaymentsInputDto) {
         getPayments(input: $input) {
