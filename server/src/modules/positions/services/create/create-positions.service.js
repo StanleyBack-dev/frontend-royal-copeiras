@@ -12,6 +12,7 @@ export class CreatePositionsService {
             idPositions
             name
             isActive
+            allocatesStaff
             createdAt
             updatedAt
           }

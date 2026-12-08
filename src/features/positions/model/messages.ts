@@ -12,6 +12,7 @@ export const positionUiCopy = {
       name: "Nome do Cargo",
       createdAt: "Data de Criação",
       isActive: "Ativo",
+      allocatesStaff: "Aloca funcionário no evento",
     },
     placeholders: {
       name: "Ex.: Copeira Líder",
@@ -25,6 +26,7 @@ export const positionUiCopy = {
     columns: {
       name: "Nome",
       isActive: "Situação",
+      allocatesStaff: "Equipe no evento",
       createdAt: "Criação",
       actions: "Editar",
     },
