@@ -14,6 +14,11 @@ import { fetchLeads } from "@/features/leads/services/lead.service";
 import { toLeadOption } from "@/features/leads/model/listing";
 import { toContractOption } from "@/features/contracts/model/options";
 import type { Lead } from "@/api/leads/schema";
+import {
+  OPEN_PAYMENT_STATUSES,
+  paymentStatusFilterOptions,
+} from "@/features/payments/model/status";
+import { ALL_STATUSES, getStatusFilter } from "@/shared/lists/status-filter";
 
 export default function Payments() {
   const {
@@ -60,16 +65,9 @@ export default function Payments() {
   });
 
   const statusOptions = [
-    {
-      value: "pendente",
-      label: paymentUiCopy.form.options.statuses.pendente,
-    },
-    { value: "parcial", label: paymentUiCopy.form.options.statuses.parcial },
-    { value: "pago", label: paymentUiCopy.form.options.statuses.pago },
-    {
-      value: "cancelado",
-      label: paymentUiCopy.form.options.statuses.cancelado,
-    },
+    { value: OPEN_PAYMENT_STATUSES, label: "Em aberto" },
+    { value: ALL_STATUSES, label: "Todos os status" },
+    ...paymentStatusFilterOptions,
   ];
 
   return (
@@ -107,10 +105,11 @@ export default function Payments() {
           />
           <Combobox
             label="Status"
-            placeholder="Todos os status"
+            placeholder="Em aberto"
             options={statusOptions}
-            value={filters.status || null}
+            value={getStatusFilter(filters, OPEN_PAYMENT_STATUSES)}
             onSelect={(value) => void setFilters({ status: value ?? "" })}
+            clearable={false}
           />
         </ListFiltersPanel>
       }

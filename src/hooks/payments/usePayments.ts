@@ -21,6 +21,8 @@ import {
   type PaymentListQueryParams,
 } from "@/features/payments/services/payment.service";
 import { paymentUiCopy } from "@/features/payments/model/messages";
+import { OPEN_PAYMENT_STATUSES } from "@/features/payments/model/status";
+import { getListStatus } from "@/shared/lists/status-filter";
 import { useToast } from "@/shared/toast/useToast";
 
 interface PaymentFilters {
@@ -203,6 +205,14 @@ export function usePayments(): UsePaymentsResult {
   const currentPage = toPositiveInt(searchParams.get("page"), 1);
   const currentLimit = toPositiveInt(searchParams.get("limit"), DEFAULT_LIMIT);
   const filters = useMemo(() => readFilters(searchParams), [searchParams]);
+  // What the list asks for: only the open ones unless something is chosen.
+  const query = useMemo(
+    () => ({
+      ...filters,
+      status: getListStatus(filters, OPEN_PAYMENT_STATUSES),
+    }),
+    [filters],
+  );
 
   useEffect(() => {
     if (!isListRoute && hasFetchedRef.current) {
@@ -213,9 +223,9 @@ export function usePayments(): UsePaymentsResult {
     void load({
       page: currentPage,
       limit: currentLimit,
-      ...filters,
+      ...query,
     });
-  }, [isListRoute, currentPage, currentLimit, filters, load]);
+  }, [isListRoute, currentPage, currentLimit, query, load]);
 
   useEffect(() => {
     void loadFilterOptions();
@@ -240,7 +250,7 @@ export function usePayments(): UsePaymentsResult {
     void fetchPayments({
       page: nextPageNumber,
       limit: pagination.limit,
-      ...filters,
+      ...query,
     })
       .catch(() => {
         // Best effort prefetch.
@@ -255,12 +265,7 @@ export function usePayments(): UsePaymentsResult {
       isActive = false;
       inFlightPrefetches.delete(key);
     };
-  }, [
-    filters,
-    pagination.currentPage,
-    pagination.hasNextPage,
-    pagination.limit,
-  ]);
+  }, [query, pagination.currentPage, pagination.hasNextPage, pagination.limit]);
 
   useEffect(() => {
     const inFlightPrefetches = prefetchInFlightRef.current;
@@ -360,7 +365,7 @@ export function usePayments(): UsePaymentsResult {
         await load({
           page: pagination.currentPage,
           limit: pagination.limit,
-          ...filters,
+          ...query,
         });
         return savedPayment;
       } catch (err) {
@@ -376,10 +381,10 @@ export function usePayments(): UsePaymentsResult {
       }
     },
     [
-      filters,
       load,
       pagination.currentPage,
       pagination.limit,
+      query,
       showError,
       showSuccess,
     ],
