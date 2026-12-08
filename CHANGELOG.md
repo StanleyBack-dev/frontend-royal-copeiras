@@ -1,5 +1,31 @@
 # Changelog
 
+## [2.2.0](https://github.com/StanleyBack-dev/frontend-royal-copeiras/compare/v2.1.0...v2.2.0) (2026-12-08)
+
+
+### Features
+
+* **contracts:** close or confirm old contracts left unsigned ([f635cb3](https://github.com/StanleyBack-dev/frontend-royal-copeiras/commit/f635cb30cf55002c43f36c2d4f2ab4dce0a82d04))
+* **contracts:** close or confirm old contracts left unsigned ([b940ee4](https://github.com/StanleyBack-dev/frontend-royal-copeiras/commit/b940ee4aba7129335a83153a2dbff4e34f11425e))
+* **contracts:** filter the contract list by contract ([691a5ce](https://github.com/StanleyBack-dev/frontend-royal-copeiras/commit/691a5ce63f63235711dfa250098f161ffc536ecd))
+* list filters and business rules for events and old contracts ([2ae129f](https://github.com/StanleyBack-dev/frontend-royal-copeiras/commit/2ae129f961db31a3a65eac372fc0388e6582c233))
+* **lists:** offer only the records each list can be filtered by ([210d189](https://github.com/StanleyBack-dev/frontend-royal-copeiras/commit/210d189e58ee0e5137aefbd4cd6213d1d03f50e3))
+* **lists:** offer only the records each list can be filtered by ([3060f64](https://github.com/StanleyBack-dev/frontend-royal-copeiras/commit/3060f64605f0f33f9d3349259ed644ea7c02d8ea))
+* **lists:** open the signature and payment lists on the open records ([f4f3604](https://github.com/StanleyBack-dev/frontend-royal-copeiras/commit/f4f36048b80c0f03b296126f018351b109a409ee))
+* **payments:** open the payment list on the unpaid payments ([e6ac90a](https://github.com/StanleyBack-dev/frontend-royal-copeiras/commit/e6ac90a3cbb0d26203e2ae8bc2af2b72e2486686))
+* **positions:** edit whether a position puts staff on the event ([4593f55](https://github.com/StanleyBack-dev/frontend-royal-copeiras/commit/4593f5507d8c3c580b493512a29632076c58ba25))
+* **positions:** edit whether a position puts staff on the event ([9ec615d](https://github.com/StanleyBack-dev/frontend-royal-copeiras/commit/9ec615d0960095ff3b98bbe997625d31b8f3696e))
+
+
+### Bug Fixes
+
+* **signatures:** filter the signature list by the contract status ([969eae7](https://github.com/StanleyBack-dev/frontend-royal-copeiras/commit/969eae75223905265faa881e91026746d072bcd5))
+
+
+### Refactoring
+
+* **contracts:** share the contract activation route, mutation and client ([c065f7b](https://github.com/StanleyBack-dev/frontend-royal-copeiras/commit/c065f7b2470267a6abb3915d90813a9410138e13))
+
 ## [2.1.0](https://github.com/StanleyBack-dev/frontend-royal-copeiras/compare/v2.0.1...v2.1.0) (2026-12-02)
 
 
