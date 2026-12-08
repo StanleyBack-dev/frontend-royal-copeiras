@@ -8,6 +8,7 @@ export interface ListFilterComboboxOptions {
   customers: ComboboxOption[];
   budgets: ComboboxOption[];
   contracts: ComboboxOption[];
+  events: ComboboxOption[];
 }
 
 const EMPTY: ListFilterComboboxOptions = {
@@ -15,6 +16,7 @@ const EMPTY: ListFilterComboboxOptions = {
   customers: [],
   budgets: [],
   contracts: [],
+  events: [],
 };
 
 function toComboboxOptions(
@@ -48,6 +50,7 @@ export function useListFilterOptions(
           customers: toComboboxOptions(result.customers),
           budgets: toComboboxOptions(result.budgets),
           contracts: toComboboxOptions(result.contracts),
+          events: toComboboxOptions(result.events),
         });
       })
       .catch(() => {
