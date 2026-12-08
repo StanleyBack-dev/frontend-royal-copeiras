@@ -1,4 +1,5 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import ConfirmDialog from "@/components/molecules/ConfirmDialog";
 import { Combobox } from "@/design-system";
 import { useListFilterOptions } from "@/hooks/list/useListFilterOptions";
 import ListFiltersPanel from "@/components/molecules/ListFiltersPanel";
@@ -9,6 +10,7 @@ import {
   signatureUiCopy,
   groupSignaturesByContract,
 } from "@/features/signatures";
+import type { SignatureContractGroup } from "@/features/signatures/model/listing";
 import {
   PENDING_SIGNATURE_CONTRACT_STATUS,
   signatureContractStatusFilterOptions,
@@ -27,7 +29,11 @@ export default function Signatures() {
     clearFilters,
     nextPage,
     prevPage,
+    updatingRowId,
+    confirmSignature,
   } = useSignaturesContext();
+  const [groupToConfirm, setGroupToConfirm] =
+    useState<SignatureContractGroup | null>(null);
 
   const statusOptions = [
     { value: PENDING_SIGNATURE_CONTRACT_STATUS, label: "Pendentes" },
@@ -86,7 +92,26 @@ export default function Signatures() {
         />
       }
     >
-      <SignatureGroupList groups={groups} />
+      <SignatureGroupList
+        groups={groups}
+        updatingContractId={updatingRowId}
+        onConfirmSignature={setGroupToConfirm}
+      />
+
+      <ConfirmDialog
+        open={groupToConfirm !== null}
+        title={signatureUiCopy.confirm.title}
+        description={signatureUiCopy.confirm.description}
+        confirmLabel={signatureUiCopy.confirm.confirmLabel}
+        cancelLabel={signatureUiCopy.confirm.cancelLabel}
+        onCancel={() => setGroupToConfirm(null)}
+        onConfirm={() => {
+          if (groupToConfirm) {
+            void confirmSignature(groupToConfirm.idContracts);
+          }
+          setGroupToConfirm(null);
+        }}
+      />
     </ListPageTemplate>
   );
 }

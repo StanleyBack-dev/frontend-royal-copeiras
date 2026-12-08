@@ -30,6 +30,15 @@ export const signatureUiCopy = {
   success: {
     refreshed: "Status da assinatura atualizado",
     cancelled: "Solicitação cancelada com sucesso",
+    confirmed: "Assinatura confirmada. Cliente, evento e pagamentos gerados.",
+  },
+  confirm: {
+    action: "Confirmar assinatura",
+    title: "Confirmar assinatura",
+    description:
+      "Todas as partes já assinaram um dos envios deste contrato. Ao confirmar, o contrato passa a Assinado, o cliente, o evento e os pagamentos são gerados e os outros envios pendentes são cancelados na Assinafy.",
+    confirmLabel: "Sim, confirmar",
+    cancelLabel: "Voltar",
   },
   errors: {
     loadFallback: "Erro ao carregar assinaturas",
