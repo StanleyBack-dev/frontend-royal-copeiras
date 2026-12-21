@@ -164,6 +164,19 @@ export const UpdateEventRosterEntryPayloadSchema = z.object({
 
 export type EventRosterEntry = z.infer<typeof EventRosterEntrySchema>;
 export type EventRoster = z.infer<typeof EventRosterSchema>;
+
+export const ApplyEventRosterResultSchema = z.object({
+  idEvents: z.string(),
+  filledSlots: z.number(),
+  alreadyInSlots: z.number(),
+  withoutSlot: z.number(),
+  skippedInactive: z.number(),
+  openSlots: z.number(),
+});
+
+export type ApplyEventRosterResult = z.infer<
+  typeof ApplyEventRosterResultSchema
+>;
 export type AddEventRosterEntryPayload = z.infer<
   typeof AddEventRosterEntryPayloadSchema
 >;

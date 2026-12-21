@@ -15,6 +15,8 @@ import {
 } from "../../model/roster";
 import EventRosterLineCard from "./EventRosterLineCard";
 import EventRosterEntryRow from "./EventRosterEntryRow";
+import EventRosterApplyBar from "./EventRosterApplyBar";
+import { countApplicableHolders } from "../../model/roster-apply";
 
 const copy = eventUiCopy.detail.roster;
 
@@ -27,6 +29,9 @@ interface EventRosterSectionProps {
   loadingEmployees: boolean;
   /** The event days; with more than one, each day gets a title. */
   eventDates?: string[] | null;
+  /** Set while applying must wait (e.g. unsaved team changes). */
+  applyBlockedReason?: string;
+  onApply: () => void;
 }
 
 // Pre-event list: who is expected to work each position, per day, before the
@@ -38,6 +43,8 @@ function EventRosterSection({
   employees,
   loadingEmployees,
   eventDates,
+  applyBlockedReason,
+  onApply,
 }: EventRosterSectionProps) {
   const multiDay = (eventDates?.length ?? 0) > 1;
   const days = useMemo(() => groupRosterLinesByDay(lines), [lines]);
@@ -85,7 +92,16 @@ function EventRosterSection({
 
     return (
       <div className="flex flex-col gap-6">
-        {locked ? <Notice tone="warning">{copy.locked}</Notice> : null}
+        {locked ? (
+          <Notice tone="warning">{copy.locked}</Notice>
+        ) : (
+          <EventRosterApplyBar
+            holders={countApplicableHolders(roster.entries)}
+            applying={roster.applying}
+            blockedReason={applyBlockedReason}
+            onApply={onApply}
+          />
+        )}
         {days.map((day) => (
           <div key={day.dayIndex}>
             {multiDay ? (

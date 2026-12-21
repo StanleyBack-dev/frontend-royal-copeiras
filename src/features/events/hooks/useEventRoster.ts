@@ -1,18 +1,21 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   addEventRosterEntry,
+  applyEventRoster,
   getEventRoster,
   removeEventRosterEntry,
   updateEventRosterEntry,
 } from "@/api/events/methods";
 import type {
   AddEventRosterEntryPayload,
+  ApplyEventRosterResult,
   EventRosterEntry,
   UpdateEventRosterEntryPayload,
 } from "@/api/events/schema";
 import { getHttpErrorMessage } from "@/api/shared/http-error";
 import { useToast } from "@/shared/toast/useToast";
 import { eventUiCopy } from "../model/messages";
+import { describeRosterApplication } from "../model/roster-apply";
 
 const copy = eventUiCopy.detail.roster;
 
@@ -172,6 +175,28 @@ export function useEventRoster(idEvents: string | undefined) {
     [enqueue, showError, showSuccess],
   );
 
+  const [applying, setApplying] = useState(false);
+
+  /** Puts the confirmed holders into the empty slots; null when it failed. */
+  const applyToEvent =
+    useCallback(async (): Promise<ApplyEventRosterResult | null> => {
+      if (!idEvents) return null;
+      setApplying(true);
+      try {
+        const result = await applyEventRoster(idEvents);
+        showSuccess(copy.apply.done, describeRosterApplication(result));
+        return result;
+      } catch (error) {
+        showError(
+          copy.apply.failed,
+          getHttpErrorMessage(error, copy.apply.failed),
+        );
+        return null;
+      } finally {
+        setApplying(false);
+      }
+    }, [idEvents, showError, showSuccess]);
+
   return useMemo(
     () => ({
       entries,
@@ -183,6 +208,8 @@ export function useEventRoster(idEvents: string | undefined) {
       addEntry,
       updateEntry,
       removeEntry,
+      applying,
+      applyToEvent,
     }),
     [
       entries,
@@ -194,6 +221,8 @@ export function useEventRoster(idEvents: string | undefined) {
       addEntry,
       updateEntry,
       removeEntry,
+      applying,
+      applyToEvent,
     ],
   );
 }
