@@ -114,6 +114,7 @@ export default function EventDetail() {
     missingEventId,
     handleUpdateAssignments,
     handleUpdateEvent,
+    reload,
   } = useEventsContext();
   const { showError } = useToast();
 
@@ -548,6 +549,15 @@ export default function EventDetail() {
     }
   }
 
+  async function handleApplyRoster() {
+    if (!event) return;
+    const result = await roster.applyToEvent();
+    if (!result) return;
+    // The event may come from the list page or from a direct load.
+    await Promise.all([reload(), loadEvent(event.idEvents)]);
+    if (result.filledSlots > 0) selectTab("equipe");
+  }
+
   function renderAssignment(assignment: EventAssignment) {
     const { idEventAssignments } = assignment;
 
@@ -816,6 +826,12 @@ export default function EventDetail() {
               employees={employees}
               loadingEmployees={loadingEmployees}
               eventDates={event.eventDates}
+              applyBlockedReason={
+                pendingUpdates.length > 0
+                  ? detailCopy.roster.apply.unsaved
+                  : undefined
+              }
+              onApply={() => void handleApplyRoster()}
             />
           </TabPanel>
 

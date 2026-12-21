@@ -2,6 +2,7 @@ import { GetEventRosterService } from "../../services/roster/get-event-roster.se
 import { AddEventRosterEntryService } from "../../services/roster/add-event-roster-entry.service.js";
 import { UpdateEventRosterEntryService } from "../../services/roster/update-event-roster-entry.service.js";
 import { RemoveEventRosterEntryService } from "../../services/roster/remove-event-roster-entry.service.js";
+import { ApplyEventRosterService } from "../../services/roster/apply-event-roster.service.js";
 import { getAuthContext } from "../../../../shared/auth/get-user-id.js";
 import { HttpError } from "../../../../shared/http/http-error.js";
 
@@ -118,6 +119,24 @@ export function removeEventRosterEntryController() {
       const data = await service.execute(
         auth.userId,
         req.params.entryId,
+        toContext(auth, req),
+      );
+      res.json(data);
+    } catch (error) {
+      sendError(res, error);
+    }
+  };
+}
+
+export function applyEventRosterController() {
+  const service = new ApplyEventRosterService();
+
+  return async (req, res) => {
+    try {
+      const auth = getAuthContext(req);
+      const data = await service.execute(
+        auth.userId,
+        req.params.id,
         toContext(auth, req),
       );
       res.json(data);

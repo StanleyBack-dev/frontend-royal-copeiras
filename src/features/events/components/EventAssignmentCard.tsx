@@ -87,6 +87,9 @@ export default function EventAssignmentCard({
               {formatCurrencyBRL(chargedAmount)}
             </span>
           </span>
+          {selectedEmployee && !(parseCurrencyInput(payment) ?? 0) ? (
+            <Badge tone="warning">{copy.paymentMissing}</Badge>
+          ) : null}
           <Badge tone={margin >= 0 ? "success" : "danger"}>
             {copy.margin} {formatCurrencyBRL(margin)}
           </Badge>
