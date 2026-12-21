@@ -7,3 +7,4 @@ export { addEventRosterEntry } from "./add-roster-entry";
 export { updateEventRosterEntry } from "./update-roster-entry";
 export { removeEventRosterEntry } from "./remove-roster-entry";
 export { applyEventRoster } from "./apply-roster";
+export { sendEventRosterEmail } from "./send-roster-email";

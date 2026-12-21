@@ -3,12 +3,15 @@ import {
   addEventRosterEntry,
   applyEventRoster,
   getEventRoster,
+  sendEventRosterEmail,
   removeEventRosterEntry,
   updateEventRosterEntry,
 } from "@/api/events/methods";
 import type {
   AddEventRosterEntryPayload,
   ApplyEventRosterResult,
+  SendEventRosterEmailPayload,
+  SendEventRosterEmailResult,
   EventRosterEntry,
   UpdateEventRosterEntryPayload,
 } from "@/api/events/schema";
@@ -197,6 +200,30 @@ export function useEventRoster(idEvents: string | undefined) {
       }
     }, [idEvents, showError, showSuccess]);
 
+  const [sendingEmail, setSendingEmail] = useState(false);
+
+  /** E-mails the list; null when it failed (the error toast is shown). */
+  const sendEmail = useCallback(
+    async (
+      payload: SendEventRosterEmailPayload,
+    ): Promise<SendEventRosterEmailResult | null> => {
+      if (!idEvents) return null;
+      setSendingEmail(true);
+      try {
+        return await sendEventRosterEmail(idEvents, payload);
+      } catch (error) {
+        showError(
+          copy.share.emailFailed,
+          getHttpErrorMessage(error, copy.share.emailFailed),
+        );
+        return null;
+      } finally {
+        setSendingEmail(false);
+      }
+    },
+    [idEvents, showError],
+  );
+
   return useMemo(
     () => ({
       entries,
@@ -210,6 +237,8 @@ export function useEventRoster(idEvents: string | undefined) {
       removeEntry,
       applying,
       applyToEvent,
+      sendingEmail,
+      sendEmail,
     }),
     [
       entries,
@@ -223,6 +252,8 @@ export function useEventRoster(idEvents: string | undefined) {
       removeEntry,
       applying,
       applyToEvent,
+      sendingEmail,
+      sendEmail,
     ],
   );
 }

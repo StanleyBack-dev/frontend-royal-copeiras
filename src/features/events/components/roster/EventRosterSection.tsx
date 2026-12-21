@@ -1,4 +1,5 @@
-import { memo, useMemo } from "react";
+import { memo, useMemo, useState } from "react";
+import { Share2 } from "lucide-react";
 import SectionCard from "@/components/organisms/SectionCard";
 import Button from "@/components/atoms/Button";
 import { Badge, Notice, Spinner } from "@/design-system";
@@ -16,6 +17,8 @@ import {
 import EventRosterLineCard from "./EventRosterLineCard";
 import EventRosterEntryRow from "./EventRosterEntryRow";
 import EventRosterApplyBar from "./EventRosterApplyBar";
+import EventRosterShareDialog from "./EventRosterShareDialog";
+import type { Event } from "@/api/events/schema";
 import { countApplicableHolders } from "../../model/roster-apply";
 
 const copy = eventUiCopy.detail.roster;
@@ -23,7 +26,7 @@ const copy = eventUiCopy.detail.roster;
 interface EventRosterSectionProps {
   /** Loaded by the page, so the tab bar can show the progress too. */
   roster: EventRosterState;
-  eventStatus: string;
+  event: Event;
   lines: EventRosterLine[];
   employees: Employee[];
   loadingEmployees: boolean;
@@ -38,7 +41,7 @@ interface EventRosterSectionProps {
 // paid slots of the team section are filled.
 function EventRosterSection({
   roster,
-  eventStatus,
+  event,
   lines,
   employees,
   loadingEmployees,
@@ -56,7 +59,11 @@ function EventRosterSection({
     [employees],
   );
   const orphans = findOrphanEntries(lines, roster.entries);
-  const locked = isRosterLocked(eventStatus);
+  const locked = isRosterLocked(event.status);
+  const [sharing, setSharing] = useState(false);
+  const canShare =
+    event.status !== "canceled" &&
+    roster.entries.some((entry) => entry.status !== "declined");
   const totalSlots = lines.reduce((sum, line) => sum + line.slots, 0);
   const covered = countCoveredSlots(lines, roster.entries);
 
@@ -92,6 +99,16 @@ function EventRosterSection({
 
     return (
       <div className="flex flex-col gap-6">
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => setSharing(true)}
+          disabled={!canShare}
+          title={canShare ? undefined : copy.share.empty}
+        >
+          <Share2 aria-hidden size={16} />
+          {copy.share.button}
+        </Button>
         {locked ? (
           <Notice tone="warning">{copy.locked}</Notice>
         ) : (
@@ -170,6 +187,17 @@ function EventRosterSection({
       }
     >
       {renderBody()}
+      {sharing ? (
+        <EventRosterShareDialog
+          open
+          onClose={() => setSharing(false)}
+          event={event}
+          lines={lines}
+          entries={roster.entries}
+          sendingEmail={roster.sendingEmail}
+          onSendEmail={roster.sendEmail}
+        />
+      ) : null}
     </SectionCard>
   );
 }

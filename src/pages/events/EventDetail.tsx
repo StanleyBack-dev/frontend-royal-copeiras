@@ -821,7 +821,7 @@ export default function EventDetail() {
           >
             <EventRosterSection
               roster={roster}
-              eventStatus={event.status}
+              event={event}
               lines={rosterLines}
               employees={employees}
               loadingEmployees={loadingEmployees}
