@@ -174,6 +174,22 @@ export const ApplyEventRosterResultSchema = z.object({
   openSlots: z.number(),
 });
 
+export const SendEventRosterEmailResultSchema = z.object({
+  idEvents: z.string(),
+  sentCount: z.number(),
+  employeesWithoutEmail: z.array(z.string()),
+  failedEmails: z.array(z.string()),
+});
+
+export type SendEventRosterEmailResult = z.infer<
+  typeof SendEventRosterEmailResultSchema
+>;
+
+export type SendEventRosterEmailPayload = {
+  includeEmployees: boolean;
+  extraEmails: string[];
+};
+
 export type ApplyEventRosterResult = z.infer<
   typeof ApplyEventRosterResultSchema
 >;

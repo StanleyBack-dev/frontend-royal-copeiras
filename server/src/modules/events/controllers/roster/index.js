@@ -3,6 +3,7 @@ import { AddEventRosterEntryService } from "../../services/roster/add-event-rost
 import { UpdateEventRosterEntryService } from "../../services/roster/update-event-roster-entry.service.js";
 import { RemoveEventRosterEntryService } from "../../services/roster/remove-event-roster-entry.service.js";
 import { ApplyEventRosterService } from "../../services/roster/apply-event-roster.service.js";
+import { SendEventRosterEmailService } from "../../services/roster/send-event-roster-email.service.js";
 import { getAuthContext } from "../../../../shared/auth/get-user-id.js";
 import { HttpError } from "../../../../shared/http/http-error.js";
 
@@ -137,6 +138,37 @@ export function applyEventRosterController() {
       const data = await service.execute(
         auth.userId,
         req.params.id,
+        toContext(auth, req),
+      );
+      res.json(data);
+    } catch (error) {
+      sendError(res, error);
+    }
+  };
+}
+
+/** Only the accepted fields; the backend validates each address. */
+function pickEmailInput(idEvents, body = {}) {
+  return {
+    idEvents,
+    includeEmployees: body.includeEmployees !== false,
+    extraEmails: Array.isArray(body.extraEmails)
+      ? body.extraEmails
+          .filter((email) => typeof email === "string")
+          .slice(0, 10)
+      : [],
+  };
+}
+
+export function sendEventRosterEmailController() {
+  const service = new SendEventRosterEmailService();
+
+  return async (req, res) => {
+    try {
+      const auth = getAuthContext(req);
+      const data = await service.execute(
+        auth.userId,
+        pickEmailInput(req.params.id, req.body),
         toContext(auth, req),
       );
       res.json(data);
