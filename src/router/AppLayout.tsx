@@ -18,8 +18,8 @@ import {
   viewTitles,
 } from "./navigation";
 
-/** Tabs of the phone's bottom bar. */
-const TAB_COUNT = 4;
+/** Tabs of the phone's bottom bar: five still fit a 360px-wide screen. */
+const TAB_COUNT = 5;
 
 export default function AppLayout() {
   const { pathname } = useLocation();
