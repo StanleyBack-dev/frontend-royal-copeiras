@@ -20,6 +20,8 @@ export { PageHeader } from "./components/PageHeader";
 export { Pagination } from "./components/Pagination";
 export { RowAction } from "./components/RowAction";
 export { Spinner } from "./components/Spinner";
+export { TabPanel, Tabs, type TabItem } from "./components/Tabs";
+export { tabId, tabPanelId } from "./utils/tab-ids";
 export { TextLink } from "./components/TextLink";
 export { ToastViewport } from "./components/ToastViewport";
 export { cn } from "./utils/cn";
