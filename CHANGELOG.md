@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.4.0](https://github.com/StanleyBack-dev/frontend-royal-copeiras/compare/v2.3.0...v2.4.0) (2026-12-21)
+
+
+### Features
+
+* **events:** add the pre-event list and reorganise the event page ([15688ec](https://github.com/StanleyBack-dev/frontend-royal-copeiras/commit/15688ecedb2e2e23242909784d3ed8a414f2ab26))
+* **events:** add the pre-event list and reorganise the event page ([8ada32e](https://github.com/StanleyBack-dev/frontend-royal-copeiras/commit/8ada32ec5ce30d557f5a8875415722919ed1b267))
+* **events:** apply the pre-event list to the team from the event page ([2987ad7](https://github.com/StanleyBack-dev/frontend-royal-copeiras/commit/2987ad71121cfdaff95a9b4d915c35f4fb9c227b))
+* **events:** apply the pre-event list to the team from the event page ([af87b55](https://github.com/StanleyBack-dev/frontend-royal-copeiras/commit/af87b550079fa92c7f732d7478ba2b3808c0c2dd))
+* **events:** pre-event list ([80d2291](https://github.com/StanleyBack-dev/frontend-royal-copeiras/commit/80d22919f5bcd58e5231f2dad21397c13b5170e3))
+* **events:** share the pre-event list by WhatsApp and e-mail ([4fd4161](https://github.com/StanleyBack-dev/frontend-royal-copeiras/commit/4fd4161786ecde424f45936bdbc9d187150adc11))
+* **events:** share the pre-event list by WhatsApp and e-mail ([0c8b535](https://github.com/StanleyBack-dev/frontend-royal-copeiras/commit/0c8b5353cbe7ae69da46553f1e14a9273e2b71aa))
+
 ## [2.3.0](https://github.com/StanleyBack-dev/frontend-royal-copeiras/compare/v2.2.0...v2.3.0) (2026-12-08)
 
 
