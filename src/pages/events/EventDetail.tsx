@@ -973,18 +973,18 @@ export default function EventDetail() {
         </aside>
       </div>
 
-      {/* On smaller screens the summary scrolls away: saving stays in sight. */}
-      <div className="xl:hidden">
-        <FormActionBar>
-          <div className="flex min-w-0 flex-col justify-center">
-            <span className="truncate text-sm font-bold tabular-nums text-fg">
-              {formatCurrencyBRL(companyReceivable)}
-            </span>
-            {saveStatus}
-          </div>
-          {saveButton}
-        </FormActionBar>
-      </div>
+      {/* On smaller screens the summary scrolls away: saving stays in sight,
+          stuck above the bottom menu. It must sit straight in the page (not
+          in a wrapper of its own height) for sticky to have room. */}
+      <FormActionBar className="xl:hidden">
+        <div className="flex min-w-0 flex-col justify-center">
+          <span className="truncate text-sm font-bold tabular-nums text-fg">
+            {formatCurrencyBRL(companyReceivable)}
+          </span>
+          {saveStatus}
+        </div>
+        {saveButton}
+      </FormActionBar>
 
       {creatingEmployeeFor ? (
         <EmployeeCreateModal
