@@ -1,9 +1,19 @@
 import { fetchAllPages } from "@/api/shared/fetch-all-pages";
-import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useEffect, useId, useMemo, useState } from "react";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
-import { Badge, Card, cn, EmptyState, Spinner } from "@/design-system";
+import {
+  Badge,
+  Card,
+  cn,
+  EmptyState,
+  Spinner,
+  TabPanel,
+  Tabs,
+  type TabItem,
+} from "@/design-system";
 import FormActionBar from "@/components/molecules/FormActionBar";
+import CollapsiblePageHeader from "@/components/molecules/CollapsiblePageHeader";
 import ManagementPanelTemplate from "@/components/templates/management/ManagementPanelTemplate";
 import SectionCard from "@/components/organisms/SectionCard";
 import Button from "@/components/atoms/Button";
@@ -37,6 +47,7 @@ import {
 import {
   formatCurrencyBRL,
   formatEventDayLong,
+  formatEventDayLabel,
   formatEventDayShort,
 } from "@/features/events/model/formatters";
 import EventExtraExpensesEditor, {
@@ -50,6 +61,17 @@ import EventAssignmentCard, {
 import EventDayCard from "@/features/events/components/EventDayCard";
 import EventFinancialSummary from "@/features/events/components/EventFinancialSummary";
 import EventServicesStatement from "@/features/events/components/EventServicesStatement";
+import EventRosterSection from "@/features/events/components/roster/EventRosterSection";
+import { useEventRoster } from "@/features/events/hooks/useEventRoster";
+import {
+  buildRosterLines,
+  countCoveredSlots,
+} from "@/features/events/model/roster";
+import {
+  EVENT_DETAIL_TABS,
+  parseEventDetailTab,
+  type EventDetailTab,
+} from "@/features/events/model/detail-tabs";
 import { resolveAssignmentSlot } from "@/features/events/model/assignments";
 import { EmployeeCreateModal } from "@/features/employees";
 
@@ -118,6 +140,29 @@ export default function EventDetail() {
 
   const event: Event | undefined = allItems.find((e) => e.idEvents === id);
   const isMissing = missingEventId === id;
+
+  const tabsId = useId();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab = parseEventDetailTab(searchParams.get("aba"));
+  const roster = useEventRoster(event?.idEvents);
+  const eventAssignments = event?.assignments;
+  const rosterLines = useMemo(
+    () => buildRosterLines(eventAssignments ?? []),
+    [eventAssignments],
+  );
+
+  // The tab lives in the URL: a reload or a shared link opens the same one.
+  function selectTab(tab: EventDetailTab) {
+    setSearchParams(
+      (params) => {
+        const next = new URLSearchParams(params);
+        if (tab === EVENT_DETAIL_TABS[0]) next.delete("aba");
+        else next.set("aba", tab);
+        return next;
+      },
+      { replace: true },
+    );
+  }
 
   useEffect(() => {
     if (id && !loading && !event && !isMissing) {
@@ -213,8 +258,7 @@ export default function EventDetail() {
   const isMultiDayEvent = eventDayCount > 1;
 
   function dayLabel(dayIndex: number): string {
-    const date = formatEventDayShort(eventDates[dayIndex]);
-    return date ? `Dia ${dayIndex + 1} · ${date}` : `Dia ${dayIndex + 1}`;
+    return formatEventDayLabel(eventDates, dayIndex);
   }
 
   const assignmentsByDay = Array.from(
@@ -349,6 +393,18 @@ export default function EventDetail() {
       assignmentDrafts[assignment.idEventAssignments]?.selectedEmployee,
   ).length;
 
+  const rosterTotalSlots = rosterLines.reduce(
+    (sum, line) => sum + line.slots,
+    0,
+  );
+  const rosterCovered = countCoveredSlots(rosterLines, roster.entries);
+  const hasAssignmentErrors = Object.values(assignmentErrors).some((errors) =>
+    Object.values(errors ?? {}).some(Boolean),
+  );
+  const hasFinancialErrors =
+    Boolean(overtimeRateError) ||
+    extraExpenseErrors.some((errors) => errors.category || errors.amount);
+
   // ── Validation ────────────────────────────────────────────────────────────
   function validateAssignmentDrafts() {
     const nextErrors: Record<string, EventAssignmentDraftErrors> = {};
@@ -454,6 +510,7 @@ export default function EventDetail() {
     const financialValid = validateFinancialDrafts();
 
     if (!assignmentsValid || !financialValid) {
+      selectTab(!assignmentsValid ? "equipe" : "extras");
       showError(
         eventUiCopy.errors.updateFallback,
         !assignmentsValid
@@ -581,225 +638,323 @@ export default function EventDetail() {
     </p>
   );
 
+  const tabItems: TabItem<EventDetailTab>[] = [
+    { key: "resumo", label: detailCopy.tabs.summary },
+    {
+      key: "pre-evento",
+      label: detailCopy.tabs.roster,
+      counter: rosterLines.length
+        ? `${rosterCovered}/${rosterTotalSlots}`
+        : undefined,
+    },
+    {
+      key: "equipe",
+      label: detailCopy.tabs.team,
+      counter: activeAssignments.length
+        ? `${filledSlots}/${activeAssignments.length}`
+        : undefined,
+      hasError: hasAssignmentErrors,
+      hasPending: pendingUpdates.length > 0,
+    },
+    {
+      key: "extras",
+      label: detailCopy.tabs.adjustments,
+      hasError: hasFinancialErrors,
+      hasPending: hasPendingEventChanges,
+    },
+    { key: "financeiro", label: detailCopy.tabs.financial },
+  ];
+
+  const financialSummary = (
+    <EventFinancialSummary
+      totals={{
+        servicesRevenue,
+        overtimeRevenue,
+        totalRevenue,
+        teamCost,
+        overtimeCost,
+        extraExpenses: extraExpensesTotal,
+        totalCost,
+        companyReceivable,
+      }}
+      overtimeLabel={
+        overtimeMinutesDraft > 0
+          ? formatOvertimeMinutes(overtimeMinutesDraft)
+          : undefined
+      }
+      footer={
+        <div className="hidden flex-col gap-2 xl:flex">
+          {saveButton}
+          {saveStatus}
+        </div>
+      }
+    />
+  );
+
+  const customerName = event.customerName || event.leadName || "";
+  const eventDatesLabel = eventDates.length
+    ? eventDates.map((date) => formatEventDayShort(date)).join(", ")
+    : "-";
+
   return (
-    <ManagementPanelTemplate
-      title={
-        event.eventNumber ? `Evento ${event.eventNumber}` : detailCopy.title
-      }
-      badge={
-        <Badge tone={getEventStatusTone(event.status)}>
-          {getEventStatusLabel(event.status)}
-        </Badge>
-      }
-      description={event.customerName || event.leadName || undefined}
-      actions={
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => navigate(eventRoutePaths.list)}
-        >
-          <ArrowLeft aria-hidden size={14} />
-          Voltar para eventos
-        </Button>
-      }
-    >
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="min-w-0 xl:col-start-1">
-          <SectionCard title={detailCopy.infoSection}>
-            <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
-              <Fact
-                label={detailCopy.fields.customer}
-                value={event.customerName || event.leadName || "-"}
-              />
-              <Fact
-                label={detailCopy.fields.contract}
-                value={event.contractNumber || "-"}
-              />
-              <Fact
-                label={detailCopy.fields.budget}
-                value={event.budgetNumber || "-"}
-              />
-              <Fact
-                label={detailCopy.fields.location}
-                value={event.eventLocation || "-"}
-              />
-            </dl>
-
-            <div
-              className={`mt-5 grid grid-cols-1 gap-3 ${isMultiDayEvent ? "md:grid-cols-2" : ""}`}
-            >
-              {Array.from({ length: eventDayCount }, (_, dayIndex) => (
-                <EventDayCard
-                  key={dayIndex}
-                  title={
-                    isMultiDayEvent
-                      ? dayLabel(dayIndex)
-                      : formatEventDayLong(eventDates[dayIndex])
-                  }
-                  subtitle={
-                    isMultiDayEvent
-                      ? formatEventDayLong(eventDates[dayIndex])
-                      : undefined
-                  }
-                  location={event.eventLocationPerDay?.[dayIndex]}
-                  arrival={event.eventArrivalTimes?.[dayIndex]}
-                  departure={event.eventDepartureTimes?.[dayIndex]}
-                  guests={event.guestCountPerDay?.[dayIndex]}
-                  durationHours={event.durationHoursPerDay?.[dayIndex]}
-                />
-              ))}
-            </div>
-
-            {event.notes ? (
-              <div className="mt-4 rounded-lg bg-surface-muted px-4 py-3">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
-                  {detailCopy.fields.notes}
-                </p>
-                <p className="mt-1 whitespace-pre-line text-sm text-fg">
-                  {event.notes}
-                </p>
-              </div>
-            ) : null}
-          </SectionCard>
-        </div>
-
-        <aside className="min-w-0 xl:sticky xl:top-20 xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:self-start">
-          <EventFinancialSummary
-            totals={{
-              servicesRevenue,
-              overtimeRevenue,
-              totalRevenue,
-              teamCost,
-              overtimeCost,
-              extraExpenses: extraExpensesTotal,
-              totalCost,
-              companyReceivable,
-            }}
-            overtimeLabel={
-              overtimeMinutesDraft > 0
-                ? formatOvertimeMinutes(overtimeMinutesDraft)
-                : undefined
-            }
-            footer={
-              <div className="flex flex-col gap-2">
-                {saveButton}
-                {saveStatus}
-              </div>
-            }
+    <>
+      <CollapsiblePageHeader
+        title={
+          customerName ||
+          (event.eventNumber ? `Evento ${event.eventNumber}` : detailCopy.title)
+        }
+        action={
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => navigate(eventRoutePaths.list)}
+            aria-label={detailCopy.back}
+            title={detailCopy.back}
+          >
+            <ArrowLeft aria-hidden size={14} />
+            <span className="hidden sm:inline">{detailCopy.back}</span>
+          </Button>
+        }
+      >
+        <dl className="grid grid-cols-2 gap-x-4 gap-y-4 lg:grid-cols-6">
+          <Fact
+            label={detailCopy.fields.eventNumber}
+            value={event.eventNumber || "-"}
           />
-        </aside>
+          <div className="min-w-0">
+            <dt className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+              {detailCopy.fields.status}
+            </dt>
+            <dd className="mt-1">
+              <Badge tone={getEventStatusTone(event.status)}>
+                {getEventStatusLabel(event.status)}
+              </Badge>
+            </dd>
+          </div>
+          <Fact
+            label={detailCopy.fields.contract}
+            value={event.contractNumber || "-"}
+          />
+          <Fact
+            label={detailCopy.fields.budget}
+            value={event.budgetNumber || "-"}
+          />
+          <Fact label={detailCopy.fields.dates} value={eventDatesLabel} />
+          <Fact
+            label={detailCopy.fields.location}
+            value={event.eventLocation || "-"}
+          />
+        </dl>
+      </CollapsiblePageHeader>
 
-        <div className="flex min-w-0 flex-col gap-6 xl:col-start-1">
-          <SectionCard title={detailCopy.sections.services}>
-            <EventServicesStatement
-              services={detailedServices}
-              dayCount={eventDayCount}
-              dayLabel={dayLabel}
-              displacementFee={Number(event.displacementFee || 0)}
-              discountTotal={Number(event.discountTotal || 0)}
-            />
-          </SectionCard>
+      <Tabs
+        id={tabsId}
+        label={detailCopy.tabs.label}
+        items={tabItems}
+        active={activeTab}
+        onChange={selectTab}
+        sticky
+        className="mb-4"
+      />
 
-          <SectionCard
-            title={detailCopy.sections.adjustments}
-            description={detailCopy.sections.adjustmentsDescription}
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="min-w-0">
+          <TabPanel
+            baseId={tabsId}
+            tabKey="resumo"
+            active={activeTab === "resumo"}
           >
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Select
-                label={detailCopy.fields.overtime}
-                value={String(overtimeMinutesDraft)}
-                onChange={(e) => {
-                  const parsedMinutes = Number(e.target.value);
-                  setOvertimeMinutesDraft(
-                    Number.isFinite(parsedMinutes) ? parsedMinutes : 0,
-                  );
-                }}
-                disabled={saving}
+            <SectionCard title={detailCopy.daysSection}>
+              <div
+                className={`grid grid-cols-1 gap-3 ${isMultiDayEvent ? "md:grid-cols-2" : ""}`}
               >
-                <option value="0">Sem horas extras</option>
-                {eventOvertimeOptions.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
+                {Array.from({ length: eventDayCount }, (_, dayIndex) => (
+                  <EventDayCard
+                    key={dayIndex}
+                    title={
+                      isMultiDayEvent
+                        ? dayLabel(dayIndex)
+                        : formatEventDayLong(eventDates[dayIndex])
+                    }
+                    subtitle={
+                      isMultiDayEvent
+                        ? formatEventDayLong(eventDates[dayIndex])
+                        : undefined
+                    }
+                    location={event.eventLocationPerDay?.[dayIndex]}
+                    arrival={event.eventArrivalTimes?.[dayIndex]}
+                    departure={event.eventDepartureTimes?.[dayIndex]}
+                    guests={event.guestCountPerDay?.[dayIndex]}
+                    durationHours={event.durationHoursPerDay?.[dayIndex]}
+                  />
                 ))}
-              </Select>
+              </div>
 
-              <Input
-                label={detailCopy.fields.overtimeHourlyRate}
-                value={overtimeRateDraft}
-                onChange={(e) => {
-                  setOvertimeRateDraft(formatCurrencyInput(e.target.value));
-                  setOvertimeRateError(undefined);
-                }}
-                placeholder="R$ 0,00"
-                inputMode="decimal"
-                error={overtimeRateError}
+              {event.notes ? (
+                <div className="mt-4 rounded-lg bg-surface-muted px-4 py-3">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                    {detailCopy.fields.notes}
+                  </p>
+                  <p className="mt-1 whitespace-pre-line text-sm text-fg">
+                    {event.notes}
+                  </p>
+                </div>
+              ) : null}
+            </SectionCard>
+          </TabPanel>
+
+          <TabPanel
+            baseId={tabsId}
+            tabKey="pre-evento"
+            active={activeTab === "pre-evento"}
+          >
+            <EventRosterSection
+              roster={roster}
+              eventStatus={event.status}
+              lines={rosterLines}
+              employees={employees}
+              loadingEmployees={loadingEmployees}
+              eventDates={event.eventDates}
+            />
+          </TabPanel>
+
+          <TabPanel
+            baseId={tabsId}
+            tabKey="equipe"
+            active={activeTab === "equipe"}
+          >
+            <SectionCard
+              title={detailCopy.sections.team}
+              description={detailCopy.sections.teamDescription}
+              action={
+                activeAssignments.length > 0 ? (
+                  <Badge
+                    tone={
+                      filledSlots === activeAssignments.length
+                        ? "success"
+                        : "warning"
+                    }
+                  >
+                    {detailCopy.sections.teamProgress
+                      .replace("{done}", String(filledSlots))
+                      .replace("{total}", String(activeAssignments.length))}
+                  </Badge>
+                ) : null
+              }
+            >
+              {loadingEmployees ? (
+                <div className="grid h-16 place-items-center text-brand">
+                  <Spinner />
+                </div>
+              ) : draftAssignments.length === 0 ? (
+                <p className="text-sm text-muted">{detailCopy.noAssignments}</p>
+              ) : isMultiDayEvent ? (
+                <div className="flex flex-col gap-6">
+                  {assignmentsByDay.map((dayAssignments, dayIndex) =>
+                    dayAssignments.length > 0 ? (
+                      <div key={dayIndex}>
+                        <div className="mb-3 flex items-center gap-3">
+                          <p className="text-xs font-semibold uppercase tracking-wider text-brand-ink">
+                            {dayLabel(dayIndex)}
+                          </p>
+                          <div className="h-px flex-1 bg-surface-sunken" />
+                        </div>
+                        <div className="flex flex-col gap-3">
+                          {dayAssignments.map(renderAssignment)}
+                        </div>
+                      </div>
+                    ) : null,
+                  )}
+                </div>
+              ) : (
+                <div className="flex flex-col gap-3">
+                  {draftAssignments.map(renderAssignment)}
+                </div>
+              )}
+            </SectionCard>
+          </TabPanel>
+
+          <TabPanel
+            baseId={tabsId}
+            tabKey="extras"
+            active={activeTab === "extras"}
+          >
+            <SectionCard
+              title={detailCopy.sections.adjustments}
+              description={detailCopy.sections.adjustmentsDescription}
+            >
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <Select
+                  label={detailCopy.fields.overtime}
+                  value={String(overtimeMinutesDraft)}
+                  onChange={(e) => {
+                    const parsedMinutes = Number(e.target.value);
+                    setOvertimeMinutesDraft(
+                      Number.isFinite(parsedMinutes) ? parsedMinutes : 0,
+                    );
+                  }}
+                  disabled={saving}
+                >
+                  <option value="0">Sem horas extras</option>
+                  {eventOvertimeOptions.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </Select>
+
+                <Input
+                  label={detailCopy.fields.overtimeHourlyRate}
+                  value={overtimeRateDraft}
+                  onChange={(e) => {
+                    setOvertimeRateDraft(formatCurrencyInput(e.target.value));
+                    setOvertimeRateError(undefined);
+                  }}
+                  placeholder="R$ 0,00"
+                  inputMode="decimal"
+                  error={overtimeRateError}
+                  disabled={saving}
+                />
+              </div>
+
+              <div className="my-5 h-px bg-surface-sunken" />
+
+              <EventExtraExpensesEditor
+                expenses={extraExpenseDrafts}
+                errors={extraExpenseErrors}
+                onAdd={addExtraExpense}
+                onRemove={removeExtraExpense}
+                onUpdate={updateExtraExpense}
                 disabled={saving}
               />
-            </div>
+            </SectionCard>
+          </TabPanel>
 
-            <div className="my-5 h-px bg-surface-sunken" />
-
-            <EventExtraExpensesEditor
-              expenses={extraExpenseDrafts}
-              errors={extraExpenseErrors}
-              onAdd={addExtraExpense}
-              onRemove={removeExtraExpense}
-              onUpdate={updateExtraExpense}
-              disabled={saving}
-            />
-          </SectionCard>
-
-          <SectionCard
-            title={detailCopy.sections.team}
-            action={
-              activeAssignments.length > 0 ? (
-                <Badge
-                  tone={
-                    filledSlots === activeAssignments.length
-                      ? "success"
-                      : "warning"
-                  }
-                >
-                  {detailCopy.sections.teamProgress
-                    .replace("{done}", String(filledSlots))
-                    .replace("{total}", String(activeAssignments.length))}
-                </Badge>
-              ) : null
-            }
+          <TabPanel
+            baseId={tabsId}
+            tabKey="financeiro"
+            active={activeTab === "financeiro"}
+            className="flex flex-col gap-6"
           >
-            {loadingEmployees ? (
-              <div className="grid h-16 place-items-center text-brand">
-                <Spinner />
-              </div>
-            ) : draftAssignments.length === 0 ? (
-              <p className="text-sm text-muted">{detailCopy.noAssignments}</p>
-            ) : isMultiDayEvent ? (
-              <div className="flex flex-col gap-6">
-                {assignmentsByDay.map((dayAssignments, dayIndex) =>
-                  dayAssignments.length > 0 ? (
-                    <div key={dayIndex}>
-                      <div className="mb-3 flex items-center gap-3">
-                        <p className="text-xs font-semibold uppercase tracking-wider text-brand-ink">
-                          {dayLabel(dayIndex)}
-                        </p>
-                        <div className="h-px flex-1 bg-surface-sunken" />
-                      </div>
-                      <div className="flex flex-col gap-3">
-                        {dayAssignments.map(renderAssignment)}
-                      </div>
-                    </div>
-                  ) : null,
-                )}
-              </div>
-            ) : (
-              <div className="flex flex-col gap-3">
-                {draftAssignments.map(renderAssignment)}
-              </div>
-            )}
-          </SectionCard>
+            {/* Phones and tablets: the summary lives in this tab. */}
+            <div className="xl:hidden">{financialSummary}</div>
+            <SectionCard title={detailCopy.sections.services}>
+              <EventServicesStatement
+                services={detailedServices}
+                dayCount={eventDayCount}
+                dayLabel={dayLabel}
+                displacementFee={Number(event.displacementFee || 0)}
+                discountTotal={Number(event.discountTotal || 0)}
+              />
+            </SectionCard>
+          </TabPanel>
         </div>
+
+        {/* Desktop: the summary and the save button stay beside every tab. */}
+        <aside className="hidden min-w-0 xl:sticky xl:top-36 xl:block xl:self-start">
+          {financialSummary}
+        </aside>
       </div>
 
       {/* On smaller screens the summary scrolls away: saving stays in sight. */}
@@ -824,7 +979,7 @@ export default function EventDetail() {
           onCreated={handleEmployeeCreated}
         />
       ) : null}
-    </ManagementPanelTemplate>
+    </>
   );
 }
 
