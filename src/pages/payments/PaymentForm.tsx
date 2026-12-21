@@ -1,9 +1,20 @@
-import GenericForm, {
-  type FormField,
-} from "@/components/organisms/GenericForm";
-import { cn, inputClasses, Spinner } from "@/design-system";
+import { ArrowLeft } from "lucide-react";
+import {
+  Badge,
+  Button as DsButton,
+  Spinner,
+  Tabs,
+  TabPanel,
+  type TabItem,
+} from "@/design-system";
 import ManagementPanelTemplate from "@/components/templates/management/ManagementPanelTemplate";
 import SectionCard from "@/components/organisms/SectionCard";
+import CollapsiblePageHeader from "@/components/molecules/CollapsiblePageHeader";
+import FormActionBar from "@/components/molecules/FormActionBar";
+import Button from "@/components/atoms/Button";
+import Input from "@/components/atoms/Input";
+import Select from "@/components/atoms/Select";
+import Textarea from "@/components/atoms/Textarea";
 import {
   type CreatePaymentItemPayload,
   type CreatePaymentPayload,
@@ -17,17 +28,30 @@ import {
 } from "@/features/payments";
 import { fetchBudgetLeadOptions } from "@/features/budgets/services/budget.service";
 import { usePaymentsContext } from "@/features/payments/context/usePaymentsContext";
-import PaymentItemsEditor, {
+import PaymentItemCard from "@/features/payments/components/PaymentItemCard";
+import PaymentSummary from "@/features/payments/components/PaymentSummary";
+import {
+  PAYMENT_STATUS_TONES,
   type PaymentItemFormValues,
-} from "@/features/payments/components/PaymentItemsEditor";
+  groupOfOrigin,
+  groupPaymentItems,
+  markItemAsPaid,
+  parsePaymentFormTab,
+  sumAmounts,
+  validatePaymentItems,
+  visiblePaymentTabs,
+  type PaymentFormTab,
+  type PaymentItemGroup,
+} from "@/features/payments/model/form-tabs";
 import type { Lead } from "@/api/leads/schema";
 import {
   parseCurrencyInput,
   formatCurrencyFromDecimal,
 } from "@/features/payments/model/formatters";
+import { formatCurrency } from "@/utils/format";
 import { paymentRoutePaths } from "@/router";
 import { useToast } from "@/shared/toast/useToast";
-import { type FormEvent, useEffect, useMemo, useState } from "react";
+import { type FormEvent, useEffect, useId, useMemo, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 
 type PaymentFormValues = {
@@ -82,13 +106,27 @@ function toFormDate(value?: string) {
   return match ? match[1] : "";
 }
 
-function InfoField({ label, value }: { label: string; value: string }) {
+const formCopy = paymentUiCopy.form;
+
+const GROUP_TAB_LABELS: Record<PaymentItemGroup, string> = {
+  entrada: formCopy.tabs.advance,
+  "valor-final": formCopy.tabs.final,
+  outros: formCopy.tabs.others,
+};
+
+function InfoField({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
   return (
-    <div>
-      <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+    <div className="min-w-0">
+      <dt className="text-[11px] font-semibold uppercase tracking-wider text-muted">
         {label}
-      </p>
-      <p className="mt-1 text-sm text-fg">{value}</p>
+      </dt>
+      <dd className="mt-1 truncate text-sm text-fg">{children}</dd>
     </div>
   );
 }
@@ -100,7 +138,8 @@ export default function PaymentForm({ mode }: { mode: "create" | "edit" }) {
   const { showError } = useToast();
   const { payments, budgets, contracts, events, save, saving } =
     usePaymentsContext();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tabsId = useId();
 
   // Coming from a contract's/event's "Registrar pagamento" action: the four
   // relationships are already tied together there, so there's no reason to
@@ -124,6 +163,7 @@ export default function PaymentForm({ mode }: { mode: "create" | "edit" }) {
     createDefaultPaymentItem(),
   ]);
   const [errors, setErrors] = useState<PaymentFormErrors>({});
+  const [itemErrorIndex, setItemErrorIndex] = useState<number | null>(null);
   const [loadingPayment, setLoadingPayment] = useState(mode === "edit");
   const [editingPayment, setEditingPayment] = useState<Payment | null>(null);
 
@@ -269,67 +309,26 @@ export default function PaymentForm({ mode }: { mode: "create" | "edit" }) {
     return events.find((event) => event.idEvents === values.idEvents);
   }, [events, values.idEvents]);
 
-  const fields = useMemo<FormField[]>(() => {
-    const createFields: FormField[] = [
-      {
-        name: "idLeads",
-        label: paymentUiCopy.form.labels.idLeads,
-        as: "select",
-        required: true,
-        disabled: mode === "edit",
-        options: [
-          { value: "", label: paymentUiCopy.form.placeholders.lead },
-          ...leads.map((lead) => ({ value: lead.idLeads, label: lead.name })),
-        ],
-      },
-      {
-        name: "idBudgets",
-        label: paymentUiCopy.form.labels.idBudgets,
-        as: "select",
-        disabled: mode === "edit",
-        options: [
-          { value: "", label: paymentUiCopy.form.placeholders.budget },
-          ...budgetOptions.map((budget) => ({
-            value: budget.idBudgets,
-            label: budget.budgetNumber,
-          })),
-        ],
-      },
-      {
-        name: "idContracts",
-        label: paymentUiCopy.form.labels.idContracts,
-        as: "select",
-        disabled: mode === "edit",
-        options: [
-          { value: "", label: paymentUiCopy.form.placeholders.contract },
-          ...contractOptions.map((contract) => ({
-            value: contract.idContracts,
-            label: contract.contractNumber,
-          })),
-        ],
-      },
-      {
-        name: "idEvents",
-        label: paymentUiCopy.form.labels.idEvents,
-        placeholder: paymentUiCopy.form.placeholders.event,
-        disabled: mode === "edit",
-      },
-    ];
+  const showRelationshipFields = mode === "create" && !isPrefilledFromContract;
+  const visibleTabs = useMemo(
+    () => visiblePaymentTabs(paymentItems),
+    [paymentItems],
+  );
+  const activeTab = parsePaymentFormTab(searchParams.get("aba"), visibleTabs);
+  const groups = useMemo(() => groupPaymentItems(paymentItems), [paymentItems]);
+  const totals = useMemo(() => sumAmounts(paymentItems), [paymentItems]);
 
-    // Filter out relationship fields in edit mode, and when the form arrived
-    // pre-filled from a contract/event — both cases show them as read-only
-    // info instead.
-    if (mode === "edit" || isPrefilledFromContract) {
-      return createFields.filter(
-        (field) =>
-          !["idLeads", "idBudgets", "idContracts", "idEvents"].includes(
-            field.name,
-          ),
-      );
-    }
-
-    return createFields;
-  }, [budgetOptions, contractOptions, leads, mode, isPrefilledFromContract]);
+  function selectTab(tab: PaymentFormTab) {
+    setSearchParams(
+      (params) => {
+        const next = new URLSearchParams(params);
+        if (tab === visibleTabs[0]) next.delete("aba");
+        else next.set("aba", tab);
+        return next;
+      },
+      { replace: true },
+    );
+  }
 
   function validateCreateForm(formValues: PaymentFormValues) {
     const nextErrors: PaymentFormErrors = {};
@@ -355,59 +354,15 @@ export default function PaymentForm({ mode }: { mode: "create" | "edit" }) {
         itemIndex === index ? { ...item, ...patch } : item,
       ),
     );
+    if (itemErrorIndex === index) setItemErrorIndex(null);
+    // A new type may move the item to another tab: follow it there.
+    if (patch.origin) selectTab(groupOfOrigin(patch.origin));
   }
 
-  function validatePaymentItemsRequired() {
-    const itemsWithPlannedAmount = paymentItems.filter((item) => {
-      const plannedAmount = parseCurrencyInput(item.plannedAmount);
-      return plannedAmount != null && plannedAmount > 0;
-    });
-
-    if (itemsWithPlannedAmount.length === 0) {
-      return paymentValidationMessages.itemsRequired;
-    }
-
-    if (itemsWithPlannedAmount.some((item) => !item.status?.trim())) {
-      return paymentValidationMessages.statusRequired;
-    }
-
-    if (
-      mode === "edit" &&
-      itemsWithPlannedAmount.some((item) => !item.paymentDate?.trim())
-    ) {
-      return paymentValidationMessages.paymentDateRequired;
-    }
-
-    if (
-      itemsWithPlannedAmount.some(
-        (item) => parseCurrencyInput(item.paidAmount) == null,
-      )
-    ) {
-      return paymentValidationMessages.paidAmountRequired;
-    }
-
-    if (
-      itemsWithPlannedAmount.some(
-        (item) =>
-          ["pendente", "cancelado"].includes(item.status) &&
-          (parseCurrencyInput(item.paidAmount) ?? 0) > 0,
-      )
-    ) {
-      return paymentValidationMessages.zeroPaidAmountRequired;
-    }
-
-    if (
-      itemsWithPlannedAmount.some((item) => {
-        const plannedAmount = parseCurrencyInput(item.plannedAmount) ?? 0;
-        const paidAmount = parseCurrencyInput(item.paidAmount) ?? 0;
-
-        return item.status === "parcial" && paidAmount >= plannedAmount;
-      })
-    ) {
-      return paymentValidationMessages.partialPaidAmountMustBeLowerThanPlanned;
-    }
-
-    return null;
+  function markPaymentItemAsPaid(index: number) {
+    const item = paymentItems[index];
+    if (item)
+      updatePaymentItem(index, markItemAsPaid(item, getTodayLocalDate()));
   }
 
   function buildItemsPayload(): CreatePaymentItemPayload[] {
@@ -453,6 +408,7 @@ export default function PaymentForm({ mode }: { mode: "create" | "edit" }) {
     setErrors(formErrors);
 
     if (Object.keys(formErrors).length > 0) {
+      selectTab("dados");
       showError(
         paymentUiCopy.errors.invalidFormData,
         paymentValidationMessages.reviewRequiredFields,
@@ -460,11 +416,16 @@ export default function PaymentForm({ mode }: { mode: "create" | "edit" }) {
       return;
     }
 
-    const itemsValidationError = validatePaymentItemsRequired();
-    if (itemsValidationError) {
-      showError(paymentUiCopy.errors.invalidFormData, itemsValidationError);
+    const itemsError = validatePaymentItems(paymentItems, mode);
+    if (itemsError) {
+      setItemErrorIndex(itemsError.index ?? null);
+      if (itemsError.index != null) {
+        selectTab(groupOfOrigin(paymentItems[itemsError.index].origin));
+      }
+      showError(paymentUiCopy.errors.invalidFormData, itemsError.message);
       return;
     }
+    setItemErrorIndex(null);
 
     const itemsPayload = buildItemsPayload();
     if (itemsPayload.length === 0) {
@@ -521,164 +482,241 @@ export default function PaymentForm({ mode }: { mode: "create" | "edit" }) {
     );
   }
 
-  return (
-    <ManagementPanelTemplate
-      title={
-        mode === "create"
-          ? paymentUiCopy.form.createTitle
-          : paymentUiCopy.form.editTitle
-      }
+  const headerTitle =
+    selectedLead?.name ||
+    (mode === "create" ? formCopy.header.newPayment : formCopy.header.payment);
+  const overallStatus = editingPayment?.status;
+
+  const tabItems: TabItem<PaymentFormTab>[] = visibleTabs.map((tab) => {
+    if (tab === "dados") {
+      return {
+        key: tab,
+        label: formCopy.tabs.data,
+        hasError: Object.keys(errors).length > 0,
+      };
+    }
+    if (tab === "resumo") return { key: tab, label: formCopy.tabs.summary };
+    const indexes = groups[tab];
+    const paidCount = indexes.filter(
+      (index) => paymentItems[index].status === "pago",
+    ).length;
+    return {
+      key: tab,
+      label: GROUP_TAB_LABELS[tab],
+      counter: `${paidCount}/${indexes.length}`,
+      hasError: itemErrorIndex != null && indexes.includes(itemErrorIndex),
+    };
+  });
+
+  const backButton = (
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      onClick={() => navigate(paymentRoutePaths.list)}
+      aria-label={formCopy.actions.backToList}
+      title={formCopy.actions.backToList}
     >
-      {(mode === "edit" || isPrefilledFromContract) &&
-        (selectedLead ||
-          selectedBudget ||
-          selectedContract ||
-          values.idEvents) && (
-          <SectionCard title={paymentUiCopy.form.sections.infoSection}>
-            <div className="space-y-6">
-              {/* Info Fields Grid */}
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {selectedLead && (
-                  <InfoField
-                    label={paymentUiCopy.form.labels.idLeads}
-                    value={selectedLead.name}
-                  />
-                )}
-                {selectedBudget && (
-                  <InfoField
-                    label={paymentUiCopy.form.labels.idBudgets}
-                    value={selectedBudget.budgetNumber}
-                  />
-                )}
-                {selectedContract && (
-                  <InfoField
-                    label={paymentUiCopy.form.labels.idContracts}
-                    value={selectedContract.contractNumber}
-                  />
-                )}
-                {values.idEvents && (
-                  <InfoField
-                    label={paymentUiCopy.form.labels.idEvents}
-                    value={selectedEvent?.eventNumber || values.idEvents}
-                  />
-                )}
-              </div>
+      <ArrowLeft aria-hidden size={14} />
+      <span className="hidden sm:inline">{formCopy.actions.backToList}</span>
+    </Button>
+  );
 
-              {/* Payment Items Extract — only meaningful once there's an
-                  actual payment on record; a freshly pre-filled create form
-                  has nothing to extract yet. */}
-              {mode === "edit" && (
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-muted">
-                    Extrato dos valores
-                  </p>
-                  <div className="mt-2 rounded-lg border border-border bg-surface p-3">
-                    {paymentItems.length > 0 ? (
-                      <div className="space-y-2">
-                        {paymentItems.map((item, index) => {
-                          const plannedAmount =
-                            parseCurrencyInput(item.plannedAmount) ?? 0;
-                          return (
-                            <div key={index}>
-                              <div className="flex items-start justify-between gap-3 text-sm">
-                                <div>
-                                  <p className="font-medium text-fg">
-                                    {
-                                      paymentUiCopy.form.options.origins[
-                                        item.origin as keyof typeof paymentUiCopy.form.options.origins
-                                      ]
-                                    }
-                                  </p>
-                                  <p className="text-xs text-muted">
-                                    {
-                                      paymentUiCopy.form.options.statuses[
-                                        item.status as keyof typeof paymentUiCopy.form.options.statuses
-                                      ]
-                                    }
-                                  </p>
-                                </div>
-                                <p className="font-semibold text-fg">
-                                  {new Intl.NumberFormat("pt-BR", {
-                                    style: "currency",
-                                    currency: "BRL",
-                                  }).format(plannedAmount)}
-                                </p>
-                              </div>
-                              {index < paymentItems.length - 1 && (
-                                <div className="my-2 h-px w-full bg-surface-sunken" />
-                              )}
-                            </div>
-                          );
-                        })}
-                        <div className="my-2 h-px w-full bg-surface-sunken" />
-                        <div className="flex items-center justify-between text-sm font-semibold">
-                          <p className="text-muted">
-                            Total de valores previstos
-                          </p>
-                          <p className="text-fg">
-                            {new Intl.NumberFormat("pt-BR", {
-                              style: "currency",
-                              currency: "BRL",
-                            }).format(
-                              paymentItems.reduce(
-                                (sum, item) =>
-                                  sum +
-                                  (parseCurrencyInput(item.plannedAmount) ?? 0),
-                                0,
-                              ),
-                            )}
-                          </p>
-                        </div>
-                      </div>
-                    ) : (
-                      <p className="text-sm text-muted">
-                        Nenhum item de pagamento adicionado.
-                      </p>
-                    )}
-                  </div>
-                </div>
+  function renderGroup(group: PaymentItemGroup, description: string) {
+    return (
+      <TabPanel baseId={tabsId} tabKey={group} active={activeTab === group}>
+        <p className="mb-3 text-sm text-muted">{description}</p>
+        <div className="flex flex-col gap-4">
+          {groups[group].map((index) => (
+            <PaymentItemCard
+              key={index}
+              item={paymentItems[index]}
+              index={index}
+              onUpdate={updatePaymentItem}
+              onMarkPaid={markPaymentItemAsPaid}
+              disabled={saving}
+              lockReference={mode === "edit"}
+              hasError={itemErrorIndex === index}
+            />
+          ))}
+        </div>
+      </TabPanel>
+    );
+  }
+
+  return (
+    <>
+      <CollapsiblePageHeader title={headerTitle} action={backButton}>
+        {showRelationshipFields ? (
+          <p className="text-sm text-muted">{formCopy.tabDescriptions.data}</p>
+        ) : (
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-4 lg:grid-cols-5">
+            <InfoField label={formCopy.labels.idLeads}>
+              {selectedLead?.name || "-"}
+            </InfoField>
+            <InfoField label={formCopy.header.overallStatus}>
+              {overallStatus ? (
+                <Badge tone={PAYMENT_STATUS_TONES[overallStatus] ?? "neutral"}>
+                  {formCopy.options.statuses[
+                    overallStatus as keyof typeof formCopy.options.statuses
+                  ] ?? overallStatus}
+                </Badge>
+              ) : (
+                "-"
               )}
-            </div>
-          </SectionCard>
+            </InfoField>
+            <InfoField label={formCopy.labels.idBudgets}>
+              {selectedBudget?.budgetNumber || "-"}
+            </InfoField>
+            <InfoField label={formCopy.labels.idContracts}>
+              {selectedContract?.contractNumber || "-"}
+            </InfoField>
+            <InfoField label={formCopy.labels.idEvents}>
+              {selectedEvent?.eventNumber || values.idEvents || "-"}
+            </InfoField>
+          </dl>
         )}
+      </CollapsiblePageHeader>
 
-      <GenericForm
-        fields={fields}
-        values={values}
-        setValues={setValues}
-        onSubmit={onSubmit}
-        errors={errors}
-        saving={saving}
-        onCancel={() => navigate(paymentRoutePaths.list)}
-      >
-        <SectionCard title={paymentUiCopy.form.sections.itemsTitle}>
-          <div>
-            <p className="mb-4 text-sm text-muted">
-              {paymentUiCopy.form.sections.itemsDescription}
-            </p>
-          </div>
-          <PaymentItemsEditor
-            items={paymentItems}
-            onUpdateItem={updatePaymentItem}
-            disabled={saving}
-            disableReferenceFields={mode === "edit"}
-          />
+      <form onSubmit={onSubmit} noValidate>
+        <Tabs
+          id={tabsId}
+          label={formCopy.tabs.label}
+          items={tabItems}
+          active={activeTab}
+          onChange={selectTab}
+          sticky
+          className="mb-4"
+        />
 
-          <div className="mt-6 border-t border-border pt-6">
-            <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-muted">
-              {paymentUiCopy.form.labels.notes}
-            </label>
-            <textarea
+        <TabPanel baseId={tabsId} tabKey="dados" active={activeTab === "dados"}>
+          <SectionCard
+            title={formCopy.sections.infoSection}
+            description={formCopy.tabDescriptions.data}
+          >
+            {showRelationshipFields ? (
+              <div className="mb-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+                <Select
+                  label={`${formCopy.labels.idLeads} *`}
+                  value={values.idLeads}
+                  onChange={(e) =>
+                    setValues({
+                      ...values,
+                      idLeads: e.target.value,
+                      idBudgets: "",
+                      idContracts: "",
+                    })
+                  }
+                  error={errors.idLeads}
+                  disabled={saving}
+                >
+                  <option value="">{formCopy.placeholders.lead}</option>
+                  {leads.map((lead) => (
+                    <option key={lead.idLeads} value={lead.idLeads}>
+                      {lead.name}
+                    </option>
+                  ))}
+                </Select>
+                <Select
+                  label={formCopy.labels.idBudgets}
+                  value={values.idBudgets}
+                  onChange={(e) =>
+                    setValues({
+                      ...values,
+                      idBudgets: e.target.value,
+                      idContracts: "",
+                    })
+                  }
+                  disabled={saving}
+                >
+                  <option value="">{formCopy.placeholders.budget}</option>
+                  {budgetOptions.map((budget) => (
+                    <option key={budget.idBudgets} value={budget.idBudgets}>
+                      {budget.budgetNumber}
+                    </option>
+                  ))}
+                </Select>
+                <Select
+                  label={formCopy.labels.idContracts}
+                  value={values.idContracts}
+                  onChange={(e) =>
+                    setValues({ ...values, idContracts: e.target.value })
+                  }
+                  error={errors.idContracts}
+                  disabled={saving}
+                >
+                  <option value="">{formCopy.placeholders.contract}</option>
+                  {contractOptions.map((contract) => (
+                    <option
+                      key={contract.idContracts}
+                      value={contract.idContracts}
+                    >
+                      {contract.contractNumber}
+                    </option>
+                  ))}
+                </Select>
+                <Input
+                  label={formCopy.labels.idEvents}
+                  placeholder={formCopy.placeholders.event}
+                  value={values.idEvents}
+                  onChange={(e) =>
+                    setValues({ ...values, idEvents: e.target.value })
+                  }
+                  disabled={saving}
+                />
+              </div>
+            ) : null}
+            <Textarea
+              label={formCopy.labels.notes}
               value={values.notes}
               onChange={(e) => setValues({ ...values, notes: e.target.value })}
-              placeholder={paymentUiCopy.form.placeholders.notes}
-              className={cn(inputClasses, "!h-auto py-2.5")}
+              placeholder={formCopy.placeholders.notes}
               rows={4}
               disabled={saving}
             />
+          </SectionCard>
+        </TabPanel>
+
+        {renderGroup("entrada", formCopy.tabDescriptions.advance)}
+        {renderGroup("valor-final", formCopy.tabDescriptions.final)}
+        {renderGroup("outros", formCopy.tabDescriptions.others)}
+
+        <TabPanel
+          baseId={tabsId}
+          tabKey="resumo"
+          active={activeTab === "resumo"}
+        >
+          <SectionCard
+            title={formCopy.tabs.summary}
+            description={formCopy.tabDescriptions.summary}
+          >
+            <PaymentSummary items={paymentItems} />
+          </SectionCard>
+        </TabPanel>
+
+        <FormActionBar>
+          <div className="flex min-w-0 flex-col justify-center sm:mr-auto">
+            <span className="truncate text-sm font-bold tabular-nums text-success">
+              {formCopy.summary.totalPaid} {formatCurrency(totals.paid)}
+            </span>
+            <span className="truncate text-xs tabular-nums text-muted">
+              {formCopy.summary.totalBalance} {formatCurrency(totals.balance)}
+            </span>
           </div>
-        </SectionCard>
-      </GenericForm>
-    </ManagementPanelTemplate>
+          <DsButton
+            type="button"
+            variant="cancel"
+            onClick={() => navigate(paymentRoutePaths.list)}
+            disabled={saving}
+            className="hidden sm:inline-flex"
+          >
+            {formCopy.actions.cancel}
+          </DsButton>
+          <Button type="submit" loading={saving}>
+            {saving ? formCopy.actions.saving : formCopy.actions.save}
+          </Button>
+        </FormActionBar>
+      </form>
+    </>
   );
 }
