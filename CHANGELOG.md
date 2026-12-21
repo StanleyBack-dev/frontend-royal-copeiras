@@ -1,5 +1,19 @@
 # Changelog
 
+## [2.5.0](https://github.com/StanleyBack-dev/frontend-royal-copeiras/compare/v2.4.0...v2.5.0) (2026-12-21)
+
+
+### Features
+
+* **navigation:** add Eventos to the phone bottom bar ([80024d0](https://github.com/StanleyBack-dev/frontend-royal-copeiras/commit/80024d0306ccfa6d8290da310c07cde137b5b457))
+* **payments:** payment form in tabs ([2bf62c9](https://github.com/StanleyBack-dev/frontend-royal-copeiras/commit/2bf62c94fdae34afa7013b467f5a7bd5f5c53c04))
+* **payments:** split the payment form into tabs ([e27fb9b](https://github.com/StanleyBack-dev/frontend-royal-copeiras/commit/e27fb9bfc5ab44e5e5f7084dbab2769164858746))
+
+
+### Bug Fixes
+
+* **events:** keep the save bar above the phone bottom menu ([28efdaf](https://github.com/StanleyBack-dev/frontend-royal-copeiras/commit/28efdaf53b321ea8ed04ad6ff67061163a64b189))
+
 ## [2.4.0](https://github.com/StanleyBack-dev/frontend-royal-copeiras/compare/v2.3.0...v2.4.0) (2026-12-21)
 
 
