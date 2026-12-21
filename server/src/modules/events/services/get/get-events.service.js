@@ -64,6 +64,7 @@ export class GetEventsService {
               budgetItemDescription
               budgetItemQuantity
               eventDateIndex
+              requiredGender
               employeeName
               createdAt
               updatedAt
